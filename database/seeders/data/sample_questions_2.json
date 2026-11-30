@@ -36,7 +36,7 @@
       "Cambiar el teclado",
       "Desactivar los puertos de red"
     ],
-    "k": 1
+    "k": 0
   },
   {
     "c": "Hardware y componentes",
@@ -49,7 +49,7 @@
       "Ranura M.2 compatible con NVMe",
       "VGA"
     ],
-    "k": 5
+    "k": 4
   },
   {
     "c": "Hardware y componentes",
@@ -75,7 +75,7 @@
       "Ethernet",
       "Conector de audio"
     ],
-    "k": 3
+    "k": 2
   },
   {
     "c": "Hardware y componentes",
@@ -88,7 +88,7 @@
       "La longitud del cable HDMI",
       "La resolución de la impresora"
     ],
-    "k": 2
+    "k": 1
   },
   {
     "c": "Hardware y componentes",
@@ -101,7 +101,7 @@
       "Se pierden porque es una memoria volátil",
       "Se convierten en archivos PDF"
     ],
-    "k": 5
+    "k": 4
   },
   {
     "c": "Hardware y componentes",
@@ -114,7 +114,7 @@
       "Un cable SATA",
       "Un filtro de privacidad"
     ],
-    "k": 1
+    "k": 0
   },
   {
     "c": "Hardware y componentes",
@@ -127,7 +127,7 @@
       "Celdas NAND sin partes móviles",
       "Señales Wi-Fi"
     ],
-    "k": 4
+    "k": 3
   },
   {
     "c": "Instalación de sistemas operativos",
@@ -140,7 +140,7 @@
       "El brillo del monitor",
       "La marca de los parlantes"
     ],
-    "k": 3
+    "k": 2
   },
   {
     "c": "Instalación de sistemas operativos",
@@ -166,7 +166,7 @@
       "Una conexión de red",
       "Un formato de imagen"
     ],
-    "k": 2
+    "k": 1
   },
   {
     "c": "Instalación de sistemas operativos",
@@ -179,7 +179,7 @@
       "GPT",
       "FAT12"
     ],
-    "k": 5
+    "k": 4
   },
   {
     "c": "Instalación de sistemas operativos",
@@ -192,7 +192,7 @@
       "Evitar revisar la arquitectura",
       "Elegir según el fondo de pantalla"
     ],
-    "k": 1
+    "k": 0
   },
   {
     "c": "Instalación de sistemas operativos",
@@ -205,7 +205,7 @@
       "El historial del navegador",
       "La resolución de una fotografía"
     ],
-    "k": 4
+    "k": 3
   },
   {
     "c": "Instalación de sistemas operativos",
@@ -231,7 +231,7 @@
       "Aumentar la memoria RAM",
       "Guardar los controladores de audio"
     ],
-    "k": 3
+    "k": 2
   },
   {
     "c": "Instalación de sistemas operativos",
@@ -244,7 +244,7 @@
       "Un cable de audio",
       "Una actualización del navegador"
     ],
-    "k": 2
+    "k": 1
   },
   {
     "c": "Instalación de sistemas operativos",
@@ -257,6 +257,6 @@
       "Instalar actualizaciones, controladores y comprobar activación y funcionamiento",
       "Desactivar todas las actualizaciones"
     ],
-    "k": 5
+    "k": 4
   }
 ]
