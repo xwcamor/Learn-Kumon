@@ -144,7 +144,11 @@
         return;
       }
 
-      renderFullscreenGate();
+      if (document.fullscreenElement) {
+        await refresh();
+      } else {
+        renderFullscreenGate();
+      }
     } catch (error) {
       // Si se pierde la red, se mantiene bloqueado el acceso a las preguntas.
       stage.innerHTML = '<section class="room-control-screen">' +
