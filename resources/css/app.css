@@ -120,3 +120,8 @@
 
 .notice-warning{background:#fff7e8;color:#8b6423;border:1px solid #f5e4bc}
 .room-discovery-card .btn{margin-top:auto}
+
+.room-violation-list{display:flex;flex-direction:column;gap:7px;margin-top:13px;padding-top:12px;border-top:1px solid #f0edf6}
+.room-violation-list>strong{font-size:10px;color:#8a6b2d;text-transform:uppercase;letter-spacing:.7px}
+.room-violation-list>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;background:#fff8ea;font-size:10px;color:#71644f}
+.room-violation-list>div b{font:800 11px Outfit,sans-serif;color:#a87927}
