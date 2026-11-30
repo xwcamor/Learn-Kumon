@@ -6,6 +6,7 @@ use App\Models\Quiz;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class QuizController
@@ -56,6 +57,56 @@ class QuizController
         $data['is_published']=$request->boolean('is_published');
         $quiz->update($data);
         return redirect()->route('quizzes.index')->with('success','Cuestionario actualizado.');
+    }
+
+    public function duplicate(Quiz $quiz): RedirectResponse
+    {
+        abort_unless(
+            $quiz->user_id === Auth::id() ||
+            $quiz->is_template ||
+            (Auth::user()->role ?? '') === 'admin',
+            403
+        );
+
+        $quiz->load('questions.options');
+
+        $copy = DB::transaction(function () use ($quiz) {
+            $copy = Quiz::create([
+                'user_id' => Auth::id(),
+                'title' => str($quiz->title)->limit(145)->append(' (copia)')->toString(),
+                'description' => $quiz->description,
+                'time_limit_seconds' => $quiz->time_limit_seconds,
+                'randomize_questions' => $quiz->randomize_questions,
+                'randomize_answers' => $quiz->randomize_answers,
+                'is_published' => false,
+                'is_template' => false,
+            ]);
+
+            foreach ($quiz->questions as $question) {
+                $questionCopy = $copy->questions()->create([
+                    'category' => $question->category,
+                    'question_text' => $question->question_text,
+                    'question_type' => $question->question_type,
+                    'explanation' => $question->explanation,
+                    'time_limit_seconds' => $question->time_limit_seconds,
+                    'points' => $question->points,
+                    'position' => $question->position,
+                ]);
+
+                foreach ($question->options as $option) {
+                    $questionCopy->options()->create([
+                        'option_text' => $option->option_text,
+                        'is_correct' => $option->is_correct,
+                        'position' => $option->position,
+                    ]);
+                }
+            }
+
+            return $copy;
+        });
+
+        return redirect()->route('quizzes.edit', $copy)
+            ->with('success', 'Se creó una copia editable. El cuestionario original no fue modificado.');
     }
 
     public function destroy(Quiz $quiz): RedirectResponse
