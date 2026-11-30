@@ -233,3 +233,5 @@
 .quiz-card-actions .btn{white-space:nowrap}
 @media(max-width:800px){.quiz-editor-checks{grid-template-columns:1fr}.quiz-editor-header{align-items:flex-start;flex-direction:column}.quiz-editor-header-actions{width:100%}}
 @media(max-width:650px){.quiz-editor-card{padding:17px}.quiz-editor-form-actions{align-items:stretch;flex-direction:column}.quiz-editor-form-actions .btn{width:100%}.quiz-question-section-heading{align-items:flex-start;flex-direction:column}.quiz-editor-question{align-items:flex-start;flex-wrap:wrap}.quiz-editor-question .question-row-main{width:calc(100% - 45px)}.quiz-editor-question .row-actions{width:100%;justify-content:flex-end}}
+
+.ranking-rule-note{font-size:9px;line-height:1.55;color:#89839b;margin:10px 0 3px;padding:9px 10px;background:#f7f5fc;border-radius:9px}
