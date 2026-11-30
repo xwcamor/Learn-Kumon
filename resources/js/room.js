@@ -56,7 +56,7 @@
     return window.location.origin + '/salas/' + encodeURIComponent(cfg.roomCode);
   }
 
-  async function copyRoomLink() {
+  async function copyRoomLink(button = null) {
     const url = roomShareUrl();
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -74,7 +74,7 @@
         if (!copied) throw new Error('No se pudo copiar el enlace.');
       }
 
-      const button = document.getElementById('copy-room-link');
+      button ||= document.getElementById('copy-room-link');
       if (button) {
         const oldLabel = button.textContent;
         button.textContent = '✓ Enlace copiado';
@@ -456,12 +456,14 @@
     }
 
     if (event.target.closest('[data-retry-fullscreen]')) {
+      exitReported = false;
       await recordFullscreenExit();
       return;
     }
 
-    if (event.target.closest('[data-copy-room-link]')) {
-      await copyRoomLink();
+    const copyButton = event.target.closest('[data-copy-room-link]');
+    if (copyButton) {
+      await copyRoomLink(copyButton);
       return;
     }
 
@@ -504,7 +506,7 @@
     }
   });
 
-  document.getElementById('copy-room-link')?.addEventListener('click', copyRoomLink);
+  document.getElementById('copy-room-link')?.addEventListener('click', event => copyRoomLink(event.currentTarget));
 
   document.addEventListener('fullscreenchange', () => {
     if (document.fullscreenElement) {
