@@ -3,11 +3,11 @@
     "c": "Redes y conectividad",
     "q": "¿Cuál es el propósito principal de la máscara de subred IPv4?",
     "a": [
+      "Identificar el fabricante del router",
       "Cifrar el tráfico de Internet",
       "Medir la velocidad del cable",
-      "Distinguir la parte de red y la parte de host de una dirección IP",
       "Asignar una dirección MAC",
-      "Identificar el fabricante del router",
+      "Distinguir la parte de red y la parte de host de una dirección IP",
       "Crear una contraseña Wi-Fi"
     ],
     "k": 4
