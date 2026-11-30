@@ -1,0 +1,262 @@
+[
+  {
+    "c": "Redes y conectividad",
+    "q": "¿Cuál es el propósito principal de la máscara de subred IPv4?",
+    "a": [
+      "Cifrar el tráfico de Internet",
+      "Medir la velocidad del cable",
+      "Distinguir la parte de red y la parte de host de una dirección IP",
+      "Asignar una dirección MAC",
+      "Identificar el fabricante del router",
+      "Crear una contraseña Wi-Fi"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Redes y conectividad",
+    "q": "¿Qué función cumple la puerta de enlace predeterminada en una red?",
+    "a": [
+      "Permitir enviar tráfico hacia redes distintas de la red local",
+      "Traducir nombres de dominio en direcciones IP",
+      "Asignar permisos de archivos",
+      "Comprimir los paquetes",
+      "Crear usuarios de Windows",
+      "Proteger físicamente el switch"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Redes y conectividad",
+    "q": "¿Qué servicio traduce nombres como ejemplo.com a direcciones IP?",
+    "a": [
+      "FTP",
+      "SSH",
+      "DNS",
+      "DHCP",
+      "SMTP",
+      "NTP"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Redes y conectividad",
+    "q": "¿Qué dispositivo conecta redes diferentes y decide por dónde reenviar los paquetes?",
+    "a": [
+      "Switch de acceso sin funciones de capa 3",
+      "Router",
+      "Monitor",
+      "Punto de acceso USB",
+      "Impresora de red",
+      "Repetidor de teclado"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Redes y conectividad",
+    "q": "¿Qué dirección pertenece al rango privado IPv4?",
+    "a": [
+      "200.10.20.30",
+      "172.40.1.5",
+      "1.1.1.1",
+      "100.80.2.4",
+      "192.168.1.25",
+      "8.8.8.8"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Redes y conectividad",
+    "q": "¿Qué herramienta permite observar la ruta que siguen los paquetes hacia un destino?",
+    "a": [
+      "tracert o traceroute",
+      "mkdir",
+      "notepad",
+      "format",
+      "whoami",
+      "taskkill"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Redes y conectividad",
+    "q": "¿Qué ventaja ofrece una red cableada Ethernet frente a una conexión Wi-Fi en un puesto fijo?",
+    "a": [
+      "Siempre ofrece Internet gratuito",
+      "No requiere configuración",
+      "Permite usar cualquier contraseña",
+      "Suele ofrecer conexión estable y menor interferencia radioeléctrica",
+      "No necesita tarjetas de red",
+      "Funciona sin switch ni router"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Seguridad informática",
+    "q": "¿Qué es el ransomware?",
+    "a": [
+      "Un protocolo de asignación IP",
+      "Malware que cifra o bloquea información y exige un pago",
+      "Un método de compresión de archivos",
+      "Un sistema de autenticación biométrica",
+      "Un programa para editar videos",
+      "Una herramienta para actualizar controladores"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Seguridad informática",
+    "q": "¿Qué significa aplicar el principio de mínimo privilegio?",
+    "a": [
+      "Dar a cada usuario solo los permisos necesarios para su trabajo",
+      "Asignar permisos de administrador a todos",
+      "Compartir una cuenta para facilitar el acceso",
+      "Desactivar los registros de auditoría",
+      "Usar la misma contraseña en todos los equipos",
+      "Permitir acceso público a las carpetas"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Seguridad informática",
+    "q": "¿Qué práctica corresponde a la regla de copias de seguridad 3-2-1?",
+    "a": [
+      "Guardar tres archivos en una sola carpeta",
+      "Conservar dos copias en el mismo disco",
+      "Hacer una copia cada tres horas",
+      "Guardar una copia únicamente en el escritorio",
+      "Mantener tres copias, en dos tipos de medio y una fuera del sitio",
+      "Crear tres contraseñas y cambiarlas cada dos meses"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Seguridad informática",
+    "q": "¿Qué aporta el cifrado de datos?",
+    "a": [
+      "Hace que la información solo pueda leerse con la clave correspondiente",
+      "Aumenta la capacidad de almacenamiento",
+      "Evita cualquier fallo de hardware",
+      "Reemplaza la autenticación",
+      "Elimina la necesidad de copias de seguridad",
+      "Mejora la velocidad de impresión"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Seguridad informática",
+    "q": "¿Qué debes hacer ante una ventana inesperada que solicita instalar un programa para eliminar supuestos virus?",
+    "a": [
+      "Ingresar la contraseña de administrador",
+      "Desactivar el firewall",
+      "No instalarlo; cerrar la ventana y verificar con herramientas de seguridad confiables",
+      "Aceptar para cerrar la advertencia",
+      "Enviar el aviso a todos los contactos",
+      "Deshabilitar las actualizaciones"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Seguridad informática",
+    "q": "¿Cuál es una forma segura de conectarse a una red Wi-Fi pública?",
+    "a": [
+      "Compartir archivos con todos los usuarios",
+      "Ingresar a cualquier sitio sin revisar la conexión",
+      "Usar redes abiertas para operaciones bancarias",
+      "Evitar operaciones sensibles o usar una VPN confiable y sitios HTTPS",
+      "Desactivar toda protección del equipo",
+      "Desactivar las actualizaciones"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Seguridad informática",
+    "q": "¿Qué debe hacerse cuando una cuenta de trabajo muestra un inicio de sesión desconocido?",
+    "a": [
+      "Publicar el aviso en redes sociales",
+      "Cambiar la contraseña, cerrar sesiones activas y reportar el incidente",
+      "Ignorarlo si la cuenta aún funciona",
+      "Compartir el código de verificación",
+      "Desactivar la autenticación de dos factores",
+      "Borrar el historial del navegador solamente"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Productividad digital",
+    "q": "En una hoja de cálculo, ¿qué hace la función SUMA?",
+    "a": [
+      "Cambia el formato de página",
+      "Cuenta únicamente celdas vacías",
+      "Inserta un gráfico circular",
+      "Protege el libro con contraseña",
+      "Suma los valores de un rango o conjunto de celdas",
+      "Ordena los datos alfabéticamente"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Productividad digital",
+    "q": "¿Qué ventaja tiene utilizar referencias absolutas como $A$1 en una fórmula?",
+    "a": [
+      "La referencia de celda no cambia al copiar la fórmula a otra ubicación",
+      "La celda se elimina al copiar",
+      "La fórmula se convierte en texto",
+      "La hoja se bloquea para todos",
+      "Los valores se ordenan automáticamente",
+      "La fórmula se ejecuta solo una vez"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Productividad digital",
+    "q": "¿Qué práctica mejora la legibilidad de una presentación para una exposición?",
+    "a": [
+      "Usar muchas tipografías diferentes",
+      "Reducir el texto hasta hacerlo ilegible",
+      "Utilizar ideas breves, contraste suficiente y elementos visuales pertinentes",
+      "Colocar párrafos completos en todas las diapositivas",
+      "Usar fondos con mucho ruido visual",
+      "Evitar títulos y encabezados"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Productividad digital",
+    "q": "¿Qué permite la coedición de un documento en la nube?",
+    "a": [
+      "Que varias personas trabajen en el mismo archivo con cambios sincronizados",
+      "Imprimir sin impresora",
+      "Eliminar automáticamente todas las versiones",
+      "Evitar cualquier error de usuario",
+      "Compartir contraseñas entre editores",
+      "Desactivar el historial de cambios"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Productividad digital",
+    "q": "¿Qué combinación de teclas se utiliza habitualmente para deshacer la última acción en Windows?",
+    "a": [
+      "Ctrl + S",
+      "Ctrl + A",
+      "Alt + Tab",
+      "Ctrl + Z",
+      "Ctrl + P",
+      "Ctrl + N"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Productividad digital",
+    "q": "¿Qué formato conviene usar para enviar un documento final que no debería modificarse fácilmente y debe conservar su diseño?",
+    "a": [
+      ".tmp",
+      ".pdf",
+      ".exe",
+      ".bat",
+      ".dll",
+      ".ps1"
+    ],
+    "k": 2
+  }
+]
