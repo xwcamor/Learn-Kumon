@@ -47,7 +47,7 @@ set "TEMP_PROJECT=%TEMP%\playlab-laravel13-%RANDOM%-%RANDOM%"
 echo [1/7] Descargando una base limpia de Laravel 13...
 REM IMPORTANTE: Composer suele ser composer.bat en Windows.
 REM CALL permite que este instalador continue cuando Composer termine.
-call composer create-project "laravel/laravel:^13.0" "%TEMP_PROJECT%" --no-interaction
+call composer create-project laravel/laravel "%TEMP_PROJECT%" "13.*" --no-interaction
 if errorlevel 1 goto error
 
 :merge_temp_project
