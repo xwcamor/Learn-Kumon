@@ -94,7 +94,7 @@
                 <span class="field-error ai-json-error">{{ $message }}</span>
             @enderror
             <div class="ai-import-footer">
-                <p>Las preguntas se guardan como borrador de contenido. Podrás revisarlas, corregirlas o eliminarlas antes de iniciar una partida.</p>
+                <p>La IA puede equivocarse: revisa enunciados, alternativas y respuestas correctas antes de publicar o iniciar una partida.</p>
                 <button class="btn btn-primary" type="submit">Importar preguntas <span>→</span></button>
             </div>
         </form>
