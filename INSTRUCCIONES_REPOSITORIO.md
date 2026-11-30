@@ -17,6 +17,14 @@ El instalador está corregido para Windows: utiliza `CALL` al ejecutar Composer 
 
 El propio instalador configura MySQL, crea la base de datos `playlab` si no existe, ejecuta las migraciones, importa los datos de la SQLite anterior si existe y carga los datos iniciales. El archivo SQLite original se conserva. En Laragon utiliza por defecto `root` sin contraseña. Si tu MySQL usa otra contraseña, ajusta `DB_PASSWORD` en `.env` y vuelve a ejecutar `INSTALAR.bat`.
 
+Para incorporar los tres cuestionarios nuevos de 20 preguntas cada uno en una instalación existente, ejecuta también:
+
+```bat
+php artisan db:seed --class=KahootDemoSeeder
+```
+
+El seeder no reemplaza los cuestionarios que ya tienen preguntas. El banco original queda normalizado a 40 preguntas; una pregunta sobrante de instalaciones anteriores solo se retira si no tiene respuestas ni está referenciada por una sala guardada.
+
 Al finalizar, solo ejecuta:
 
 ```bat
