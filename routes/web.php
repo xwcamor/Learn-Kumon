@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function(){
     Route::delete('/cuestionarios/{quiz}',[QuizController::class,'destroy'])->name('quizzes.destroy');
     Route::get('/cuestionarios/{quiz}/preguntas/crear',[QuestionController::class,'create'])->name('questions.create');
     Route::post('/cuestionarios/{quiz}/preguntas',[QuestionController::class,'store'])->name('questions.store');
+    Route::post('/cuestionarios/{quiz}/preguntas/importar-ia',[QuestionController::class,'importAi'])->middleware('throttle:10,1')->name('questions.import-ai');
     Route::get('/preguntas/{question}/editar',[QuestionController::class,'edit'])->name('questions.edit');
     Route::put('/preguntas/{question}',[QuestionController::class,'update'])->name('questions.update');
     Route::delete('/preguntas/{question}',[QuestionController::class,'destroy'])->name('questions.destroy');
