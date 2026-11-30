@@ -131,7 +131,7 @@
                 </label>
 
                 <div class="fullscreen-limit-field" id="fullscreen-limit-field">
-                    <label class="field-label" for="fullscreen-exit-limit">Salidas permitidas antes de anular el intento</label>
+                    <label class="field-label" for="fullscreen-exit-limit">Límite de salidas antes de anular el intento</label>
                     <select id="fullscreen-exit-limit" name="fullscreen_exit_limit">
                         @foreach ([1, 2, 3, 5] as $limit)
                             <option value="{{ $limit }}" @selected(old('fullscreen_exit_limit', 3) == $limit)>{{ $limit }} {{ $limit === 1 ? 'salida' : 'salidas' }}</option>
