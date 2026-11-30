@@ -40,6 +40,9 @@ class RoomController
             'quiz_id'=>['required','integer','exists:quizzes,id'],'title'=>['required','string','max:120'],
             'visibility'=>['required','in:public,private'],'password'=>['nullable','string','min:4','max:64'],
             'max_players'=>['required','integer','min:2','max:200'],
+            'lock_keyboard'=>['sometimes','boolean'],
+            'require_fullscreen'=>['sometimes','boolean'],
+            'fullscreen_exit_limit'=>['required','integer','in:1,2,3,5'],
         ]);
         $quiz=Quiz::with('questions.options')->findOrFail($data['quiz_id']);
         abort_unless($quiz->is_published,403);
@@ -57,7 +60,11 @@ class RoomController
         $room=GameRoom::create([
             'quiz_id'=>$quiz->id,'host_id'=>Auth::id(),'title'=>$data['title'],'code'=>$code,
             'visibility'=>$data['visibility'],'password_hash'=>$data['visibility']==='private' && filled($data['password'] ?? null)?Hash::make($data['password']):null,
-            'max_players'=>$data['max_players'],'status'=>'lobby','question_phase'=>'question',
+            'max_players'=>$data['max_players'],
+            'lock_keyboard'=>$request->boolean('lock_keyboard'),
+            'require_fullscreen'=>$request->boolean('require_fullscreen'),
+            'fullscreen_exit_limit'=>$request->boolean('require_fullscreen') ? (int)$data['fullscreen_exit_limit'] : 3,
+            'status'=>'lobby','question_phase'=>'question',
             'current_question_index'=>0,'question_order'=>$questionIds,'option_orders'=>$optionOrders,
         ]);
         return redirect()->route('rooms.show',$room->code)->with('success','Sala creada. Comparte el código con tus participantes.');
@@ -92,6 +99,15 @@ class RoomController
         $participant=$this->participantFor($room);
         abort_unless($isHost || $participant,403);
 
+        if ($participant?->is_disqualified) {
+            return response()->json([
+                'disqualified'=>true,
+                'message'=>'Tu intento fue anulado por superar el limite de salidas de pantalla completa.',
+                'exit_count'=>$participant->fullscreen_exit_count,
+                'exit_limit'=>$room->fullscreen_exit_limit,
+            ],403);
+        }
+
         // Cierre automático al vencer el tiempo: el estado lo decide el servidor.
         if ($room->status === 'running' && $room->question_phase === 'question' && $room->question_started_at) {
             $activeQuestion = $this->currentQuestion($room);
@@ -106,8 +122,12 @@ class RoomController
         $data=[
             'code'=>$room->code,'title'=>$room->title,'status'=>$room->status,'phase'=>$room->question_phase,
             'current_index'=>$room->current_question_index,'total_questions'=>count($room->question_order ?? []),
-            'participants'=>$room->participants->map(fn($p)=>['id'=>$p->id,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score]),
+            'participants'=>$room->participants->map(fn($p)=>['id'=>$p->id,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score,'disqualified'=>(bool)$p->is_disqualified]),
             'is_host'=>$isHost,'my_participant_id'=>$participant?->id,
+            'lock_keyboard'=>(bool)$room->lock_keyboard,
+            'require_fullscreen'=>(bool)$room->require_fullscreen,
+            'fullscreen_exit_limit'=>(int)$room->fullscreen_exit_limit,
+            'my_fullscreen_exit_count'=>(int)($participant?->fullscreen_exit_count ?? 0),
             'started_at'=>$room->question_started_at?->toIso8601String(),
             'closed_at'=>$room->question_closed_at?->toIso8601String(),
         ];
@@ -139,8 +159,47 @@ class RoomController
                 ];
             }
         }
-        $data['leaderboard']=$room->participants->take(10)->values()->map(fn($p,$i)=>['position'=>$i+1,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score]);
+        $data['leaderboard']=$room->participants->where('is_disqualified',false)->take(10)->values()->map(fn($p,$i)=>['position'=>$i+1,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score]);
         return response()->json($data);
+    }
+
+    public function recordFullscreenExit(Request $request,string $code): JsonResponse
+    {
+        $room=$this->findRoom($code);
+        abort_unless($room->require_fullscreen && $room->status==='running',409,'El control de pantalla completa no esta activo.');
+        $participant=$this->participantFor($room);
+        abort_unless($participant,403);
+        abort_if($participant->is_disqualified,403,'Tu intento ya fue anulado.');
+
+        $result=DB::transaction(function() use ($participant,$room) {
+            $locked=GameParticipant::whereKey($participant->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->is_disqualified) {
+                return [
+                    'count'=>(int)$locked->fullscreen_exit_count,
+                    'limit'=>(int)$room->fullscreen_exit_limit,
+                    'disqualified'=>true,
+                ];
+            }
+
+            $count=(int)$locked->fullscreen_exit_count+1;
+            $limit=max(1,(int)$room->fullscreen_exit_limit);
+            $disqualified=$count >= $limit;
+
+            $locked->forceFill([
+                'fullscreen_exit_count'=>$count,
+                'is_disqualified'=>$disqualified,
+                'disqualified_at'=>$disqualified ? now() : null,
+            ])->save();
+
+            return ['count'=>$count,'limit'=>$limit,'disqualified'=>$disqualified];
+        });
+
+        return response()->json($result + [
+            'message'=>$result['disqualified']
+                ? 'Tu intento fue anulado por superar el limite de salidas.'
+                : 'Se registro una salida de pantalla completa.',
+        ]);
     }
 
     public function answer(Request $request,string $code): JsonResponse
@@ -149,6 +208,7 @@ class RoomController
         abort_unless($room->status==='running' && $room->question_phase==='question',409,'La pregunta ya no está recibiendo respuestas.');
         $participant=$this->participantFor($room);
         abort_unless($participant,403);
+        abort_if($participant->is_disqualified,403,'Tu intento fue anulado por superar el limite de salidas de pantalla completa.');
         $question=$this->currentQuestion($room);
         abort_unless($question,409);
         $data=$request->validate(['option_ids'=>['required','array','min:1','max:6'],'option_ids.*'=>['required','integer','distinct','exists:question_options,id']]);
