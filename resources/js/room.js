@@ -242,13 +242,24 @@
   }
 
   function side() {
-    const excluded = (state.participants || []).filter(item => item.disqualified).length;
+    const participants = state.participants || [];
+    const excluded = participants.filter(item => item.disqualified).length;
+    const monitored = host
+      ? participants.filter(item => Number(item.fullscreen_exit_count || 0) > 0)
+      : [];
+    const monitoring = monitored.length
+      ? '<div class="room-violation-list"><strong>Control de pantalla</strong>' +
+        monitored.map(item => '<div><span>' + esc(item.avatar) + ' ' + esc(item.name) + '</span><b>' +
+          Number(item.fullscreen_exit_count || 0) + ' / ' + fullscreenExitLimit + '</b></div>').join('') +
+        '</div>'
+      : '';
+
     return '<aside class="game-panel game-side"><h3>🏆 Clasificación</h3>' +
       leaderboard(state.leaderboard || []) +
       '<hr><h3>👥 Participantes</h3><p class="muted">' +
-      ((state.participants || []).length - excluded) + ' activos</p>' +
+      (participants.length - excluded) + ' activos</p>' +
       (excluded ? '<p class="notice notice-warning">' + excluded + ' intento(s) anulado(s) por salidas de pantalla completa.</p>' : '') +
-      '</aside>';
+      monitoring + '</aside>';
   }
 
   function postForm(url, label, cssClass = 'btn btn-primary') {
