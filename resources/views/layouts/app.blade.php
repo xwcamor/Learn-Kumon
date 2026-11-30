@@ -11,7 +11,14 @@
 <body><div class="app-shell">
 <header class="topbar">
 <a class="brand" href="{{ route('home') }}"><span class="brand-mark">✦</span><span>play<span class="brand-accent">lab</span></span></a>
-<nav class="main-nav"><a href="{{ route('rooms.index') }}">Salas públicas</a>@auth<a href="{{ route('dashboard') }}">Panel</a><a href="{{ route('quizzes.index') }}">Cuestionarios</a><a href="{{ route('rooms.create') }}">Crear sala</a>@endauth</nav>
+<nav class="main-nav" aria-label="Navegación principal">
+<a class="{{ request()->routeIs('rooms.index') ? 'is-active' : '' }}" href="{{ route('rooms.index') }}" @if(request()->routeIs('rooms.index')) aria-current="page" @endif>Salas públicas</a>
+@auth
+<a class="{{ request()->routeIs('dashboard') ? 'is-active' : '' }}" href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>Panel</a>
+<a class="{{ request()->routeIs('quizzes.*','questions.*') ? 'is-active' : '' }}" href="{{ route('quizzes.index') }}" @if(request()->routeIs('quizzes.*','questions.*')) aria-current="page" @endif>Cuestionarios</a>
+<a class="{{ request()->routeIs('rooms.create') ? 'is-active' : '' }}" href="{{ route('rooms.create') }}" @if(request()->routeIs('rooms.create')) aria-current="page" @endif>Crear sala</a>
+@endauth
+</nav>
 <div class="nav-actions">@auth
 <span class="user-chip"><span class="avatar-dot">{{ mb_substr(auth()->user()->name,0,1) }}</span><span>{{ auth()->user()->name }}</span>@if((auth()->user()->role ?? '')==='admin')<span class="admin-tag">ADMIN</span>@endif</span>
 <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-ghost btn-sm">Salir</button></form>
