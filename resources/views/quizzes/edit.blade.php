@@ -29,7 +29,7 @@
             <span>✓</span>
             <div>
                 <strong>Este cuestionario está publicado y puedes seguir editándolo.</strong>
-                <small>Los cambios se guardarán para las próximas partidas. Las salas que ya están en curso conservan el orden y la configuración con la que fueron creadas.</small>
+                <small>Los cambios se aplican al cuestionario para las próximas partidas. Si hay una sala en curso basada en estas preguntas, espera a que termine antes de modificar o eliminar preguntas y alternativas.</small>
             </div>
         </div>
     @endif
