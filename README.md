@@ -120,6 +120,33 @@ php artisan optimize:clear
 
 Para compartir una sala en la LAN, abre PlayLab en el equipo anfitrión usando su dirección de red (por ejemplo, `http://172.16.20.5:8000`) y pulsa **Copiar enlace** dentro de la sala. El enlace copiado utiliza el origen con el que abriste PlayLab; no compartas una dirección `localhost` con otros equipos.
 
+## Crear preguntas con ayuda de IA
+
+Desde el editor de un cuestionario abre **Crear preguntas con IA**. El asistente prepara un prompt según el tema, los subtemas, la cantidad, la dificultad y el tipo de pregunta. Copia ese prompt en ChatGPT, Gemini, Claude u otra IA; luego pega la respuesta JSON en PlayLab y pulsa **Importar preguntas**.
+
+No requiere una API key ni llamadas externas desde PlayLab. El servidor valida el JSON, el número de alternativas y las respuestas correctas antes de guardar el lote. Acepta entre 1 y 50 preguntas por importación; si la IA devuelve el JSON dentro de un bloque Markdown ```json, también puede reconocerlo. Las preguntas quedan en el banco para que puedas revisarlas y editarlas antes de publicar o iniciar una partida.
+
+Estructura de salida solicitada:
+
+```json
+{
+  "questions": [
+    {
+      "category": "Redes",
+      "question": "¿Qué función cumple DNS?",
+      "type": "single_choice",
+      "explanation": "DNS traduce nombres de dominio a direcciones IP.",
+      "options": [
+        {"text": "Traduce nombres de dominio a IP", "correct": true},
+        {"text": "Asigna direcciones IP automáticamente", "correct": false},
+        {"text": "Cifra los archivos", "correct": false},
+        {"text": "Mide la velocidad de red", "correct": false}
+      ]
+    }
+  ]
+}
+```
+
 ## Editar cuestionarios publicados
 
 Publicar un cuestionario no bloquea su edición: su propietario puede seguir modificando los datos generales y las preguntas desde la biblioteca. La plantilla de demostración compartida está protegida; los anfitriones pueden usar **Crear copia para editar** para obtener una versión propia, inicialmente como borrador. El original permanece intacto.
