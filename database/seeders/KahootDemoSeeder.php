@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\GameAnswer;
+use App\Models\GameRoom;
 use App\Models\Quiz;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -57,6 +59,25 @@ class KahootDemoSeeder extends Seeder
                     'is_template' => true,
                 ]
             );
+
+            // El banco original debía tener 40 preguntas. Algunas instalaciones
+            // anteriores recibieron una pregunta 41 adicional. Solo se retira
+            // esa pregunta exacta si ninguna respuesta ni partida guardada la usa.
+            if ($catalogue['title'] === 'Evaluación de Sistemas Operativos') {
+                $extraQuestion = $quiz->questions()
+                    ->where('position', 41)
+                    ->where('question_text', '¿Qué combinación de teclas se utiliza habitualmente para copiar un elemento en Windows?')
+                    ->first();
+
+                if ($extraQuestion) {
+                    $hasAnswers = GameAnswer::where('question_id', $extraQuestion->id)->exists();
+                    $hasRoomReferences = GameRoom::whereJsonContains('question_order', (int) $extraQuestion->id)->exists();
+
+                    if (! $hasAnswers && ! $hasRoomReferences) {
+                        $extraQuestion->delete();
+                    }
+                }
+            }
 
             // No se reemplazan preguntas que un administrador ya haya editado.
             // Este control es por cuestionario, para que un banco existente no
