@@ -7,6 +7,7 @@ use App\Models\Quiz;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -66,6 +67,152 @@ class QuestionController
         $quiz=$question->quiz;
         $question->delete();
         return back()->with('success','Pregunta eliminada.');
+    }
+
+    public function importAi(Request $request, Quiz $quiz): RedirectResponse
+    {
+        $this->authorizeQuiz($quiz);
+
+        $validated = $request->validate([
+            'questions_json' => ['required', 'string', 'max:400000'],
+        ]);
+
+        try {
+            $payload = json_decode($validated['questions_json'], true, 512, JSON_THROW_ON_ERROR);
+        } catch (\\JsonException) {
+            throw ValidationException::withMessages([
+                'questions_json' => 'El contenido no es JSON válido. Copia el bloque completo que generó la IA.',
+            ]);
+        }
+
+        $items = is_array($payload) ? ($payload['questions'] ?? null) : null;
+
+        if (! is_array($items) || ! array_is_list($items) || count($items) < 1 || count($items) > 50) {
+            throw ValidationException::withMessages([
+                'questions_json' => 'El JSON debe contener una lista "questions" con entre 1 y 50 preguntas.',
+            ]);
+        }
+
+        $normalized = [];
+
+        foreach ($items as $index => $item) {
+            $number = $index + 1;
+            if (! is_array($item)) {
+                throw ValidationException::withMessages([
+                    'questions_json' => "La pregunta {$number} tiene un formato incorrecto.",
+                ]);
+            }
+
+            $text = trim((string) ($item['question'] ?? ''));
+            $category = trim((string) ($item['category'] ?? 'General'));
+            $type = $item['type'] ?? 'single_choice';
+            $explanation = trim((string) ($item['explanation'] ?? ''));
+            $options = $item['options'] ?? null;
+
+            if ($text === '' || mb_strlen($text) > 2000) {
+                throw ValidationException::withMessages([
+                    'questions_json' => "La pregunta {$number} debe tener un enunciado de 1 a 2.000 caracteres.",
+                ]);
+            }
+
+            if ($category === '') {
+                $category = 'General';
+            }
+
+            if (mb_strlen($category) > 100 || mb_strlen($explanation) > 2000) {
+                throw ValidationException::withMessages([
+                    'questions_json' => "La categoría o explicación de la pregunta {$number} excede el límite permitido.",
+                ]);
+            }
+
+            if (! in_array($type, ['single_choice', 'multiple_choice', 'true_false'], true)) {
+                throw ValidationException::withMessages([
+                    'questions_json' => "El tipo de pregunta {$number} no es compatible.",
+                ]);
+            }
+
+            if (! is_array($options) || ! array_is_list($options) || count($options) < 2 || count($options) > 6) {
+                throw ValidationException::withMessages([
+                    'questions_json' => "La pregunta {$number} debe incluir entre 2 y 6 alternativas.",
+                ]);
+            }
+
+            $normalizedOptions = [];
+            $correctCount = 0;
+
+            foreach ($options as $optionIndex => $option) {
+                if (! is_array($option)) {
+                    throw ValidationException::withMessages([
+                        'questions_json' => "La alternativa " . ($optionIndex + 1) . " de la pregunta {$number} no es válida.",
+                    ]);
+                }
+
+                $optionText = trim((string) ($option['text'] ?? ''));
+                $isCorrect = $option['correct'] ?? null;
+
+                if ($optionText === '' || mb_strlen($optionText) > 500 || ! is_bool($isCorrect)) {
+                    throw ValidationException::withMessages([
+                        'questions_json' => "Cada alternativa de la pregunta {$number} necesita texto y un valor booleano en "correct".",
+                    ]);
+                }
+
+                if ($isCorrect) {
+                    $correctCount++;
+                }
+
+                $normalizedOptions[] = [
+                    'text' => $optionText,
+                    'correct' => $isCorrect,
+                ];
+            }
+
+            if (
+                ($type === 'single_choice' && $correctCount !== 1) ||
+                ($type === 'multiple_choice' && $correctCount < 1) ||
+                ($type === 'true_false' && (count($normalizedOptions) !== 2 || $correctCount !== 1))
+            ) {
+                throw ValidationException::withMessages([
+                    'questions_json' => "Revisa las respuestas correctas de la pregunta {$number}.",
+                ]);
+            }
+
+            $normalized[] = [
+                'category' => $category,
+                'question' => $text,
+                'type' => $type,
+                'explanation' => $explanation !== '' ? $explanation : null,
+                'options' => $normalizedOptions,
+            ];
+        }
+
+        DB::transaction(function () use ($quiz, $normalized) {
+            $position = (int) $quiz->questions()->max('position');
+
+            foreach ($normalized as $item) {
+                $position++;
+
+                $question = $quiz->questions()->create([
+                    'category' => $item['category'],
+                    'question_text' => $item['question'],
+                    'question_type' => $item['type'],
+                    'explanation' => $item['explanation'],
+                    'time_limit_seconds' => null,
+                    'points' => 1000,
+                    'position' => $position,
+                ]);
+
+                foreach ($item['options'] as $optionIndex => $option) {
+                    $question->options()->create([
+                        'option_text' => $option['text'],
+                        'is_correct' => $option['correct'],
+                        'position' => $optionIndex + 1,
+                    ]);
+                }
+            }
+        });
+
+        return redirect()->route('quizzes.edit', $quiz)
+            ->with('success', 'Se importaron ' . count($normalized) . ' preguntas. Revísalas antes de publicar el cuestionario.');
     }
 
     private function authorizeQuiz(Quiz $quiz): void
