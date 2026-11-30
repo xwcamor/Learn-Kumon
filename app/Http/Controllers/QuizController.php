@@ -39,8 +39,11 @@ class QuizController
 
     public function edit(Quiz $quiz): View
     {
-        abort_unless($quiz->user_id===Auth::id() || ($quiz->is_template && ($user=Auth::user())->role==='admin'),403);
-        return view('quizzes.edit',compact('quiz'));
+        abort_unless($quiz->user_id === Auth::id() || ($quiz->is_template && (Auth::user()->role ?? '') === 'admin'), 403);
+
+        $quiz->load('questions.options');
+
+        return view('quizzes.edit', compact('quiz'));
     }
 
     public function update(Request $request, Quiz $quiz): RedirectResponse
