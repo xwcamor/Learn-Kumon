@@ -17,6 +17,7 @@ Route::post('/salas/unirse',[RoomController::class,'join'])->middleware('throttl
 Route::get('/salas/{code}',[RoomController::class,'show'])->where('code','[A-Za-z0-9]{6}')->name('rooms.show');
 Route::get('/salas/{code}/estado',[RoomController::class,'state'])->middleware('throttle:120,1')->name('rooms.state');
 Route::post('/salas/{code}/responder',[RoomController::class,'answer'])->middleware('throttle:30,1')->name('rooms.answer');
+Route::post('/salas/{code}/salida-pantalla',[RoomController::class,'recordFullscreenExit'])->middleware('throttle:10,1')->name('rooms.fullscreen-exit');
 
 Route::middleware('guest')->group(function(){
     Route::get('/ingresar',[AuthController::class,'loginForm'])->name('login');
