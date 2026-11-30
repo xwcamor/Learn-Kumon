@@ -3,135 +3,169 @@
 @section('title', 'Editar cuestionario | PlayLab')
 
 @section('content')
-    <div class="quiz-editor-header">
-        <div>
-            <span class="eyebrow">BIBLIOTECA DE CUESTIONARIOS</span>
-            <div class="quiz-editor-title-row">
-                <h1>{{ $quiz->title }}</h1>
-                @if ($quiz->is_published)
-                    <span class="pill pill-green">PUBLICADO</span>
-                @else
-                    <span class="pill">BORRADOR</span>
-                @endif
+    <div class="workspace-page">
+        <nav class="workspace-breadcrumb" aria-label="Ruta de navegación">
+            <a href="{{ route('dashboard') }}">Panel</a>
+            <span>/</span>
+            <a href="{{ route('quizzes.index') }}">Cuestionarios</a>
+            <span>/</span>
+            <strong>Editar</strong>
+        </nav>
+
+        <header class="workspace-heading">
+            <div class="workspace-heading-copy">
+                <span class="eyebrow">EDITOR DE CUESTIONARIOS</span>
+                <div class="workspace-title-line">
+                    <h1>{{ $quiz->title }}</h1>
+                    @if ($quiz->is_published)
+                        <span class="status-pill status-published">Publicado</span>
+                    @else
+                        <span class="status-pill status-draft">Borrador</span>
+                    @endif
+                </div>
+                <p>Organiza el contenido, ajusta las reglas y prepara el cuestionario para tu próxima partida.</p>
             </div>
-            <p>{{ $quiz->questions()->count() }} preguntas · {{ $quiz->time_limit_seconds }} segundos por pregunta</p>
+            <div class="workspace-heading-actions">
+                @if ($quiz->is_published && $quiz->questions->isNotEmpty())
+                    <a class="btn btn-primary" href="{{ route('rooms.create', ['quiz_id' => $quiz->id]) }}">Crear sala <span>→</span></a>
+                @endif
+                <a class="btn btn-secondary" href="{{ route('quizzes.index') }}">Volver a biblioteca</a>
+            </div>
+        </header>
+
+        <div class="workspace-metrics">
+            <div class="workspace-metric">
+                <span class="workspace-metric-icon">▤</span>
+                <div><strong>{{ $quiz->questions->count() }}</strong><small>Preguntas</small></div>
+            </div>
+            <div class="workspace-metric">
+                <span class="workspace-metric-icon">◷</span>
+                <div><strong>{{ $quiz->time_limit_seconds }} s</strong><small>Tiempo por pregunta</small></div>
+            </div>
+            <div class="workspace-metric">
+                <span class="workspace-metric-icon">↗</span>
+                <div><strong>{{ $quiz->randomize_questions ? 'Activado' : 'Desactivado' }}</strong><small>Orden aleatorio</small></div>
+            </div>
         </div>
-        <div class="quiz-editor-header-actions">
-            @if ($quiz->is_published)
-                <a class="btn btn-primary" href="{{ route('rooms.create', ['quiz_id' => $quiz->id]) }}">Crear sala →</a>
-            @endif
-            <a class="btn btn-ghost" href="{{ route('quizzes.index') }}">← Biblioteca</a>
+
+        @if ($quiz->is_published)
+            <div class="workspace-notice workspace-notice-success">
+                <span>✓</span>
+                <div>
+                    <strong>Este cuestionario está publicado y puedes seguir editándolo.</strong>
+                    <p>Los cambios afectan a las próximas partidas. Evita modificar preguntas mientras haya una sala activa que utilice este cuestionario.</p>
+                </div>
+            </div>
+        @endif
+
+        <div class="quiz-workspace-grid">
+            <section class="workspace-panel quiz-settings-panel">
+                <div class="workspace-panel-heading">
+                    <div>
+                        <span class="workspace-section-kicker">01 · CONFIGURACIÓN</span>
+                        <h2>Datos del cuestionario</h2>
+                        <p>Define su nombre y las reglas generales.</p>
+                    </div>
+                    <span class="workspace-panel-icon">⚙</span>
+                </div>
+
+                <form method="POST" action="{{ route('quizzes.update', $quiz) }}" class="workspace-form">
+                    @csrf
+                    @method('PUT')
+
+                    <div class="workspace-field">
+                        <label for="quiz-title">Nombre</label>
+                        <input id="quiz-title" name="title" value="{{ old('title', $quiz->title) }}" required maxlength="160">
+                        @error('title') <span class="field-error">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="workspace-field">
+                        <label for="quiz-description">Descripción <span>Opcional</span></label>
+                        <textarea id="quiz-description" name="description" rows="4" maxlength="2000" placeholder="Describe los temas que incluye...">{{ old('description', $quiz->description) }}</textarea>
+                        @error('description') <span class="field-error">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="workspace-field">
+                        <label for="time-limit">Tiempo por pregunta</label>
+                        <select id="time-limit" name="time_limit_seconds">
+                            @foreach ([5, 10, 15, 20, 30, 60, 120] as $seconds)
+                                <option value="{{ $seconds }}" @selected(old('time_limit_seconds', $quiz->time_limit_seconds) == $seconds)>{{ $seconds }} segundos</option>
+                            @endforeach
+                        </select>
+                        @error('time_limit_seconds') <span class="field-error">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="workspace-check-list">
+                        <label class="workspace-check-row">
+                            <input type="checkbox" name="randomize_questions" value="1" @checked(old('randomize_questions', $quiz->randomize_questions))>
+                            <span><strong>Mezclar preguntas</strong><small>El orden cambia en cada sala.</small></span>
+                        </label>
+                        <label class="workspace-check-row">
+                            <input type="checkbox" name="randomize_answers" value="1" @checked(old('randomize_answers', $quiz->randomize_answers))>
+                            <span><strong>Mezclar alternativas</strong><small>Evita pistas por la posición.</small></span>
+                        </label>
+                        <label class="workspace-check-row workspace-check-publish">
+                            <input type="checkbox" name="is_published" value="1" @checked(old('is_published', $quiz->is_published))>
+                            <span><strong>Publicar cuestionario</strong><small>Permite seleccionarlo al crear salas.</small></span>
+                        </label>
+                    </div>
+
+                    <div class="workspace-form-footer">
+                        <button class="btn btn-primary btn-block" type="submit">Guardar configuración</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="workspace-panel quiz-questions-panel">
+                <div class="workspace-panel-heading quiz-questions-heading">
+                    <div>
+                        <span class="workspace-section-kicker">02 · CONTENIDO</span>
+                        <h2>Banco de preguntas <span class="workspace-count">{{ $quiz->questions->count() }}</span></h2>
+                        <p>Agrega, importa con IA o edita preguntas individualmente.</p>
+                    </div>
+                    <a class="btn btn-secondary btn-sm" href="{{ route('questions.create', $quiz) }}">＋ Una pregunta</a>
+                </div>
+
+                @include('questions._ai-import', ['quiz' => $quiz])
+
+                <div class="question-bank-heading">
+                    <strong>Preguntas del cuestionario</strong>
+                    <span>{{ $quiz->questions->count() }} en total</span>
+                </div>
+
+                <div class="workspace-question-list">
+                    @forelse ($quiz->questions as $question)
+                        <article class="workspace-question-row">
+                            <span class="workspace-question-number">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                            <div class="workspace-question-content">
+                                <strong>{{ $question->question_text }}</strong>
+                                <div class="workspace-question-meta">
+                                    <span>{{ $question->category ?: 'General' }}</span>
+                                    <i>·</i>
+                                    <span>{{ $question->options->count() }} alternativas</span>
+                                    <i>·</i>
+                                    <span>{{ $question->question_type === 'multiple_choice' ? 'Varias correctas' : ($question->question_type === 'true_false' ? 'Verdadero / Falso' : 'Una correcta') }}</span>
+                                </div>
+                            </div>
+                            <div class="workspace-question-actions">
+                                <a href="{{ route('questions.edit', $question) }}" class="btn btn-secondary btn-xs">Editar</a>
+                                <form method="POST" action="{{ route('questions.destroy', $question) }}" onsubmit="return confirm('¿Eliminar esta pregunta?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="btn btn-danger-soft btn-xs" type="submit">Eliminar</button>
+                                </form>
+                            </div>
+                        </article>
+                    @empty
+                        <div class="workspace-empty">
+                            <span>✦</span>
+                            <strong>Todavía no hay preguntas</strong>
+                            <p>Agrega una manualmente o utiliza el asistente de IA para crear varias en un solo paso.</p>
+                            <a href="{{ route('questions.create', $quiz) }}" class="btn btn-primary btn-sm">Agregar primera pregunta</a>
+                        </div>
+                    @endforelse
+                </div>
+            </section>
         </div>
     </div>
-
-    @if ($quiz->is_published)
-        <div class="quiz-published-note">
-            <span>✓</span>
-            <div>
-                <strong>Este cuestionario está publicado y puedes seguir editándolo.</strong>
-                <small>Los cambios se aplican al cuestionario para las próximas partidas. Si hay una sala en curso basada en estas preguntas, espera a que termine antes de modificar o eliminar preguntas y alternativas.</small>
-            </div>
-        </div>
-    @endif
-
-    <section class="quiz-editor-card">
-        <div class="quiz-editor-section-heading">
-            <div>
-                <h2>Configuración general</h2>
-                <p>Actualiza los datos y el comportamiento del cuestionario.</p>
-            </div>
-        </div>
-
-        <form method="POST" action="{{ route('quizzes.update', $quiz) }}" class="quiz-editor-form">
-            @csrf
-            @method('PUT')
-
-            <div class="quiz-editor-field">
-                <label for="quiz-title">Nombre del cuestionario</label>
-                <input id="quiz-title" name="title" value="{{ old('title', $quiz->title) }}" required maxlength="160">
-                @error('title') <span class="field-error">{{ $message }}</span> @enderror
-            </div>
-
-            <div class="quiz-editor-field">
-                <label for="quiz-description">Descripción</label>
-                <textarea id="quiz-description" name="description" rows="3" maxlength="2000">{{ old('description', $quiz->description) }}</textarea>
-                @error('description') <span class="field-error">{{ $message }}</span> @enderror
-            </div>
-
-            <div class="quiz-editor-field quiz-editor-time">
-                <label for="time-limit">Tiempo por pregunta</label>
-                <select id="time-limit" name="time_limit_seconds">
-                    @foreach ([5, 10, 15, 20, 30, 60, 120] as $seconds)
-                        <option value="{{ $seconds }}" @selected(old('time_limit_seconds', $quiz->time_limit_seconds) == $seconds)>
-                            {{ $seconds }} segundos
-                        </option>
-                    @endforeach
-                </select>
-                @error('time_limit_seconds') <span class="field-error">{{ $message }}</span> @enderror
-            </div>
-
-            <div class="quiz-editor-checks">
-                <label class="quiz-editor-check">
-                    <input type="checkbox" name="randomize_questions" value="1" @checked(old('randomize_questions', $quiz->randomize_questions))>
-                    <span><strong>Mezclar preguntas</strong><small>Orden diferente en cada sala nueva.</small></span>
-                </label>
-                <label class="quiz-editor-check">
-                    <input type="checkbox" name="randomize_answers" value="1" @checked(old('randomize_answers', $quiz->randomize_answers))>
-                    <span><strong>Mezclar alternativas</strong><small>Evita que la posición dé pistas.</small></span>
-                </label>
-                <label class="quiz-editor-check quiz-editor-publish">
-                    <input type="checkbox" name="is_published" value="1" @checked(old('is_published', $quiz->is_published))>
-                    <span><strong>Publicado</strong><small>Permite utilizarlo al crear nuevas salas.</small></span>
-                </label>
-            </div>
-
-            <div class="quiz-editor-form-actions">
-                <span>También puedes editar preguntas después de publicar.</span>
-                <button class="btn btn-primary" type="submit">Guardar cambios</button>
-            </div>
-        </form>
-    </section>
-
-    <section class="quiz-question-section">
-        <div class="quiz-question-section-heading">
-            <div>
-                <span class="eyebrow">CONTENIDO</span>
-                <h2>Preguntas <span>{{ $quiz->questions->count() }}</span></h2>
-                <p>Agrega nuevas preguntas o modifica las que ya existen.</p>
-            </div>
-            <a class="btn btn-primary" href="{{ route('questions.create', $quiz) }}">＋ Agregar pregunta</a>
-        </div>
-
-        <div class="question-list">
-            @forelse ($quiz->questions as $question)
-                <article class="question-row quiz-editor-question">
-                    <div class="question-number">{{ $loop->iteration }}</div>
-                    <div class="question-row-main">
-                        <strong>{{ $question->question_text }}</strong>
-                        <small>
-                            {{ $question->category ?: 'General' }} ·
-                            {{ $question->options->count() }} alternativas ·
-                            {{ $question->question_type === 'multiple_choice' ? 'Varias correctas' : ($question->question_type === 'true_false' ? 'Verdadero/Falso' : 'Una correcta') }}
-                        </small>
-                    </div>
-                    <div class="row-actions">
-                        <a class="btn btn-outline btn-sm" href="{{ route('questions.edit', $question) }}">Editar</a>
-                        <form method="POST" action="{{ route('questions.destroy', $question) }}"
-                            onsubmit="return confirm('¿Eliminar esta pregunta?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-danger-ghost btn-sm" type="submit">Eliminar</button>
-                        </form>
-                    </div>
-                </article>
-            @empty
-                <div class="empty-state compact">
-                    <span>📝</span>
-                    <h3>Aún no hay preguntas</h3>
-                    <p>Agrega la primera para poder utilizar este cuestionario.</p>
-                    <a class="btn btn-primary" href="{{ route('questions.create', $quiz) }}">Agregar pregunta</a>
-                </div>
-            @endforelse
-        </div>
-    </section>
 @endsection
