@@ -543,9 +543,11 @@
 
     exitReported = true;
     const payload = new URLSearchParams({ _token: csrf });
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon(cfg.fullscreenExitUrl, payload);
-    } else {
+    const sent = navigator.sendBeacon
+      ? navigator.sendBeacon(cfg.fullscreenExitUrl, payload)
+      : false;
+
+    if (!sent) {
       fetch(cfg.fullscreenExitUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': csrf },
