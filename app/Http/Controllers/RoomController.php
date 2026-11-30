@@ -122,7 +122,7 @@ class RoomController
         $data=[
             'code'=>$room->code,'title'=>$room->title,'status'=>$room->status,'phase'=>$room->question_phase,
             'current_index'=>$room->current_question_index,'total_questions'=>count($room->question_order ?? []),
-            'participants'=>$room->participants->map(fn($p)=>['id'=>$p->id,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score,'disqualified'=>(bool)$p->is_disqualified]),
+            'participants'=>$room->participants->map(fn($p)=>['id'=>$p->id,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score,'disqualified'=>(bool)$p->is_disqualified,'fullscreen_exit_count'=>(int)$p->fullscreen_exit_count]),
             'is_host'=>$isHost,'my_participant_id'=>$participant?->id,
             'lock_keyboard'=>(bool)$room->lock_keyboard,
             'require_fullscreen'=>(bool)$room->require_fullscreen,
