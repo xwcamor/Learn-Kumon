@@ -1,43 +1,522 @@
 [
-  {"c":"Componentes de la computadora","q":"¿Qué componente ejecuta las instrucciones de los programas y realiza operaciones de procesamiento?","a":["Procesador (CPU)","Memoria RAM","Disco SSD","Fuente de poder","Tarjeta de red","Sistema de refrigeración"],"k":0},
-  {"c":"Componentes de la computadora","q":"¿Qué tipo de memoria almacena temporalmente los datos de los programas que están en uso?","a":["Disco duro","Memoria RAM","Memoria USB","Tarjeta gráfica","Memoria caché","BIOS/UEFI"],"k":1},
-  {"c":"Componentes de la computadora","q":"Si una computadora tiene suficiente almacenamiento SSD, pero poca memoria RAM, ¿qué problema podría experimentar al ejecutar varios programas simultáneamente?","a":["No podrá encender el monitor","Aumentará automáticamente la velocidad del procesador","Podría presentar lentitud por falta de memoria disponible","Se eliminarán los archivos del SSD","La pantalla dejará de mostrar colores","El sistema operativo se desinstalará automáticamente"],"k":2},
-  {"c":"Componentes de la computadora","q":"¿Cuál es la función principal de un disco SSD o HDD?","a":["Mostrar imágenes","Conectar el equipo a Internet","Procesar instrucciones","Almacenar archivos y programas","Guardar temporalmente los datos mientras se procesan","Regular el voltaje que recibe el equipo"],"k":3},
-  {"c":"Componentes de la computadora","q":"¿Qué componente conecta los componentes internos y permite su comunicación?","a":["Placa madre","Monitor","Teclado","Fuente de poder","Memoria caché","Tarjeta de red"],"k":0},
-  {"c":"Componentes de la computadora","q":"Si el procesador necesita trabajar con los datos de un programa, ¿qué componente proporciona acceso rápido a esos datos mientras el programa está ejecutándose?","a":["Disco duro externo","Memoria RAM","Fuente de poder","Monitor","La memoria ROM","La memoria de video (VRAM)"],"k":1},
-  {"c":"Instalación de sistema operativo","q":"Antes de instalar o reinstalar un sistema operativo, ¿qué acción es recomendable realizar?","a":["Eliminar todos los controladores","Desconectar el monitor","Respaldar los archivos importantes","Borrar la memoria RAM","Verificar los requisitos mínimos del equipo","Actualizar el fondo de escritorio"],"k":2},
-  {"c":"Instalación de sistema operativo","q":"¿Qué se necesita normalmente para instalar Windows desde cero en una computadora?","a":["Un archivo de texto","Una dirección MAC nueva","Un cable HDMI especial","Un USB booteable con el instalador","Un DVD de música","Un cable de red Ethernet"],"k":3},
-  {"c":"Instalación de sistema operativo","q":"¿Qué significa que una memoria USB sea booteable?","a":["Que puede iniciar el equipo y cargar un instalador","Que tiene mayor capacidad","Que funciona como memoria RAM","Que solo almacena fotografías","Que contiene un sistema de arranque válido","Que está protegida contra escritura"],"k":0},
-  {"c":"Instalación de sistema operativo","q":"Una computadora tiene configurado el disco duro como primer dispositivo de arranque, pero se desea instalar Windows desde un USB. ¿Qué se debe hacer?","a":["Cambiar la dirección MAC","Configurar el USB como dispositivo de arranque","Eliminar la memoria RAM","Desactivar el procesador","Formatear la memoria RAM","Cambiar el sistema de archivos del monitor"],"k":1},
-  {"c":"Instalación de sistema operativo","q":"¿Qué riesgo existe al formatear una partición que contiene archivos personales?","a":["Se duplica la información","Se instala automáticamente otro programa","Se pueden perder los archivos almacenados allí","Se aumenta la memoria RAM","Se modifica la dirección IP del equipo","Se pierde únicamente la configuración de pantalla"],"k":2},
-  {"c":"Instalación de sistema operativo","q":"¿Qué función cumple BIOS/UEFI durante el inicio de una computadora?","a":["Editar documentos","Navegar por Internet","Crear usuarios de correo","Inicializar el hardware y permitir el proceso de arranque","Administrar las aplicaciones de oficina","Asignar automáticamente una cuenta de correo"],"k":3},
-  {"c":"Terminal y comandos","q":"En Windows, ¿qué comando permite visualizar los archivos y directorios de la ubicación actual?","a":["dir","mkdir","touch","nano","ipconfig","tasklist"],"k":0},
-  {"c":"Terminal y comandos","q":"En Linux, ¿qué comando lista los archivos y directorios?","a":["cd","ls","cat","rmdir","La ubicación física del equipo","El usuario que inició sesión"],"k":1},
-  {"c":"Terminal y comandos","q":"¿Qué muestra el comando ls -l en Linux?","a":["Solo el nombre del equipo","La dirección IP","Un listado detallado de archivos y permisos","El contenido de Internet","Una dirección asignada por el servidor DHCP","Un identificador de una aplicación"],"k":2},
-  {"c":"Terminal y comandos","q":"Si estás ubicado en /home/usuario/documentos/proyectos y ejecutas cd .., ¿a qué directorio te desplazas?","a":["/home","/home/usuario","/home/usuario/documentos/proyectos","/home/usuario/documentos","/home/usuario/documentos/proyectos/..","/home/usuario/documentos/proyectos/../.."],"k":3},
-  {"c":"Terminal y comandos","q":"¿Qué secuencia de comandos permite crear una carpeta llamada proyectos y luego ingresar a ella en Linux?","a":["mkdir proyectos y cd proyectos","touch proyectos y ls proyectos","cat proyectos y cd ..","rmdir proyectos y mkdir documentos","pwd proyectos y cd proyectos","cp proyectos y cd proyectos"],"k":0},
-  {"c":"Terminal y comandos","q":"¿Qué combinación permite crear un archivo vacío llamado notas.txt y posteriormente visualizar su contenido?","a":["mkdir notas.txt y ls","touch notas.txt y cat notas.txt","rmdir notas.txt y cd notas.txt","nano notas.txt y rmdir notas.txt","echo notas.txt y mkdir notas.txt","rm notas.txt y cat notas.txt"],"k":1},
-  {"c":"Redes y conectividad","q":"¿Qué comando de Windows permite consultar la configuración IP del equipo?","a":["mkdir","rmdir","ipconfig","nano","touch","ls"],"k":2},
-  {"c":"Redes y conectividad","q":"¿Qué identifica una dirección IP dentro de una red?","a":["El modelo de teclado","El tamaño del monitor","El color de la computadora","La interfaz o dispositivo dentro de la red","La marca de la fuente de poder","La versión de la BIOS"],"k":3},
-  {"c":"Redes y conectividad","q":"¿Qué comando permite comprobar conectividad con otro equipo mediante paquetes de prueba?","a":["ping","mkdir","nano","rmdir","touch","format"],"k":0},
-  {"c":"Redes y conectividad","q":"¿Qué representa una dirección MAC?","a":["Una dirección de correo electrónico","Un identificador de hardware de una interfaz de red","Una contraseña Wi-Fi","El nombre de un servidor web","Un protocolo de enrutamiento","Una dirección de carpeta"],"k":1},
-  {"c":"Redes y conectividad","q":"¿Qué dispositivo permite conectar varias computadoras dentro de una red local cableada?","a":["Impresora","Escáner","Switch","Proyector","Micrófono","Parlantes"],"k":2},
-  {"c":"Redes y conectividad","q":"¿Qué servicio asigna automáticamente direcciones IP a los dispositivos de una red?","a":["HTTP","FTP","SMTP","DHCP","HTML","SSH"],"k":3},
-  {"c":"Sistemas operativos","q":"¿Cuál es una función principal de un sistema operativo?","a":["Administrar los recursos del hardware y permitir ejecutar aplicaciones","Fabricar físicamente el procesador","Aumentar la capacidad del disco sin hardware","Reemplazar la memoria RAM","Crear una conexión eléctrica doméstica","Diseñar automáticamente páginas web"],"k":0},
-  {"c":"Sistemas operativos","q":"¿Qué es un proceso en un sistema operativo?","a":["Un componente físico del monitor","Un programa en ejecución","Un archivo comprimido sin abrir","Una conexión HDMI","Una carpeta vacía","Una dirección MAC"],"k":1},
-  {"c":"Sistemas operativos","q":"¿Qué componente administra la memoria principal del equipo?","a":["Explorador de archivos","Navegador web","Sistema operativo","Impresora","Cable de red","Teclado"],"k":2},
-  {"c":"Sistemas operativos","q":"¿Qué significa que un sistema operativo sea multitarea?","a":["Solo permite instalar una aplicación","No necesita memoria","Solo ejecuta programas de oficina","Puede gestionar varias tareas o procesos concurrentes","Funciona sin procesador","Solo trabaja cuando hay Internet"],"k":3},
-  {"c":"Sistemas operativos","q":"¿Qué es un controlador o driver?","a":["Software que permite al sistema operativo comunicarse con un dispositivo","Una pieza que aumenta físicamente la RAM","Un tipo de cable de video","Un archivo musical","Una cuenta de usuario","Un navegador de Internet"],"k":0},
-  {"c":"Sistemas operativos","q":"¿Cuál es el propósito de un sistema de archivos?","a":["Controlar el brillo del monitor","Organizar cómo se almacenan y recuperan archivos en un medio","Aumentar la velocidad del Wi-Fi","Administrar el volumen de audio","Calcular la temperatura ambiente","Asignar contraseñas de correo"],"k":1},
-  {"c":"Sistemas operativos","q":"¿Qué extensión se usa habitualmente para ejecutables de Windows?","a":[".jpg",".mp3",".exe",".html",".css",".sql"],"k":2},
-  {"c":"Sistemas operativos","q":"¿Qué acción es recomendable antes de instalar una actualización importante del sistema operativo?","a":["Desconectar el disco duro","Eliminar todos los usuarios","Desactivar el monitor","Realizar una copia de seguridad de los datos importantes","Borrar la BIOS","Desinstalar la memoria RAM"],"k":3},
-  {"c":"Seguridad informática","q":"¿Qué característica hace que una contraseña sea más segura?","a":["Combinar longitud, mayúsculas, minúsculas, números y símbolos","Usar solo el nombre propio","Usar 123456","Repetir la misma letra","Compartirla con compañeros","Escribirla en una nota pública"],"k":0},
-  {"c":"Seguridad informática","q":"¿Qué es el phishing?","a":["Una actualización de Windows","Un engaño que intenta obtener información sensible haciéndose pasar por una entidad confiable","Un programa para comprimir carpetas","Una herramienta de diseño","Un cable de red","Un tipo de memoria"],"k":1},
-  {"c":"Seguridad informática","q":"¿Para qué sirve un firewall?","a":["Editar fotografías","Aumentar el tamaño de pantalla","Filtrar y controlar el tráfico de red según reglas de seguridad","Crear documentos de texto","Limpiar físicamente el teclado","Reemplazar el sistema operativo"],"k":2},
-  {"c":"Seguridad informática","q":"¿Qué deberías hacer si recibes un archivo adjunto inesperado de un remitente desconocido?","a":["Abrirlo inmediatamente","Reenviarlo a todos","Desactivar el antivirus","Verificar el remitente y no abrirlo si resulta sospechoso","Compartir tus contraseñas","Instalar cualquier programa recomendado"],"k":3},
-  {"c":"Seguridad informática","q":"¿Qué significa autenticación de dos factores?","a":["Usar dos pruebas de identidad para acceder a una cuenta","Tener dos cuentas de correo","Usar dos monitores","Instalar dos sistemas operativos","Guardar dos copias del mismo archivo","Usar dos teclados"],"k":0},
-  {"c":"Seguridad informática","q":"¿Cuál es una práctica adecuada para mantener protegido un equipo?","a":["Desactivar siempre las actualizaciones","Mantener sistema y aplicaciones actualizados","Compartir la cuenta de administrador","Descargar programas de cualquier sitio","Ignorar advertencias de seguridad","Usar una misma clave para todos los servicios"],"k":1},
-  {"c":"Productividad digital","q":"¿Qué aplicación se utiliza principalmente para crear hojas de cálculo?","a":["Paint","Bloc de notas","Microsoft Excel","Reproductor multimedia","Calculadora básica","Explorador de archivos"],"k":2},
-  {"c":"Productividad digital","q":"¿Qué formato es apropiado para compartir documentos conservando su presentación en distintos dispositivos?","a":[".tmp",".bat",".exe",".pdf",".dll",".sys"],"k":3},
-  {"c":"Productividad digital","q":"¿Qué combinación de teclas se utiliza habitualmente para copiar un elemento en Windows?","a":["Ctrl + C","Ctrl + V","Ctrl + X","Ctrl + Z","Alt + F4","Ctrl + P"],"k":0}
+  {
+    "c": "Componentes de la computadora",
+    "q": "¿Qué componente ejecuta las instrucciones de los programas y realiza operaciones de procesamiento?",
+    "a": [
+      "Procesador (CPU)",
+      "Memoria RAM",
+      "Disco SSD",
+      "Fuente de poder",
+      "Tarjeta de red",
+      "Sistema de refrigeración"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Componentes de la computadora",
+    "q": "¿Qué tipo de memoria almacena temporalmente los datos de los programas que están en uso?",
+    "a": [
+      "Disco duro",
+      "Memoria RAM",
+      "Memoria USB",
+      "Tarjeta gráfica",
+      "Memoria caché",
+      "BIOS/UEFI"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Componentes de la computadora",
+    "q": "Si una computadora tiene suficiente almacenamiento SSD, pero poca memoria RAM, ¿qué problema podría experimentar al ejecutar varios programas simultáneamente?",
+    "a": [
+      "No podrá encender el monitor",
+      "Aumentará automáticamente la velocidad del procesador",
+      "Podría presentar lentitud por falta de memoria disponible",
+      "Se eliminarán los archivos del SSD",
+      "La pantalla dejará de mostrar colores",
+      "El sistema operativo se desinstalará automáticamente"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Componentes de la computadora",
+    "q": "¿Cuál es la función principal de un disco SSD o HDD?",
+    "a": [
+      "Mostrar imágenes",
+      "Conectar el equipo a Internet",
+      "Procesar instrucciones",
+      "Almacenar archivos y programas",
+      "Guardar temporalmente los datos mientras se procesan",
+      "Regular el voltaje que recibe el equipo"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Componentes de la computadora",
+    "q": "¿Qué componente conecta los componentes internos y permite su comunicación?",
+    "a": [
+      "Placa madre",
+      "Monitor",
+      "Teclado",
+      "Fuente de poder",
+      "Memoria caché",
+      "Tarjeta de red"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Componentes de la computadora",
+    "q": "Si el procesador necesita trabajar con los datos de un programa, ¿qué componente proporciona acceso rápido a esos datos mientras el programa está ejecutándose?",
+    "a": [
+      "Disco duro externo",
+      "Memoria RAM",
+      "Fuente de poder",
+      "Monitor",
+      "La memoria ROM",
+      "La memoria de video (VRAM)"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Instalación de sistema operativo",
+    "q": "Antes de instalar o reinstalar un sistema operativo, ¿qué acción es recomendable realizar?",
+    "a": [
+      "Eliminar todos los controladores",
+      "Desconectar el monitor",
+      "Respaldar los archivos importantes",
+      "Borrar la memoria RAM",
+      "Verificar los requisitos mínimos del equipo",
+      "Actualizar el fondo de escritorio"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Instalación de sistema operativo",
+    "q": "¿Qué se necesita normalmente para instalar Windows desde cero en una computadora?",
+    "a": [
+      "Un archivo de texto",
+      "Una dirección MAC nueva",
+      "Un cable HDMI especial",
+      "Un USB booteable con el instalador",
+      "Un DVD de música",
+      "Un cable de red Ethernet"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Instalación de sistema operativo",
+    "q": "¿Qué significa que una memoria USB sea booteable?",
+    "a": [
+      "Que puede iniciar el equipo y cargar un instalador",
+      "Que tiene mayor capacidad",
+      "Que funciona como memoria RAM",
+      "Que solo almacena fotografías",
+      "Que contiene un sistema de arranque válido",
+      "Que está protegida contra escritura"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Instalación de sistema operativo",
+    "q": "Una computadora tiene configurado el disco duro como primer dispositivo de arranque, pero se desea instalar Windows desde un USB. ¿Qué se debe hacer?",
+    "a": [
+      "Cambiar la dirección MAC",
+      "Configurar el USB como dispositivo de arranque",
+      "Eliminar la memoria RAM",
+      "Desactivar el procesador",
+      "Formatear la memoria RAM",
+      "Cambiar el sistema de archivos del monitor"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Instalación de sistema operativo",
+    "q": "¿Qué riesgo existe al formatear una partición que contiene archivos personales?",
+    "a": [
+      "Se duplica la información",
+      "Se instala automáticamente otro programa",
+      "Se pueden perder los archivos almacenados allí",
+      "Se aumenta la memoria RAM",
+      "Se modifica la dirección IP del equipo",
+      "Se pierde únicamente la configuración de pantalla"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Instalación de sistema operativo",
+    "q": "¿Qué función cumple BIOS/UEFI durante el inicio de una computadora?",
+    "a": [
+      "Editar documentos",
+      "Navegar por Internet",
+      "Crear usuarios de correo",
+      "Inicializar el hardware y permitir el proceso de arranque",
+      "Administrar las aplicaciones de oficina",
+      "Asignar automáticamente una cuenta de correo"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "En Windows, ¿qué comando permite visualizar los archivos y directorios de la ubicación actual?",
+    "a": [
+      "dir",
+      "mkdir",
+      "touch",
+      "nano",
+      "ipconfig",
+      "tasklist"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "En Linux, ¿qué comando lista los archivos y directorios?",
+    "a": [
+      "cd",
+      "ls",
+      "cat",
+      "rmdir",
+      "La ubicación física del equipo",
+      "El usuario que inició sesión"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué muestra el comando ls -l en Linux?",
+    "a": [
+      "Solo el nombre del equipo",
+      "La dirección IP",
+      "Un listado detallado de archivos y permisos",
+      "El contenido de Internet",
+      "Una dirección asignada por el servidor DHCP",
+      "Un identificador de una aplicación"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "Si estás ubicado en /home/usuario/documentos/proyectos y ejecutas cd .., ¿a qué directorio te desplazas?",
+    "a": [
+      "/home",
+      "/home/usuario",
+      "/home/usuario/documentos/proyectos",
+      "/home/usuario/documentos",
+      "/home/usuario/documentos/proyectos/..",
+      "/home/usuario/documentos/proyectos/../.."
+    ],
+    "k": 3
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué secuencia de comandos permite crear una carpeta llamada proyectos y luego ingresar a ella en Linux?",
+    "a": [
+      "mkdir proyectos y cd proyectos",
+      "touch proyectos y ls proyectos",
+      "cat proyectos y cd ..",
+      "rmdir proyectos y mkdir documentos",
+      "pwd proyectos y cd proyectos",
+      "cp proyectos y cd proyectos"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué combinación permite crear un archivo vacío llamado notas.txt y posteriormente visualizar su contenido?",
+    "a": [
+      "mkdir notas.txt y ls",
+      "touch notas.txt y cat notas.txt",
+      "rmdir notas.txt y cd notas.txt",
+      "nano notas.txt y rmdir notas.txt",
+      "echo notas.txt y mkdir notas.txt",
+      "rm notas.txt y cat notas.txt"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Redes y conectividad",
+    "q": "¿Qué comando de Windows permite consultar la configuración IP del equipo?",
+    "a": [
+      "mkdir",
+      "rmdir",
+      "ipconfig",
+      "nano",
+      "touch",
+      "ls"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Redes y conectividad",
+    "q": "¿Qué identifica una dirección IP dentro de una red?",
+    "a": [
+      "El modelo de teclado",
+      "El tamaño del monitor",
+      "El color de la computadora",
+      "La interfaz o dispositivo dentro de la red",
+      "La marca de la fuente de poder",
+      "La versión de la BIOS"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Redes y conectividad",
+    "q": "¿Qué comando permite comprobar conectividad con otro equipo mediante paquetes de prueba?",
+    "a": [
+      "ping",
+      "mkdir",
+      "nano",
+      "rmdir",
+      "touch",
+      "format"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Redes y conectividad",
+    "q": "¿Qué representa una dirección MAC?",
+    "a": [
+      "Una dirección de correo electrónico",
+      "Un identificador de hardware de una interfaz de red",
+      "Una contraseña Wi-Fi",
+      "El nombre de un servidor web",
+      "Un protocolo de enrutamiento",
+      "Una dirección de carpeta"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Redes y conectividad",
+    "q": "¿Qué dispositivo permite conectar varias computadoras dentro de una red local cableada?",
+    "a": [
+      "Impresora",
+      "Escáner",
+      "Switch",
+      "Proyector",
+      "Micrófono",
+      "Parlantes"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Redes y conectividad",
+    "q": "¿Qué servicio asigna automáticamente direcciones IP a los dispositivos de una red?",
+    "a": [
+      "HTTP",
+      "FTP",
+      "SMTP",
+      "DHCP",
+      "HTML",
+      "SSH"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Cuál es una función principal de un sistema operativo?",
+    "a": [
+      "Administrar los recursos del hardware y permitir ejecutar aplicaciones",
+      "Fabricar físicamente el procesador",
+      "Aumentar la capacidad del disco sin hardware",
+      "Reemplazar la memoria RAM",
+      "Crear una conexión eléctrica doméstica",
+      "Diseñar automáticamente páginas web"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué es un proceso en un sistema operativo?",
+    "a": [
+      "Un componente físico del monitor",
+      "Un programa en ejecución",
+      "Un archivo comprimido sin abrir",
+      "Una conexión HDMI",
+      "Una carpeta vacía",
+      "Una dirección MAC"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué componente administra la memoria principal del equipo?",
+    "a": [
+      "Explorador de archivos",
+      "Navegador web",
+      "Sistema operativo",
+      "Impresora",
+      "Cable de red",
+      "Teclado"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué significa que un sistema operativo sea multitarea?",
+    "a": [
+      "Solo permite instalar una aplicación",
+      "No necesita memoria",
+      "Solo ejecuta programas de oficina",
+      "Puede gestionar varias tareas o procesos concurrentes",
+      "Funciona sin procesador",
+      "Solo trabaja cuando hay Internet"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué es un controlador o driver?",
+    "a": [
+      "Software que permite al sistema operativo comunicarse con un dispositivo",
+      "Una pieza que aumenta físicamente la RAM",
+      "Un tipo de cable de video",
+      "Un archivo musical",
+      "Una cuenta de usuario",
+      "Un navegador de Internet"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Cuál es el propósito de un sistema de archivos?",
+    "a": [
+      "Controlar el brillo del monitor",
+      "Organizar cómo se almacenan y recuperan archivos en un medio",
+      "Aumentar la velocidad del Wi-Fi",
+      "Administrar el volumen de audio",
+      "Calcular la temperatura ambiente",
+      "Asignar contraseñas de correo"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué extensión se usa habitualmente para ejecutables de Windows?",
+    "a": [
+      ".jpg",
+      ".mp3",
+      ".exe",
+      ".html",
+      ".css",
+      ".sql"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué acción es recomendable antes de instalar una actualización importante del sistema operativo?",
+    "a": [
+      "Desconectar el disco duro",
+      "Eliminar todos los usuarios",
+      "Desactivar el monitor",
+      "Realizar una copia de seguridad de los datos importantes",
+      "Borrar la BIOS",
+      "Desinstalar la memoria RAM"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Seguridad informática",
+    "q": "¿Qué característica hace que una contraseña sea más segura?",
+    "a": [
+      "Combinar longitud, mayúsculas, minúsculas, números y símbolos",
+      "Usar solo el nombre propio",
+      "Usar 123456",
+      "Repetir la misma letra",
+      "Compartirla con compañeros",
+      "Escribirla en una nota pública"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Seguridad informática",
+    "q": "¿Qué es el phishing?",
+    "a": [
+      "Una actualización de Windows",
+      "Un engaño que intenta obtener información sensible haciéndose pasar por una entidad confiable",
+      "Un programa para comprimir carpetas",
+      "Una herramienta de diseño",
+      "Un cable de red",
+      "Un tipo de memoria"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Seguridad informática",
+    "q": "¿Para qué sirve un firewall?",
+    "a": [
+      "Editar fotografías",
+      "Aumentar el tamaño de pantalla",
+      "Filtrar y controlar el tráfico de red según reglas de seguridad",
+      "Crear documentos de texto",
+      "Limpiar físicamente el teclado",
+      "Reemplazar el sistema operativo"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Seguridad informática",
+    "q": "¿Qué deberías hacer si recibes un archivo adjunto inesperado de un remitente desconocido?",
+    "a": [
+      "Abrirlo inmediatamente",
+      "Reenviarlo a todos",
+      "Desactivar el antivirus",
+      "Verificar el remitente y no abrirlo si resulta sospechoso",
+      "Compartir tus contraseñas",
+      "Instalar cualquier programa recomendado"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Seguridad informática",
+    "q": "¿Qué significa autenticación de dos factores?",
+    "a": [
+      "Usar dos pruebas de identidad para acceder a una cuenta",
+      "Tener dos cuentas de correo",
+      "Usar dos monitores",
+      "Instalar dos sistemas operativos",
+      "Guardar dos copias del mismo archivo",
+      "Usar dos teclados"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Seguridad informática",
+    "q": "¿Cuál es una práctica adecuada para mantener protegido un equipo?",
+    "a": [
+      "Desactivar siempre las actualizaciones",
+      "Mantener sistema y aplicaciones actualizados",
+      "Compartir la cuenta de administrador",
+      "Descargar programas de cualquier sitio",
+      "Ignorar advertencias de seguridad",
+      "Usar una misma clave para todos los servicios"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Productividad digital",
+    "q": "¿Qué aplicación se utiliza principalmente para crear hojas de cálculo?",
+    "a": [
+      "Paint",
+      "Bloc de notas",
+      "Microsoft Excel",
+      "Reproductor multimedia",
+      "Calculadora básica",
+      "Explorador de archivos"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Productividad digital",
+    "q": "¿Qué formato es apropiado para compartir documentos conservando su presentación en distintos dispositivos?",
+    "a": [
+      ".tmp",
+      ".bat",
+      ".exe",
+      ".pdf",
+      ".dll",
+      ".sys"
+    ],
+    "k": 3
+  }
 ]
