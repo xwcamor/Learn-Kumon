@@ -18,6 +18,9 @@ PlayLab permite crear cuestionarios, diseñar preguntas, abrir salas públicas o
 - Mezcla de preguntas y alternativas.
 - Sonidos, temporizador, animaciones y confeti con control para silenciar.
 - Cuestionario de demostración con 40 preguntas de Sistemas Operativos, cada una con seis alternativas.
+- Salas públicas y privadas con interfaz de invitación y enlace directo para compartir.
+- Modo evaluación configurable por sala: bloqueo de teclado dentro de la página, pantalla completa obligatoria y límite de salidas por participante (1, 2, 3 o 5).
+- Registro de salidas y anulación del intento al alcanzar el límite configurado.
 
 ## Estructura principal
 
@@ -101,6 +104,12 @@ Cambia esta contraseña antes de publicar la aplicación. Los usuarios que se re
 5. Desde el anfitrión inicia la partida y responde desde el segundo dispositivo.
 
 La respuesta correcta no se envía al cliente mientras la pregunta está activa. La puntuación se calcula en el servidor: una respuesta correcta puede valer hasta 1,000 puntos según el tiempo restante; una incorrecta o no respondida vale cero.
+
+### Modo evaluación y pantalla completa
+
+Al crear una sala puedes activar el bloqueo de teclado dentro de la página y exigir pantalla completa. El navegador registra salidas de pantalla completa y el servidor guarda el contador por participante. Al alcanzar el límite elegido, el intento se anula y se excluye del ranking.
+
+Estas medidas son controles de supervisión, no un bloqueo absoluto del dispositivo: los navegadores y sistemas operativos reservan atajos como Alt+Tab y Escape. El control de pantalla completa requiere que el participante pulse el botón para activarla y que el navegador permita la solicitud.
 
 ## Sincronización de salas
 
