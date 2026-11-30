@@ -33,8 +33,10 @@ class QuizController
         $data['randomize_questions']=$request->boolean('randomize_questions');
         $data['randomize_answers']=$request->boolean('randomize_answers');
         $data['is_published']=false;
-        $quiz=Quiz::create($data);
-        return redirect()->route('questions.create',$quiz)->with('success','Cuestionario creado. Agrega tus preguntas.');
+        $quiz = Quiz::create($data);
+
+        return redirect()->route('quizzes.edit', $quiz)
+            ->with('success', 'Cuestionario creado. Puedes agregar preguntas manualmente o generarlas con el asistente de IA.');
     }
 
     public function edit(Quiz $quiz): View
