@@ -1,0 +1,262 @@
+[
+  {
+    "c": "Hardware y componentes",
+    "q": "¿Qué característica del procesador influye directamente en la cantidad de tareas que puede ejecutar en paralelo?",
+    "a": [
+      "La capacidad del disco duro",
+      "La resolución del monitor",
+      "La cantidad de núcleos físicos",
+      "El tamaño de la fuente de poder",
+      "La velocidad del ventilador",
+      "La cantidad de puertos USB"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Hardware y componentes",
+    "q": "¿Qué componente convierte la corriente de la toma eléctrica en voltajes adecuados para las piezas internas de la PC?",
+    "a": [
+      "La memoria RAM",
+      "El disipador",
+      "La tarjeta gráfica",
+      "La fuente de alimentación",
+      "La tarjeta madre",
+      "El disco SSD"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Hardware y componentes",
+    "q": "Una PC se apaga por temperatura elevada durante tareas exigentes. ¿Qué revisión conviene realizar primero?",
+    "a": [
+      "Revisar ventiladores, disipador y flujo de aire",
+      "Cambiar el fondo de pantalla",
+      "Aumentar la resolución del monitor",
+      "Eliminar archivos temporales",
+      "Cambiar el teclado",
+      "Desactivar los puertos de red"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Hardware y componentes",
+    "q": "¿Qué interfaz se utiliza habitualmente para conectar una unidad SSD NVMe directamente a la placa madre?",
+    "a": [
+      "SATA de alimentación",
+      "RJ45",
+      "HDMI",
+      "USB-A",
+      "Ranura M.2 compatible con NVMe",
+      "VGA"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Hardware y componentes",
+    "q": "¿Cuál es la función de la memoria caché del procesador?",
+    "a": [
+      "Guardar temporalmente datos e instrucciones de acceso frecuente para acelerar el procesamiento",
+      "Almacenar archivos de forma permanente",
+      "Conectar el equipo a Internet",
+      "Convertir energía eléctrica",
+      "Mostrar imágenes en el monitor",
+      "Reemplazar el sistema operativo"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Hardware y componentes",
+    "q": "Si se instala una tarjeta gráfica dedicada, ¿qué conexión suele transportar la señal de video hacia el monitor?",
+    "a": [
+      "SATA",
+      "PS/2",
+      "HDMI o DisplayPort",
+      "RJ11",
+      "Ethernet",
+      "Conector de audio"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Hardware y componentes",
+    "q": "¿Qué dato debe comprobarse para saber si un módulo de memoria RAM es compatible con una placa madre?",
+    "a": [
+      "La marca del monitor",
+      "Tipo DDR, capacidad y frecuencia admitidos",
+      "El color del módulo",
+      "La versión del navegador",
+      "La longitud del cable HDMI",
+      "La resolución de la impresora"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Hardware y componentes",
+    "q": "¿Qué sucede normalmente con los datos guardados en la memoria RAM cuando se apaga el equipo?",
+    "a": [
+      "Se copian al monitor",
+      "Se guardan automáticamente en la nube",
+      "Permanecen intactos por varios años",
+      "Se trasladan a la BIOS",
+      "Se pierden porque es una memoria volátil",
+      "Se convierten en archivos PDF"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Hardware y componentes",
+    "q": "¿Qué elemento permite reducir la temperatura entre el procesador y la base del disipador?",
+    "a": [
+      "Pasta térmica",
+      "Pasta para soldar",
+      "Alcohol de limpieza dentro del socket",
+      "Cinta aislante",
+      "Un cable SATA",
+      "Un filtro de privacidad"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Hardware y componentes",
+    "q": "¿Qué tecnología permite que un disco duro mecánico almacene datos?",
+    "a": [
+      "Láser óptico",
+      "Memoria de video",
+      "Transistores del procesador",
+      "Platos magnéticos y cabezales de lectura/escritura",
+      "Celdas NAND sin partes móviles",
+      "Señales Wi-Fi"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Instalación de sistemas operativos",
+    "q": "Antes de comenzar una instalación limpia, ¿qué información conviene verificar para evitar perder datos?",
+    "a": [
+      "El modelo del mouse",
+      "El nombre de la red Wi-Fi",
+      "Qué particiones contienen archivos que deben respaldarse",
+      "El color del gabinete",
+      "El brillo del monitor",
+      "La marca de los parlantes"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Instalación de sistemas operativos",
+    "q": "¿Para qué se consulta la configuración UEFI o BIOS al instalar desde un USB?",
+    "a": [
+      "Para seleccionar el dispositivo de arranque y revisar opciones del firmware",
+      "Para editar documentos",
+      "Para crear una cuenta de correo",
+      "Para aumentar la capacidad física del SSD",
+      "Para cambiar el idioma del teclado únicamente",
+      "Para instalar aplicaciones de oficina"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Instalación de sistemas operativos",
+    "q": "¿Qué describe mejor una partición de disco?",
+    "a": [
+      "Una aplicación de inicio",
+      "Una división lógica del dispositivo de almacenamiento",
+      "Un controlador de impresora",
+      "Un tipo de memoria RAM",
+      "Una conexión de red",
+      "Un formato de imagen"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Instalación de sistemas operativos",
+    "q": "¿Qué sistema de particiones se utiliza normalmente junto con equipos que arrancan en modo UEFI moderno?",
+    "a": [
+      "MBR exclusivamente",
+      "EXT2",
+      "NTFS como tabla de particiones",
+      "ISO 9660",
+      "GPT",
+      "FAT12"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Instalación de sistemas operativos",
+    "q": "Durante la instalación, el asistente solicita elegir una edición del sistema operativo. ¿Qué criterio es adecuado?",
+    "a": [
+      "Seleccionar la edición correspondiente a la licencia y necesidades del equipo",
+      "Elegir siempre la edición más costosa",
+      "Elegir una edición al azar",
+      "Seleccionar una edición de servidor para cualquier PC",
+      "Evitar revisar la arquitectura",
+      "Elegir según el fondo de pantalla"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Instalación de sistemas operativos",
+    "q": "Después de instalar Windows, un dispositivo no funciona correctamente. ¿Qué se debe revisar?",
+    "a": [
+      "La papelera de reciclaje",
+      "El protector de pantalla",
+      "El volumen del sistema",
+      "El Administrador de dispositivos y su controlador",
+      "El historial del navegador",
+      "La resolución de una fotografía"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Instalación de sistemas operativos",
+    "q": "¿Qué diferencia principal existe entre una actualización y una instalación limpia?",
+    "a": [
+      "La actualización conserva normalmente aplicaciones y datos compatibles; la instalación limpia configura el sistema desde cero",
+      "Ambas eliminan siempre todos los archivos",
+      "La instalación limpia solo cambia el fondo",
+      "La actualización reemplaza el hardware",
+      "La instalación limpia no necesita almacenamiento",
+      "La actualización sirve únicamente para cambiar el idioma"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Instalación de sistemas operativos",
+    "q": "¿Qué función cumple una partición EFI en un equipo UEFI?",
+    "a": [
+      "Guardar la memoria virtual",
+      "Contener los archivos de recuperación del fabricante exclusivamente",
+      "Almacenar los cargadores de arranque y archivos necesarios para iniciar el sistema",
+      "Almacenar videos de usuario",
+      "Aumentar la memoria RAM",
+      "Guardar los controladores de audio"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Instalación de sistemas operativos",
+    "q": "Si el instalador no detecta el disco, ¿qué elemento podría faltar en el entorno de instalación?",
+    "a": [
+      "Una cuenta de correo",
+      "Un controlador de almacenamiento compatible",
+      "Un tema visual",
+      "Un programa de hojas de cálculo",
+      "Un cable de audio",
+      "Una actualización del navegador"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Instalación de sistemas operativos",
+    "q": "¿Qué se recomienda hacer al finalizar la instalación y antes de entregar el equipo al usuario?",
+    "a": [
+      "Eliminar los puntos de restauración",
+      "Compartir la cuenta administradora",
+      "Dejar contraseñas de prueba conocidas",
+      "Quitar el antivirus",
+      "Instalar actualizaciones, controladores y comprobar activación y funcionamiento",
+      "Desactivar todas las actualizaciones"
+    ],
+    "k": 5
+  }
+]
