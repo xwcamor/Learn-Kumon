@@ -126,7 +126,17 @@ class RoomController
         }
 
         if($participant) $participant->forceFill(['last_seen_at'=>now()])->save();
-        $room->load(['participants'=>fn($q)=>$q->orderByDesc('score')->orderBy('id')]);
+        $room->load(['participants' => fn ($query) => $query
+            ->withCount([
+                'answers as correct_answers_count' => fn ($answers) => $answers->where('is_correct', true),
+            ])
+            ->withSum([
+                'answers as correct_response_time_ms' => fn ($answers) => $answers->where('is_correct', true),
+            ], 'response_time_ms')
+            ->orderByDesc('score')
+            ->orderByDesc('correct_answers_count')
+            ->orderByRaw('COALESCE(correct_response_time_ms, 0) ASC')
+            ->orderBy('id')]);
         $data=[
             'code'=>$room->code,'title'=>$room->title,'status'=>$room->status,'phase'=>$room->question_phase,
             'current_index'=>$room->current_question_index,'total_questions'=>count($room->question_order ?? []),
