@@ -287,6 +287,8 @@
             updateQuizActions();
             updateVisibility();
             updateFullscreen();
+            document.getElementById('summary-player-count').textContent =
+                document.getElementById('max_players').value + ' participantes';
         })();
     </script>
 @endsection
