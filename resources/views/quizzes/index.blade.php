@@ -3,37 +3,37 @@
 @section('title', 'Cuestionarios | PlayLab')
 
 @section('content')
-    <div class="page-heading">
-        <div>
+<div class="workspace-page">
+    <nav class="workspace-breadcrumb" aria-label="Ruta de navegación">
+        <a href="{{ route('dashboard') }}">Panel</a><span>/</span><strong>Cuestionarios</strong>
+    </nav>
+
+    <header class="workspace-heading">
+        <div class="workspace-heading-copy">
             <span class="eyebrow">TU BIBLIOTECA</span>
             <h1>Cuestionarios</h1>
-            <p class="muted">Administra tus preguntas, actualiza cuestionarios publicados y prepara nuevas partidas.</p>
+            <p>Organiza tus bancos de preguntas, edita su contenido y prepara nuevas partidas.</p>
         </div>
-        <a class="btn btn-primary" href="{{ route('quizzes.create') }}">＋ Nuevo cuestionario</a>
-    </div>
+        <div class="workspace-heading-actions">
+            <a class="btn btn-primary" href="{{ route('quizzes.create') }}">＋ Nuevo cuestionario</a>
+        </div>
+    </header>
 
     <div class="quiz-list">
         @forelse ($quizzes as $quiz)
             <article class="quiz-card">
-                <div class="quiz-card-icon">📚</div>
-
+                <div class="quiz-card-icon">▤</div>
                 <div class="quiz-card-main">
                     <div class="quiz-card-title">
                         <h3>{{ $quiz->title }}</h3>
-
-                        @if ($quiz->is_template)
-                            <span class="pill pill-purple">PLANTILLA</span>
-                        @endif
-
+                        @if ($quiz->is_template)<span class="pill pill-purple">PLANTILLA</span>@endif
                         @if ($quiz->is_published)
-                            <span class="pill pill-green">PUBLICADO</span>
+                            <span class="status-pill status-published">Publicado</span>
                         @else
-                            <span class="pill">BORRADOR</span>
+                            <span class="status-pill status-draft">Borrador</span>
                         @endif
                     </div>
-
                     <p>{{ $quiz->description ?: 'Sin descripción' }}</p>
-
                     <div class="quiz-meta">
                         <span>{{ $quiz->questions_count }} preguntas</span>
                         <span>{{ $quiz->time_limit_seconds }} s por pregunta</span>
@@ -42,19 +42,17 @@
                         @endif
                     </div>
                 </div>
-
                 <div class="quiz-card-actions">
                     @if ($quiz->user_id === auth()->id() || auth()->user()->role === 'admin')
-                        <a class="btn btn-outline btn-sm" href="{{ route('quizzes.edit', $quiz) }}">
-                            {{ $quiz->is_published ? 'Seguir editando' : 'Editar borrador' }}
+                        <a class="btn btn-secondary btn-sm" href="{{ route('quizzes.edit', $quiz) }}">
+                            {{ $quiz->is_published ? 'Editar' : 'Editar borrador' }}
                         </a>
                     @elseif ($quiz->is_template)
                         <form method="POST" action="{{ route('quizzes.duplicate', $quiz) }}">
                             @csrf
-                            <button class="btn btn-outline btn-sm" type="submit">Crear copia para editar</button>
+                            <button class="btn btn-secondary btn-sm" type="submit">Crear copia</button>
                         </form>
                     @endif
-
                     @if ($quiz->is_published)
                         <a class="btn btn-primary btn-sm" href="{{ route('rooms.create', ['quiz_id' => $quiz->id]) }}">Crear sala</a>
                     @endif
@@ -62,13 +60,13 @@
             </article>
         @empty
             <div class="empty-state">
-                <span>📝</span>
+                <span>▤</span>
                 <h3>Aún no tienes cuestionarios</h3>
-                <p>Crea el primero o crea una copia editable de la plantilla de demostración.</p>
+                <p>Crea uno nuevo o duplica una plantilla de demostración para empezar.</p>
                 <a class="btn btn-primary" href="{{ route('quizzes.create') }}">Crear cuestionario</a>
             </div>
         @endforelse
     </div>
-
     {{ $quizzes->links() }}
+</div>
 @endsection
