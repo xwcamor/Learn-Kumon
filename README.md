@@ -18,6 +18,7 @@ PlayLab permite crear cuestionarios, diseñar preguntas, abrir salas públicas o
 - Mezcla de preguntas y alternativas.
 - Sonidos, temporizador, animaciones y confeti con control para silenciar.
 - Cuestionario de demostración con 40 preguntas de Sistemas Operativos, cada una con seis alternativas.
+- Los cuestionarios propios siguen siendo editables después de publicarse; la plantilla compartida se puede duplicar para personalizarla sin afectar el original.
 - Salas públicas y privadas con interfaz de invitación y enlace directo para compartir.
 - Modo evaluación configurable por sala: bloqueo de teclado dentro de la página, pantalla completa obligatoria y límite de salidas por participante (1, 2, 3 o 5).
 - Registro de salidas y anulación del intento al alcanzar el límite configurado.
@@ -107,6 +108,10 @@ php artisan optimize:clear
 ```
 
 Para compartir una sala en la LAN, abre PlayLab en el equipo anfitrión usando su dirección de red (por ejemplo, `http://172.16.20.5:8000`) y pulsa **Copiar enlace** dentro de la sala. El enlace copiado utiliza el origen con el que abriste PlayLab; no compartas una dirección `localhost` con otros equipos.
+
+## Editar cuestionarios publicados
+
+Publicar un cuestionario no bloquea su edición: su propietario puede seguir modificando los datos generales y las preguntas desde la biblioteca. La plantilla de demostración compartida está protegida; los anfitriones pueden usar **Crear copia para editar** para obtener una versión propia, inicialmente como borrador. El original permanece intacto.
 
 ## Probar las 40 preguntas
 
