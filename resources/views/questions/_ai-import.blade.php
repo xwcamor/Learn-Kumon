@@ -159,11 +159,11 @@
                 questions: [{
                     category: 'Categoría o subtema',
                     question: 'Enunciado completo de la pregunta',
-                    type: 'single_choice',
+                    type: fields.type.value === 'mixed' ? 'single_choice' : fields.type.value,
                     explanation: 'Explicación breve de por qué la respuesta es correcta.',
                     options: Array.from({ length: options }, (_, index) => ({
                         text: 'Texto de alternativa ' + (index + 1),
-                        correct: index === 1
+                        correct: fields.type.value === 'multiple_choice' ? index < 2 : index === 1
                     }))
                 }]
             }, null, 2),
