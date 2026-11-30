@@ -3,18 +3,21 @@
 @section('title', 'Salas públicas | PlayLab')
 
 @section('content')
-    <section class="public-rooms-heading">
-        <div>
+<div class="workspace-page">
+    <nav class="workspace-breadcrumb" aria-label="Ruta de navegación">
+        <a href="{{ route('dashboard') }}">Panel</a><span>/</span><strong>Salas públicas</strong>
+    </nav>
+    <header class="workspace-heading">
+        <div class="workspace-heading-copy">
             <span class="eyebrow">JUEGA CON TU GRUPO</span>
             <h1>Salas públicas</h1>
             <p>Encuentra una partida abierta y únete con un solo clic.</p>
         </div>
-        @auth
-            <a class="btn btn-primary" href="{{ route('rooms.create') }}">＋ Crear mi sala</a>
-        @else
-            <a class="btn btn-outline" href="{{ route('login') }}">Ingresar para crear una sala</a>
-        @endauth
-    </section>
+        <div class="workspace-heading-actions">
+            @auth<a class="btn btn-primary" href="{{ route('rooms.create') }}">＋ Crear mi sala</a>
+            @else<a class="btn btn-secondary" href="{{ route('login') }}">Ingresar para crear una sala</a>@endauth
+        </div>
+    </header>
 
     <div class="public-rooms-note">
         <span>🌎</span>
@@ -42,10 +45,9 @@
                 <span>🌎</span>
                 <h3>Por ahora no hay salas abiertas</h3>
                 <p>Cuando un anfitrión cree una sala pública, aparecerá aquí.</p>
-                @auth
-                    <a class="btn btn-primary" href="{{ route('rooms.create') }}">Crear la primera sala</a>
-                @endauth
+                @auth<a class="btn btn-primary" href="{{ route('rooms.create') }}">Crear la primera sala</a>@endauth
             </div>
         @endforelse
     </div>
+</div>
 @endsection
