@@ -95,6 +95,19 @@ Abre `http://127.0.0.1:8000`.
 
 Cambia esta contraseña antes de publicar la aplicación. Los usuarios que se registren reciben el perfil `host`.
 
+## Actualizar una instalación existente
+
+Después de descargar cambios nuevos desde GitHub, ejecuta desde la raíz del proyecto:
+
+```bat
+git pull origin main
+php artisan migrate --force
+npm run build
+php artisan optimize:clear
+```
+
+Para compartir una sala en la LAN, abre PlayLab en el equipo anfitrión usando su dirección de red (por ejemplo, `http://172.16.20.5:8000`) y pulsa **Copiar enlace** dentro de la sala. El enlace copiado utiliza el origen con el que abriste PlayLab; no compartas una dirección `localhost` con otros equipos.
+
 ## Probar las 40 preguntas
 
 1. Ingresa con la cuenta administradora o registra un anfitrión.
