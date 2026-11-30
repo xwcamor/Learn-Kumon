@@ -79,7 +79,7 @@ class QuestionController
 
         try {
             $payload = json_decode($validated['questions_json'], true, 512, JSON_THROW_ON_ERROR);
-        } catch (\\JsonException) {
+        } catch (\JsonException) {
             throw ValidationException::withMessages([
                 'questions_json' => 'El contenido no es JSON válido. Copia el bloque completo que generó la IA.',
             ]);
