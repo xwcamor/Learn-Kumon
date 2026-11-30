@@ -256,6 +256,7 @@
 
     return '<aside class="game-panel game-side"><h3>🏆 Clasificación</h3>' +
       leaderboard(state.leaderboard || []) +
+      '<p class="ranking-rule-note">La rapidez suma puntos. En empate: más respuestas correctas y luego menor tiempo acumulado.</p>' +
       '<hr><h3>👥 Participantes</h3><p class="muted">' +
       (participants.length - excluded) + ' activos</p>' +
       (excluded ? '<p class="notice notice-warning">' + excluded + ' intento(s) anulado(s) por salidas de pantalla completa.</p>' : '') +
