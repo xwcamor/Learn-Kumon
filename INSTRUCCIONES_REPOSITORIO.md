@@ -23,4 +23,15 @@ Al finalizar, solo ejecuta:
 php artisan serve
 ```
 
+Para actualizar un proyecto que ya está instalado, ejecuta:
+
+```bat
+git pull origin main
+php artisan migrate --force
+npm run build
+php artisan optimize:clear
+```
+
+Para compartir por LAN, abre PlayLab en el PC anfitrión mediante su IP local (no `localhost`) y copia el enlace desde la sala.
+
 Consulta `README.md` para las cuentas iniciales, pruebas y configuración completa.
