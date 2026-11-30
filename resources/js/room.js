@@ -6,8 +6,16 @@
   const stage = document.getElementById('game-stage');
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
   const host = cfg.isHost === '1';
+  const lockKeyboard = cfg.lockKeyboard === '1';
+  const requireFullscreen = cfg.requireFullscreen === '1';
 
   let state = null;
+  let hasEnteredFullscreen = Boolean(document.fullscreenElement);
+  let exitReported = false;
+  let exitInFlight = false;
+  let fullscreenExitCount = 0;
+  let fullscreenExitLimit = Number(cfg.fullscreenExitLimit || 3);
+  let disqualified = false;
   let busy = false;
   let poller = null;
   let timer = null;
@@ -38,6 +46,137 @@
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.message || 'No se pudo completar la acción.');
     return payload;
+  }
+
+  function isLiveGame() {
+    return Boolean(state && state.status === 'running' && state.phase !== 'finished');
+  }
+
+  function roomShareUrl() {
+    return window.location.origin + '/salas/' + encodeURIComponent(cfg.roomCode);
+  }
+
+  async function copyRoomLink() {
+    const url = roomShareUrl();
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const field = document.createElement('textarea');
+        field.value = url;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        if (!copied) throw new Error('No se pudo copiar el enlace.');
+      }
+
+      const button = document.getElementById('copy-room-link');
+      if (button) {
+        const oldLabel = button.textContent;
+        button.textContent = '✓ Enlace copiado';
+        setTimeout(() => { button.textContent = oldLabel; }, 2200);
+      }
+    } catch (error) {
+      window.prompt('Copia este enlace para compartir la sala:', url);
+    }
+  }
+
+  function renderDisqualified(message) {
+    disqualified = true;
+    clearInterval(poller);
+    clearInterval(timer);
+    stage.innerHTML = '<section class="room-control-screen room-disqualified-screen">' +
+      '<div class="room-control-symbol">⛔</div>' +
+      '<span class="eyebrow">INTENTO ANULADO</span>' +
+      '<h2>Has superado el límite de salidas</h2>' +
+      '<p>' + esc(message || 'Tu intento fue anulado por salir de la pantalla completa demasiadas veces.') + '</p>' +
+      '<div class="room-exit-counter">Salidas registradas: <strong>' +
+      fullscreenExitCount + ' / ' + fullscreenExitLimit + '</strong></div>' +
+      '<a class="btn btn-outline" href="/">Volver al inicio</a></section>';
+  }
+
+  function renderFullscreenGate() {
+    const countLabel = fullscreenExitCount > 0
+      ? '<div class="room-exit-counter">Salidas registradas <strong>' + fullscreenExitCount + ' / ' + fullscreenExitLimit + '</strong></div>'
+      : '<div class="room-exit-counter">Pantalla completa obligatoria para esta partida</div>';
+
+    stage.innerHTML = '<section class="room-control-screen">' +
+      '<div class="room-control-symbol">⛶</div>' +
+      '<span class="eyebrow">MODO EVALUACIÓN</span>' +
+      '<h2>Activa la pantalla completa</h2>' +
+      '<p>Para continuar, mantén el juego en pantalla completa. Cada vez que salgas, se registrará una incidencia.</p>' +
+      countLabel +
+      '<button class="btn btn-primary btn-lg" type="button" data-enter-fullscreen>Entrar a pantalla completa</button>' +
+      '<small>Utiliza el mouse o la pantalla táctil. El navegador puede permitir salir con Escape o con controles del sistema.</small>' +
+      '</section>';
+  }
+
+  async function enterFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        if (!document.documentElement.requestFullscreen) {
+          throw new Error('Este navegador no admite pantalla completa.');
+        }
+        await document.documentElement.requestFullscreen();
+      }
+    } catch (error) {
+      window.alert('No se pudo activar la pantalla completa. Pulsa nuevamente el botón y acepta la solicitud del navegador. ' + error.message);
+    }
+  }
+
+  async function recordFullscreenExit() {
+    if (!requireFullscreen || host || exitReported || exitInFlight || !isLiveGame() || disqualified) return;
+
+    exitReported = true;
+    exitInFlight = true;
+
+    try {
+      const result = await post(cfg.fullscreenExitUrl);
+      fullscreenExitCount = Number(result.count || 0);
+      fullscreenExitLimit = Number(result.limit || fullscreenExitLimit);
+
+      if (result.disqualified) {
+        renderDisqualified(result.message);
+        return;
+      }
+
+      renderFullscreenGate();
+    } catch (error) {
+      // Si se pierde la red, se mantiene bloqueado el acceso a las preguntas.
+      stage.innerHTML = '<section class="room-control-screen">' +
+        '<div class="room-control-symbol">⚠️</div><h2>No se pudo registrar la salida</h2>' +
+        '<p>' + esc(error.message) + '</p>' +
+        '<button class="btn btn-primary" type="button" data-retry-fullscreen>Reintentar</button></section>';
+    } finally {
+      exitInFlight = false;
+    }
+  }
+
+  function installKeyboardLock() {
+    if (!lockKeyboard || host) return;
+
+    const blockKeys = event => {
+      if (!isLiveGame() || disqualified) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+    };
+
+    ['keydown', 'keyup', 'keypress'].forEach(type => {
+      document.addEventListener(type, blockKeys, true);
+    });
+
+    ['contextmenu', 'copy', 'cut', 'paste', 'dragstart'].forEach(type => {
+      document.addEventListener(type, event => {
+        if (!isLiveGame() || disqualified) return;
+        event.preventDefault();
+        event.stopPropagation();
+      }, true);
+    });
   }
 
   function tone(frequency, duration = .12, type = 'sine') {
@@ -112,8 +251,8 @@
   function renderLobby() {
     stage.innerHTML = '<div class="lobby-grid"><section class="game-panel">' +
       '<div class="room-hero"><span>✦ SALA ABIERTA</span><h2>¡Que comience la diversión!</h2>' +
-      '<p>Comparte este código con tus participantes.</p><div class="big-code">' + esc(state.code) +
-      '</div></div><h3>Participantes conectados</h3><div class="participant-grid">' +
+      '<p>Comparte el código o envía el enlace directo para que ingresen desde cualquier dispositivo.</p><div class="big-code">' + esc(state.code) +
+      '</div><div class="room-share-actions"><button class="btn btn-light" type="button" data-copy-room-link>🔗 Copiar enlace de invitación</button></div></div><h3>Participantes conectados</h3><div class="participant-grid">' +
       (state.participants || []).map(participant =>
         '<div class="participant-chip"><span>' + esc(participant.avatar) + '</span>' + esc(participant.name) + '</div>'
       ).join('') + '</div>' +
@@ -126,7 +265,7 @@
   }
 
   async function submitAnswer(optionIds) {
-    if (answerSubmitted || host) return;
+    if (answerSubmitted || host || disqualified || (requireFullscreen && !document.fullscreenElement)) return;
     answerSubmitted = true;
     try {
       const result = await post(cfg.answerUrl, { option_ids: optionIds });
@@ -252,8 +391,25 @@
     busy = true;
     try {
       const response = await fetch(cfg.stateUrl, { headers: { 'Accept': 'application/json' } });
-      if (!response.ok) throw new Error('No se pudo sincronizar la sala.');
-      const next = await response.json();
+      const next = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        if (response.status === 403 && next.disqualified) {
+          fullscreenExitCount = Number(next.exit_count || fullscreenExitCount);
+          fullscreenExitLimit = Number(next.exit_limit || fullscreenExitLimit);
+          renderDisqualified(next.message);
+          return;
+        }
+        throw new Error(next.message || 'No se pudo sincronizar la sala.');
+      }
+
+      if (next.disqualified) {
+        renderDisqualified(next.message);
+        return;
+      }
+
+      fullscreenExitCount = Number(next.my_fullscreen_exit_count ?? fullscreenExitCount);
+      fullscreenExitLimit = Number(next.fullscreen_exit_limit || fullscreenExitLimit);
       const nextKey = next.status + ':' + next.phase + ':' + next.current_index;
 
       if (nextKey !== lastStateKey) {
@@ -272,6 +428,12 @@
       }
 
       state = next;
+
+      if (!host && requireFullscreen && next.require_fullscreen && next.status !== 'finished' && !document.fullscreenElement) {
+        renderFullscreenGate();
+        return;
+      }
+
       if (next.status === 'finished' || next.phase === 'finished') renderFinished();
       else if (next.status === 'lobby') renderLobby();
       else if (next.phase === 'reveal') renderReveal();
@@ -285,6 +447,21 @@
   }
 
   stage.addEventListener('click', async event => {
+    if (event.target.closest('[data-enter-fullscreen]')) {
+      await enterFullscreen();
+      return;
+    }
+
+    if (event.target.closest('[data-retry-fullscreen]')) {
+      await recordFullscreenExit();
+      return;
+    }
+
+    if (event.target.closest('[data-copy-room-link]')) {
+      await copyRoomLink();
+      return;
+    }
+
     const answer = event.target.closest('[data-option]');
     if (answer) {
       if (!state || state.phase !== 'question' || host || state.my_answer || answerSubmitted) return;
@@ -324,11 +501,35 @@
     }
   });
 
+  document.getElementById('copy-room-link')?.addEventListener('click', copyRoomLink);
+
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement) {
+      hasEnteredFullscreen = true;
+      exitReported = false;
+      if (state) refresh();
+    } else if (hasEnteredFullscreen) {
+      recordFullscreenExit();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && hasEnteredFullscreen) {
+      recordFullscreenExit();
+    } else if (document.visibilityState === 'visible' && document.fullscreenElement) {
+      exitReported = false;
+    }
+  });
+
+  installKeyboardLock();
+
   document.getElementById('sound-toggle')?.addEventListener('click', event => {
     sound = !sound;
     event.currentTarget.textContent = sound ? '🔊 Sonido' : '🔇 Silenciado';
     if (sound) sfx('start');
   });
+
+  if (!host && requireFullscreen && document.fullscreenElement) hasEnteredFullscreen = true;
 
   refresh();
   poller = setInterval(refresh, 1100);
