@@ -31,6 +31,14 @@ class RoomController
         $quizzes=Quiz::query()->where('is_published',true)
             ->when(($user->role ?? '')!=='admin',fn($q)=>$q->where(fn($s)=>$s->where('user_id',$user->id)->orWhere('is_template',true)))
             ->withCount('questions')->having('questions_count','>',0)->orderBy('title')->get();
+
+        $quizzes->each(function ($quiz) use ($user) {
+            $quiz->setAttribute(
+                'can_edit',
+                $quiz->user_id === $user->id || ($user->role ?? '') === 'admin'
+            );
+        });
+
         return view('rooms.create',compact('quizzes'));
     }
 
