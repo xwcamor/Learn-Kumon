@@ -238,10 +238,13 @@
   }
 
   function side() {
+    const excluded = (state.participants || []).filter(item => item.disqualified).length;
     return '<aside class="game-panel game-side"><h3>🏆 Clasificación</h3>' +
       leaderboard(state.leaderboard || []) +
       '<hr><h3>👥 Participantes</h3><p class="muted">' +
-      (state.participants?.length || 0) + ' conectados</p></aside>';
+      ((state.participants || []).length - excluded) + ' activos</p>' +
+      (excluded ? '<p class="notice notice-warning">' + excluded + ' intento(s) anulado(s) por salidas de pantalla completa.</p>' : '') +
+      '</aside>';
   }
 
   function postForm(url, label, cssClass = 'btn btn-primary') {
@@ -519,6 +522,14 @@
     } else if (document.visibilityState === 'visible' && document.fullscreenElement) {
       exitReported = false;
     }
+  });
+
+  window.addEventListener('blur', () => {
+    if (hasEnteredFullscreen) recordFullscreenExit();
+  });
+
+  window.addEventListener('focus', () => {
+    if (document.fullscreenElement) exitReported = false;
   });
 
   installKeyboardLock();
