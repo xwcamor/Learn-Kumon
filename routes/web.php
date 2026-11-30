@@ -36,6 +36,7 @@ Route::middleware('auth')->group(function(){
     Route::get('/cuestionarios',[QuizController::class,'index'])->name('quizzes.index');
     Route::get('/cuestionarios/crear',[QuizController::class,'create'])->name('quizzes.create');
     Route::post('/cuestionarios',[QuizController::class,'store'])->name('quizzes.store');
+    Route::post('/cuestionarios/{quiz}/duplicar',[QuizController::class,'duplicate'])->name('quizzes.duplicate');
     Route::get('/cuestionarios/{quiz}/editar',[QuizController::class,'edit'])->name('quizzes.edit');
     Route::put('/cuestionarios/{quiz}',[QuizController::class,'update'])->name('quizzes.update');
     Route::delete('/cuestionarios/{quiz}',[QuizController::class,'destroy'])->name('quizzes.destroy');
