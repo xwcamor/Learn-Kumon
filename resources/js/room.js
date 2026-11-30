@@ -527,11 +527,28 @@
   });
 
   window.addEventListener('blur', () => {
-    if (hasEnteredFullscreen) recordFullscreenExit();
+    if (hasEnteredFullscreen && document.fullscreenElement) recordFullscreenExit();
   });
 
   window.addEventListener('focus', () => {
     if (document.fullscreenElement) exitReported = false;
+  });
+
+  window.addEventListener('pagehide', () => {
+    if (!requireFullscreen || host || !hasEnteredFullscreen || !isLiveGame() || exitReported || exitInFlight) return;
+
+    exitReported = true;
+    const payload = new URLSearchParams({ _token: csrf });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(cfg.fullscreenExitUrl, payload);
+    } else {
+      fetch(cfg.fullscreenExitUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': csrf },
+        body: payload.toString(),
+        keepalive: true
+      }).catch(() => {});
+    }
   });
 
   installKeyboardLock();
