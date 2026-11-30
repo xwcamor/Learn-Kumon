@@ -16,11 +16,11 @@
     "c": "Hardware y componentes",
     "q": "¿Qué componente convierte la corriente de la toma eléctrica en voltajes adecuados para las piezas internas de la PC?",
     "a": [
+      "La tarjeta madre",
       "La memoria RAM",
       "El disipador",
       "La tarjeta gráfica",
       "La fuente de alimentación",
-      "La tarjeta madre",
       "El disco SSD"
     ],
     "k": 4
