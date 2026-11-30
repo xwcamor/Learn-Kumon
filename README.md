@@ -18,6 +18,7 @@ PlayLab permite crear cuestionarios, diseñar preguntas, abrir salas públicas o
 - Mezcla de preguntas y alternativas.
 - Sonidos, temporizador, animaciones y confeti con control para silenciar.
 - Cuestionario de demostración con 40 preguntas de Sistemas Operativos, cada una con seis alternativas.
+- Tres bancos adicionales de 20 preguntas cada uno: Hardware e Instalación, Sistemas Operativos y Terminal, y Redes, Seguridad y Productividad Digital.
 - Los cuestionarios propios siguen siendo editables después de publicarse; la plantilla compartida se puede duplicar para personalizarla sin afectar el original.
 - Salas públicas y privadas con interfaz de invitación y enlace directo para compartir.
 - Modo evaluación configurable por sala: bloqueo de teclado dentro de la página, pantalla completa obligatoria y límite de salidas por participante (1, 2, 3 o 5).
@@ -96,6 +97,16 @@ Abre `http://127.0.0.1:8000`.
 
 Cambia esta contraseña antes de publicar la aplicación. Los usuarios que se registren reciben el perfil `host`.
 
+## Cargar los tres cuestionarios nuevos
+
+Los tres bancos se agregan mediante el seeder existente. En una instalación que ya tiene el cuestionario de 40 preguntas, ejecuta:
+
+```bat
+php artisan db:seed --class=KahootDemoSeeder
+```
+
+El seeder conserva los bancos que ya tienen preguntas y crea los tres nuevos como plantillas publicadas, listas para usar o duplicar. Cada uno tiene 20 preguntas y seis alternativas por pregunta.
+
 ## Actualizar una instalación existente
 
 Después de descargar cambios nuevos desde GitHub, ejecuta desde la raíz del proyecto:
@@ -122,6 +133,8 @@ Publicar un cuestionario no bloquea su edición: su propietario puede seguir mod
 5. Desde el anfitrión inicia la partida y responde desde el segundo dispositivo.
 
 La respuesta correcta no se envía al cliente mientras la pregunta está activa. La puntuación se calcula en el servidor: una respuesta correcta puede valer hasta 1,000 puntos según el tiempo restante; una incorrecta o no respondida vale cero.
+
+Si dos participantes terminan con el mismo puntaje, el ranking desempata primero por mayor cantidad de respuestas correctas y luego por menor tiempo acumulado en respuestas correctas.
 
 ### Modo evaluación y pantalla completa
 
