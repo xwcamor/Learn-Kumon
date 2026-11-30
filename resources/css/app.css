@@ -117,3 +117,6 @@
 .room-disqualified-screen .room-exit-counter{background:#fff0f0;color:#ae3e48}
 @media(max-width:900px){.room-builder{grid-template-columns:minmax(0,1fr) 250px}.room-config-card{padding:19px}}
 @media(max-width:700px){.room-builder-heading,.public-rooms-heading{align-items:flex-start;flex-direction:column}.room-builder{grid-template-columns:1fr}.room-builder-aside{position:static;order:-1}.room-preview-card{display:none}.visibility-options{grid-template-columns:1fr}.room-join-layout{grid-template-columns:1fr}.room-join-aside{display:none}.room-join-card{padding:22px}.room-setting-row{align-items:flex-start}.room-setting-row>input{margin-top:4px}.fullscreen-limit-field{margin-left:0}.room-builder-actions{flex-direction:column-reverse;align-items:stretch}.room-builder-actions .btn{width:100%}.game-title-block{width:100%}.game-top-actions{flex-wrap:wrap}}
+
+.notice-warning{background:#fff7e8;color:#8b6423;border:1px solid #f5e4bc}
+.room-discovery-card .btn{margin-top:auto}
