@@ -77,8 +77,19 @@ class QuestionController
             'questions_json' => ['required', 'string', 'max:400000'],
         ]);
 
+        $jsonContent = trim($validated['questions_json']);
+        $codeFence = str_repeat(chr(96), 3);
+        if (str_starts_with($jsonContent, $codeFence . 'json')) {
+            $jsonContent = substr($jsonContent, strlen($codeFence . 'json'));
+        } elseif (str_starts_with($jsonContent, $codeFence)) {
+            $jsonContent = substr($jsonContent, strlen($codeFence));
+        }
+        if (str_ends_with(trim($jsonContent), $codeFence)) {
+            $jsonContent = substr(rtrim($jsonContent), 0, -strlen($codeFence));
+        }
+
         try {
-            $payload = json_decode($validated['questions_json'], true, 512, JSON_THROW_ON_ERROR);
+            $payload = json_decode(trim($jsonContent), true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
             throw ValidationException::withMessages([
                 'questions_json' => 'El contenido no es JSON válido. Copia el bloque completo que generó la IA.',
@@ -186,7 +197,7 @@ class QuestionController
 
             if (
                 ($type === 'single_choice' && $correctCount !== 1) ||
-                ($type === 'multiple_choice' && $correctCount < 1) ||
+                ($type === 'multiple_choice' && $correctCount < 2) ||
                 ($type === 'true_false' && (count($normalizedOptions) !== 2 || $correctCount !== 1))
             ) {
                 throw ValidationException::withMessages([
