@@ -103,10 +103,20 @@ class QuestionController
                 ]);
             }
 
-            $text = trim((string) ($item['question'] ?? ''));
-            $category = trim((string) ($item['category'] ?? 'General'));
+            $rawText = $item['question'] ?? null;
+            $rawCategory = $item['category'] ?? 'General';
+            $rawExplanation = $item['explanation'] ?? '';
+
+            if (! is_string($rawText) || ! is_string($rawCategory) || ! is_string($rawExplanation)) {
+                throw ValidationException::withMessages([
+                    'questions_json' => "La pregunta {$number} contiene campos de texto con formato incorrecto.",
+                ]);
+            }
+
+            $text = trim($rawText);
+            $category = trim($rawCategory);
             $type = $item['type'] ?? 'single_choice';
-            $explanation = trim((string) ($item['explanation'] ?? ''));
+            $explanation = trim($rawExplanation);
             $options = $item['options'] ?? null;
 
             if ($text === '' || mb_strlen($text) > 2000) {
@@ -147,12 +157,20 @@ class QuestionController
                     ]);
                 }
 
-                $optionText = trim((string) ($option['text'] ?? ''));
+                $rawOptionText = $option['text'] ?? null;
                 $isCorrect = $option['correct'] ?? null;
 
-                if ($optionText === '' || mb_strlen($optionText) > 500 || ! is_bool($isCorrect)) {
+                if (! is_string($rawOptionText) || ! is_bool($isCorrect)) {
                     throw ValidationException::withMessages([
-                        'questions_json' => "Cada alternativa de la pregunta {$number} necesita texto y un valor booleano en "correct".",
+                        'questions_json' => "Cada alternativa de la pregunta {$number} necesita texto y un valor booleano en el campo correct.",
+                    ]);
+                }
+
+                $optionText = trim($rawOptionText);
+
+                if ($optionText === '' || mb_strlen($optionText) > 500) {
+                    throw ValidationException::withMessages([
+                        'questions_json' => "El texto de una alternativa de la pregunta {$number} está vacío o excede 500 caracteres.",
                     ]);
                 }
 
