@@ -125,3 +125,67 @@
 .room-violation-list>strong{font-size:10px;color:#8a6b2d;text-transform:uppercase;letter-spacing:.7px}
 .room-violation-list>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;background:#fff8ea;font-size:10px;color:#71644f}
 .room-violation-list>div b{font:800 11px Outfit,sans-serif;color:#a87927}
+
+
+/* Refined create-room workflow */
+.room-create-header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:3px 0 24px}
+.room-create-header h1{font:800 clamp(30px,4vw,40px) Outfit,sans-serif;letter-spacing:-1.4px;margin:0;color:#302b49}
+.room-create-header p{font-size:13px;color:#858097;margin:7px 0 0}
+.room-create-layout{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:20px;align-items:start}
+.room-create-form{display:flex;flex-direction:column;gap:15px;min-width:0}
+.room-create-card{padding:23px 24px;background:#fff;border:1px solid #ebe8f4;border-radius:18px;box-shadow:0 8px 25px #33235d07}
+.room-create-card-heading{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.room-create-step{width:34px;height:34px;display:grid;place-items:center;background:#f0ebff;color:#6a4bd1;border-radius:11px;font:800 12px Outfit,sans-serif;flex-shrink:0}
+.room-create-card-heading h2{font:700 18px Outfit,sans-serif;color:#332e4b;margin:0}
+.room-create-card-heading p{font-size:10px;color:#928ca2;margin:3px 0 0}
+.room-create-label{display:block;font-size:11px;font-weight:800;color:#514d68;margin:0 0 7px}
+.room-create-label span{font-size:10px;font-weight:500;color:#9791a7}
+.room-create-input{display:block;width:100%;height:44px;padding:0 13px;border:1px solid #e4e1ee;border-radius:10px;background:#fdfcff;color:#34314d;outline:0;font:600 12px 'DM Sans',sans-serif}
+.room-create-input:focus{border-color:#9a83ed;box-shadow:0 0 0 3px #7854e816}
+.room-quiz-actions{min-height:37px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 17px}
+.room-quiz-actions>span{font-size:10px;color:#918ba1;flex:1}
+.room-quiz-actions .btn{white-space:nowrap}
+.room-create-card .field-error{font-size:10px;margin:5px 0 0}
+.room-access-options{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.room-access-option{position:relative;display:flex;align-items:flex-start;gap:11px;padding:15px 14px;border:1px solid #e9e5f1;border-radius:13px;background:#fff;cursor:pointer;transition:border-color .16s,background .16s,box-shadow .16s;min-width:0}
+.room-access-option:hover{border-color:#b7a9e9}
+.room-access-option:has(input:checked){border-color:#8060df;background:#f8f5ff;box-shadow:0 0 0 2px #7854e812}
+.room-access-option>input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.room-access-icon{width:37px;height:37px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.room-access-public{background:#e8f5ff}.room-access-private{background:#f1edff}
+.room-access-copy{display:flex;flex-direction:column;gap:4px;min-width:0;padding-right:16px}
+.room-access-copy strong{font:700 15px Outfit,sans-serif;color:#342f4b}
+.room-access-copy small{font-size:9px;line-height:1.5;color:#878198}
+.room-access-copy em{font-size:9px;font-style:normal;font-weight:800;color:#7656d7;margin-top:3px}
+.room-access-check{position:absolute;right:12px;top:13px;width:16px;height:16px;border:1.5px solid #ccc6d9;border-radius:50%;background:#fff}
+.room-access-option:has(input:checked) .room-access-check{border:5px solid #7650df}
+.room-password-panel{margin-top:14px;padding:14px 15px;background:#faf9fd;border:1px dashed #ded8ed;border-radius:12px}
+.room-password-panel .room-create-label{margin-bottom:7px}
+.room-password-panel>small{display:block;font-size:9px;color:#928ba1;margin-top:6px}
+.room-create-field{max-width:360px}
+.room-exam-settings{margin-top:17px;border-top:1px solid #f0edf6}
+.room-exam-setting{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #f0edf6;cursor:pointer}
+.room-exam-icon{width:36px;height:36px;border-radius:11px;background:#f2efff;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.room-exam-copy{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.room-exam-copy strong{font-size:11px;color:#39344f}
+.room-exam-copy small{font-size:9px;line-height:1.5;color:#8c879d}
+.room-exam-setting>input{width:18px;height:18px;accent-color:#7650df;flex-shrink:0}
+.room-browser-note{display:flex;gap:9px;padding:11px 12px;margin-top:14px;border-radius:10px;background:#f4f1ff;color:#73649e}
+.room-browser-note>span{font-size:15px;flex-shrink:0}
+.room-browser-note p{font-size:9px;line-height:1.55;margin:0}
+.room-create-submit{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:3px 0 0}
+.room-create-submit .btn-primary{min-width:190px}
+.room-create-aside{position:sticky;top:95px}
+.room-create-summary{padding:21px;background:#fff;border:1px solid #ebe8f4;border-radius:18px;box-shadow:0 8px 25px #33235d07}
+.room-create-summary>.eyebrow{margin-bottom:14px}
+.room-summary-icon{width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#eee8ff,#f9f6ff);display:grid;place-items:center;font-size:25px;margin-bottom:11px}
+.room-create-summary h2{font:800 20px Outfit,sans-serif;color:#322d49;margin:0}
+.room-create-summary>p{font-size:10px;line-height:1.6;color:#8c869d;margin:5px 0 17px}
+.room-summary-line{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-top:1px solid #f0edf6}
+.room-summary-line span{font-size:9px;color:#9992a8}
+.room-summary-line strong{font-size:11px;color:#504a68;overflow-wrap:anywhere}
+.room-summary-tip{display:flex;flex-direction:column;gap:5px;padding:13px;margin-top:12px;background:#f5f2ff;border-radius:12px}
+.room-summary-tip strong{font-size:10px;color:#6046b3}
+.room-summary-tip span{font-size:9px;line-height:1.55;color:#8378a4}
+@media(max-width:900px){.room-create-layout{grid-template-columns:minmax(0,1fr) 250px}.room-create-card{padding:19px}}
+@media(max-width:700px){.room-create-header{align-items:flex-start;flex-direction:column}.room-create-layout{grid-template-columns:1fr}.room-create-aside{position:static;order:-1}.room-create-summary{padding:16px}.room-summary-line{display:none}.room-summary-tip{margin-top:8px}.room-access-options{grid-template-columns:1fr}.room-create-submit{flex-direction:column-reverse;align-items:stretch}.room-create-submit .btn{width:100%}.room-create-card{padding:17px}.room-quiz-actions{align-items:flex-start}.room-quiz-actions>span{flex-basis:100%}}
