@@ -1,0 +1,262 @@
+[
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué componente del sistema operativo decide qué proceso utiliza el procesador y durante cuánto tiempo?",
+    "a": [
+      "El planificador de procesos",
+      "El explorador de archivos",
+      "El controlador de pantalla",
+      "El sistema de archivos",
+      "El navegador web",
+      "El editor de texto"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué es el kernel o núcleo de un sistema operativo?",
+    "a": [
+      "Una carpeta de documentos",
+      "Un programa para comprimir archivos",
+      "Una interfaz gráfica opcional",
+      "La parte central que gestiona recursos y comunica software con hardware",
+      "Una aplicación para navegar",
+      "Un periférico de entrada"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué función cumple la memoria virtual?",
+    "a": [
+      "Permite usar espacio de almacenamiento como respaldo de la memoria RAM cuando es necesario",
+      "Reemplaza físicamente los módulos RAM",
+      "Aumenta los núcleos del procesador",
+      "Guarda permanentemente la BIOS",
+      "Conecta equipos de una LAN",
+      "Acelera la tarjeta gráfica en todos los casos"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "En Linux, ¿qué comando muestra la ruta del directorio en el que estás trabajando?",
+    "a": [
+      "cat",
+      "whoami",
+      "pwd",
+      "ls",
+      "touch",
+      "rmdir"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué comando de Linux permite cambiar los permisos de un archivo?",
+    "a": [
+      "mkdir",
+      "ps",
+      "cd",
+      "nano",
+      "chmod",
+      "grep"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué representa el permiso de ejecución en un archivo de Linux?",
+    "a": [
+      "Que se puede mover a otra carpeta",
+      "Que el usuario puede ejecutarlo como programa o script, según permisos",
+      "Que el archivo solo puede imprimirse",
+      "Que el archivo se copia automáticamente",
+      "Que el archivo queda oculto",
+      "Que el archivo se cifra siempre"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué comando de Linux muestra las primeras líneas de un archivo de texto?",
+    "a": [
+      "grep",
+      "pwd",
+      "chmod",
+      "head",
+      "tail",
+      "rmdir"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué comando permite buscar una palabra o patrón dentro del contenido de archivos en Linux?",
+    "a": [
+      "grep",
+      "touch",
+      "mkdir",
+      "clear",
+      "whoami",
+      "mv"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué comando de Linux permite mover o renombrar un archivo?",
+    "a": [
+      "mv",
+      "cp",
+      "cat",
+      "ls",
+      "pwd",
+      "ps"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué efecto tiene ejecutar rm -r carpeta en Linux con permisos suficientes?",
+    "a": [
+      "Cambia el nombre de la carpeta",
+      "Muestra sus archivos",
+      "Crea una copia de seguridad",
+      "Abre la carpeta en el editor",
+      "Elimina la carpeta y su contenido de forma recursiva",
+      "Comprime la carpeta"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué comando de Windows muestra los procesos que se están ejecutando?",
+    "a": [
+      "dir",
+      "tasklist",
+      "ipconfig",
+      "mkdir",
+      "format",
+      "tracert"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "En Linux, ¿qué comando permite consultar procesos en ejecución con una vista básica?",
+    "a": [
+      "rmdir",
+      "nano",
+      "ps",
+      "touch",
+      "pwd",
+      "mount"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué objetivo tiene un administrador de servicios del sistema?",
+    "a": [
+      "Controlar servicios que se ejecutan en segundo plano",
+      "Cambiar el tamaño físico del disco",
+      "Editar imágenes",
+      "Configurar el brillo del monitor",
+      "Crear particiones de memoria RAM",
+      "Reemplazar el procesador"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué tipo de cuenta debería utilizarse para las tareas cotidianas cuando no se requieren permisos elevados?",
+    "a": [
+      "Una cuenta compartida sin contraseña",
+      "La cuenta de invitado con permisos totales",
+      "Una cuenta de administrador permanente",
+      "Una cuenta deshabilitada",
+      "Una cuenta estándar con privilegios limitados",
+      "La cuenta de firmware"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué utilidad tiene un registro o log del sistema?",
+    "a": [
+      "Cambiar automáticamente el sistema de archivos",
+      "Crear contraseñas para todos los usuarios",
+      "Eliminar procesos sin confirmación",
+      "Registrar eventos, advertencias y errores para diagnóstico",
+      "Aumentar la velocidad del ventilador",
+      "Asignar direcciones IP públicas"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué es un sistema de archivos con registro por diario, como ext4 o NTFS?",
+    "a": [
+      "Un sistema que registra cambios de metadatos u operaciones para facilitar la recuperación ante fallos",
+      "Un formato exclusivo para fotografías",
+      "Una memoria de solo lectura",
+      "Un protocolo para enviar correos",
+      "Un tipo de procesador",
+      "Un método para cifrar redes Wi-Fi"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué comando de Linux permite copiar un archivo a otra ubicación?",
+    "a": [
+      "rm",
+      "cp",
+      "mv",
+      "pwd",
+      "ps",
+      "chmod"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué resultado produce el comando cd ~ en una terminal Linux?",
+    "a": [
+      "Elimina el directorio actual",
+      "Lista todos los procesos",
+      "Crea una carpeta temporal",
+      "Muestra la versión del kernel",
+      "Cambia al directorio personal del usuario",
+      "Cierra la terminal"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué es una distribución Linux?",
+    "a": [
+      "Una aplicación de ofimática",
+      "Una actualización exclusiva del kernel de Windows",
+      "Un sistema basado en el kernel Linux que integra herramientas, paquetes y configuración",
+      "Un tipo de placa madre",
+      "Un protocolo de Internet",
+      "Un formato de disco óptico"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué comando de Linux puede mostrar el contenido completo de un archivo de texto en la terminal?",
+    "a": [
+      "cat",
+      "mkdir",
+      "rmdir",
+      "touch",
+      "kill",
+      "clear"
+    ],
+    "k": 1
+  }
+]
