@@ -7,7 +7,7 @@
         <div class="room-join-card">
             <div class="room-join-brand">
                 <span class="room-join-brand-mark">✦</span>
-                <span>PLAYLAB <small>PARTIDA EN VIVO</small></span>
+                <span>LEARN FUN <small>{{ $room->mode === 'exam' ? 'EXAMEN' : 'PARTIDA EN VIVO' }}</small></span>
             </div>
 
             <span class="eyebrow">HAS RECIBIDO UNA INVITACIÓN</span>
@@ -29,10 +29,11 @@
                 @csrf
                 <input type="hidden" name="code" value="{{ $room->code }}">
 
-                <label for="display-name">¿Cómo te llamas?</label>
+                <label for="display-name">{{ $room->mode === 'exam' ? 'Nombre de tu cuenta' : '¿Cómo te llamas?' }}</label>
                 <input id="display-name" name="display_name" maxlength="40"
                     value="{{ old('display_name', auth()->user()->name ?? '') }}"
-                    placeholder="Escribe tu nombre" autocomplete="name" required>
+                    placeholder="Escribe tu nombre" autocomplete="name" required
+                    @if($room->mode === 'exam') readonly @endif>
                 @error('display_name') <span class="field-error">{{ $message }}</span> @enderror
 
                 <label for="player-avatar">Elige tu avatar</label>
@@ -52,13 +53,13 @@
                 <button class="btn btn-primary btn-block btn-lg" type="submit">Entrar a la sala <span>→</span></button>
             </form>
 
-            <p class="room-join-footnote">Al ingresar, tu nombre y avatar serán visibles para el anfitrión y los demás participantes.</p>
+            <p class="room-join-footnote">{{ $room->mode === 'exam' ? 'El examen requiere una cuenta. Tu nombre y correo se usarán para registrar y enviar tu calificación.' : 'Al ingresar, tu nombre y avatar serán visibles para el anfitrión y los demás participantes.' }}</p>
         </div>
 
         <aside class="room-join-aside">
             <div class="room-join-aside-art">🏆</div>
-            <h2>¿Listo para jugar?</h2>
-            <p>Espera a que el anfitrión inicie la partida. Responde desde tu pantalla y suma puntos para llegar al podio.</p>
+            <h2>{{ $room->mode === 'exam' ? '¿Listo para rendir?' : '¿Listo para jugar?' }}</h2>
+            <p>{{ $room->mode === 'exam' ? 'Tu ingreso quedará asociado a tu cuenta. Al finalizar podrás consultar tu calificación.' : 'Espera a que el anfitrión inicie la partida. Responde desde tu pantalla y suma puntos para llegar al podio.' }}</p>
             <div class="room-join-step"><span>1</span> Ingresa tu nombre</div>
             <div class="room-join-step"><span>2</span> Espera el inicio</div>
             <div class="room-join-step"><span>3</span> Responde y gana puntos</div>
