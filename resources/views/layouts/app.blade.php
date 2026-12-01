@@ -10,7 +10,7 @@
 </head>
 <body><div class="app-shell">
 <header class="topbar">
-<a class="brand" href="{{ route('home') }}" aria-label="Learn Fun, inicio"><span class="brand-mark">✦</span><span>Learn<span class="brand-accent">Fun</span></span></a>
+<a class="brand" href="{{ route('home') }}" aria-label="Learn Fun, inicio"><span class="brand-mark">✦</span><span>Learn<span class="brand-accent"> Fun</span></span></a>
 <nav class="main-nav" aria-label="Navegación principal">
 <a class="{{ request()->routeIs('rooms.index') ? 'is-active' : '' }}" href="{{ route('rooms.index') }}" @if(request()->routeIs('rooms.index')) aria-current="page" @endif>Salas públicas</a>
 @auth
