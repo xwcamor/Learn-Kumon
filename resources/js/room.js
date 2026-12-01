@@ -403,7 +403,7 @@
     const personalResult = state.my_answer_result;
     const personalFeedback = !host
       ? (personalResult
-        ? '<p class="notice ' + (personalResult.is_correct ? 'notice-success' : 'notice-warning') + '">' +
+        ? '<p class="notice ' + (personalResult.is_correct ? 'notice-info' : 'notice-warning') + '">' +
           (personalResult.is_correct
             ? '✅ Tu respuesta fue correcta: +' + Number(personalResult.points_awarded || 0).toLocaleString('es-PE') + ' puntos.'
             : '❌ Tu respuesta fue incorrecta: 0 puntos.') +
