@@ -15,7 +15,7 @@
         </div>
         <a class="btn btn-secondary" href="{{ route('quizzes.edit', $quiz) }}">Volver al cuestionario</a>
     </header>
-    <form class="form-card form-wide workspace-question-form" method="POST" action="{{ route('questions.store', $quiz) }}">
+    <form enctype="multipart/form-data" class="form-card form-wide workspace-question-form" method="POST" action="{{ route('questions.store', $quiz) }}">
         @csrf
         @include('questions._form')
     </form>
