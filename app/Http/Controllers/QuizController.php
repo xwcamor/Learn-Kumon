@@ -94,7 +94,7 @@ class QuizController
                 'randomize_answers' => $quiz->randomize_answers,
                 'is_published' => false,
                 'is_template' => false,
-                'background_path' => $quiz->background_path,
+                'background_path' => $this->duplicateMediaPath($quiz->background_path, 'media/backgrounds'),
             ]);
 
             foreach ($quiz->questions as $question) {
@@ -106,8 +106,8 @@ class QuizController
                     'time_limit_seconds' => $question->time_limit_seconds,
                     'points' => $question->points,
                     'position' => $question->position,
-                    'image_path' => $question->image_path,
-                    'audio_path' => $question->audio_path,
+                    'image_path' => $this->duplicateMediaPath($question->image_path, 'media/questions'),
+                    'audio_path' => $this->duplicateMediaPath($question->audio_path, 'media/questions'),
                     'youtube_video_id' => $question->youtube_video_id,
                     'youtube_start_seconds' => $question->youtube_start_seconds,
                     'youtube_end_seconds' => $question->youtube_end_seconds,
@@ -127,6 +127,26 @@ class QuizController
 
         return redirect()->route('quizzes.edit', $copy)
             ->with('success', 'Se creó una copia editable. El cuestionario original no fue modificado.');
+    }
+
+    private function duplicateMediaPath(?string $path, string $directory): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        $source = public_path($path);
+        if (! File::exists($source)) {
+            return null;
+        }
+
+        File::ensureDirectoryExists(public_path($directory));
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+        $filename = Str::uuid() . ($extension ? '.' . $extension : '');
+        $destination = $directory . '/' . $filename;
+        File::copy($source, public_path($destination));
+
+        return $destination;
     }
 
     private function saveQuizBackground(Request $request, Quiz $quiz): void
