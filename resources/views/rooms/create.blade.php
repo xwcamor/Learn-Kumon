@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Crear sala | PlayLab')
+@section('title', 'Crear sala | Learn Fun')
 
 @section('content')
 <div class="workspace-page">
@@ -172,7 +172,7 @@
 
                 <div class="room-browser-note">
                     <span>ⓘ</span>
-                    <p>El navegador no permite bloquear atajos reservados por Windows, como Alt+Tab o Escape. PlayLab registra los cambios de pantalla completa que puede detectar.</p>
+                    <p>El navegador no permite bloquear atajos reservados por Windows, como Alt+Tab o Escape. Learn Fun registra los cambios de pantalla completa que puede detectar.</p>
                 </div>
             </section>
 
