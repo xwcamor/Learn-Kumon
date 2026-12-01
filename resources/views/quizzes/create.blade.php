@@ -18,7 +18,7 @@
         <a class="btn btn-secondary" href="{{ route('quizzes.index') }}">Volver a biblioteca</a>
     </header>
 
-    <form class="workspace-panel form-wide workspace-form quiz-create-form" method="POST" action="{{ route('quizzes.store') }}">
+    <form enctype="multipart/form-data" class="workspace-panel form-wide workspace-form quiz-create-form" method="POST" action="{{ route('quizzes.store') }}">
         @csrf
         <div class="workspace-panel-heading">
             <div>
@@ -39,6 +39,12 @@
             <textarea id="quiz-description" name="description" rows="3" maxlength="2000" placeholder="Temas, competencias o alcance de la evaluación...">{{ old('description') }}</textarea>
             @error('description')<span class="field-error">{{ $message }}</span>@enderror
         </div>
+        <div class="workspace-field quiz-background-field">
+            <label for="quiz-background">Fondo del cuestionario <span>Opcional · JPG, PNG o WebP · Máximo 5 MB</span></label>
+            <input id="quiz-background" type="file" name="background" accept="image/jpeg,image/png,image/webp">
+            @error('background')<span class="field-error">{{ $message }}</span>@enderror
+        </div>
+
         <div class="workspace-field quiz-create-time">
             <label for="time-limit">Tiempo predeterminado por pregunta</label>
             <select id="time-limit" name="time_limit_seconds">
