@@ -148,7 +148,7 @@
                     </label>
                 </div>
                 @error('mode') <span class="field-error">{{ $message }}</span> @enderror
-                <div class="workspace-field">
+                <div id="grade-max-field" class="workspace-field" hidden>
                     <label for="grade-max">Nota máxima del examen</label>
                     <input id="grade-max" class="room-create-input" type="number" name="grade_max" min="1" max="1000" step="0.01" value="{{ old('grade_max', 20) }}">
                     <small>La nota se calcula automáticamente según respuestas correctas sobre el total de preguntas.</small>
@@ -331,4 +331,14 @@
                 document.getElementById('max_players').value + ' participantes';
         })();
     </script>
+<script>
+(() => {
+    const field = document.getElementById('grade-max-field');
+    const modes = document.querySelectorAll('input[name="mode"]');
+    const sync = () => { field.hidden = document.querySelector('input[name="mode"]:checked')?.value !== 'exam'; };
+    modes.forEach(input => input.addEventListener('change', sync));
+    sync();
+})();
+</script>
+
 @endsection
