@@ -443,6 +443,7 @@
   function renderReveal() {
     const question = state.question;
     if (!question) return renderLobby();
+
     const examStudent = state.mode === 'exam' && !host;
     const correct = new Set((question.correct_option_ids || []).map(Number));
     const options = question.options || [];
@@ -457,24 +458,33 @@
         : '<p class="notice notice-warning">No se registró una respuesta válida para esta pregunta.</p>')
       : '';
 
+    const optionMarkup = options.map((option, index) => {
+      const isCorrect = correct.has(Number(option.id));
+      const answerClass = examStudent ? '' : (isCorrect ? 'correct-answer' : 'wrong-answer');
+      const marker = !examStudent && isCorrect ? ' ✓' : '';
+      return '<div class="game-answer ' + answerClass + '">' +
+        '<span class="answer-letter">' + String.fromCharCode(65 + index) + '</span>' +
+        esc(option.text) + marker + '</div>';
+    }).join('');
+
+    const answerDetails = examStudent
+      ? '<p class="notice notice-info">Respuesta registrada. El examen continúa; la revisión se mostrará al finalizar.</p>'
+      : '<div class="reveal-banner">✓ ' +
+        (question.answer_summary?.filter(answer => answer.correct).length || 0) +
+        ' respuestas correctas</div>' + personalFeedback +
+        (question.explanation ? '<p>' + esc(question.explanation) + '</p>' : '') +
+        '<h3>Respuestas de los participantes</h3><div class="summary-list">' +
+        (question.answer_summary || []).map(answer =>
+          '<div class="summary-row"><strong>' + (answer.correct ? '✅' : '❌') + ' ' +
+          esc(answer.name) + '</strong><span>' + Number(answer.points || 0).toLocaleString('es-PE') +
+          ' pts · ' + (Number(answer.time_ms || 0) / 1000).toFixed(2) + ' s</span></div>'
+        ).join('') + '</div>';
+
     stage.innerHTML = '<div class="game-grid"><section class="game-panel">' +
-      '<span class="pill pill-green">RESPUESTA REVELADA</span><h2 class="question-title">' +
-      esc(question.text) + '</h2>' + questionMedia(question) + '<div class="answer-grid">' +
-      options.map((option, index) => {
-        const isCorrect = correct.has(Number(option.id));
-        return '<div class="game-answer ' + (examStudent ? '' : (isCorrect ? 'correct-answer' : 'wrong-answer')) + '">' +
-          '<span class="answer-letter">' + String.fromCharCode(65 + index) + '</span>' +
-          esc(option.text) + (isCorrect ? ' ✓' : '') + '</div>';
-      }).join('') + '</div><div class="reveal-banner">✓ ' +
-      (question.answer_summary?.filter(answer => answer.correct).length || 0) +
-      ' respuestas correctas</div>' + personalFeedback +
-      (question.explanation ? '<p>' + esc(question.explanation) + '</p>' : '') +
-      '<h3>Respuestas de los participantes</h3><div class="summary-list">' +
-      (question.answer_summary || []).map(answer =>
-        '<div class="summary-row"><strong>' + (answer.correct ? '✅' : '❌') + ' ' +
-        esc(answer.name) + '</strong><span>' + Number(answer.points || 0).toLocaleString('es-PE') +
-        ' pts · ' + (Number(answer.time_ms || 0) / 1000).toFixed(2) + ' s</span></div>'
-      ).join('') + '</div>' +
+      '<span class="pill pill-green">' + (examStudent ? 'RESPUESTA REGISTRADA' : 'RESPUESTA REVELADA') + '</span>' +
+      '<h2 class="question-title">' + esc(question.text) + '</h2>' +
+      questionMedia(question) + '<div class="answer-grid">' + optionMarkup + '</div>' +
+      answerDetails +
       (host
         ? '<div class="form-actions" style="margin-top:18px">' + postForm(cfg.nextUrl, 'Siguiente pregunta →') + '</div>'
         : '<p class="notice notice-info">El anfitrión está preparando la siguiente pregunta.</p>') +
