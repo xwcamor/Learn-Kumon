@@ -617,3 +617,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .question-media-video{position:relative;width:100%;max-width:760px;margin:0 auto;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#171421;box-shadow:0 8px 24px rgba(30,20,60,.12)}
 .question-media-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 @media(max-width:600px){.question-media-editor{padding:13px}.question-media-image img{max-height:280px}.question-media-video{border-radius:10px}}
+
+
+/* Formal exam results */
+.exam-results-panel{overflow:hidden}
+.exam-results-table-wrap{width:100%;overflow-x:auto}
+.exam-results-table{width:100%;border-collapse:collapse;min-width:850px;font-size:12px}
+.exam-results-table th{padding:12px 10px;text-align:left;background:#f7f5fb;color:#6d667f;font-size:10px;letter-spacing:.04em;white-space:nowrap}
+.exam-results-table td{padding:13px 10px;border-bottom:1px solid #efedf3;white-space:nowrap;color:#5f5a70}
+.exam-results-table tbody tr:hover{background:#fbfaff}
+.exam-results-table .exam-good{font-weight:800;color:#159b68}
+.exam-results-table .exam-bad{font-weight:800;color:#dc596a}
+.exam-results-table .exam-grade{font:800 14px Outfit,sans-serif;color:#5e42c5}
