@@ -109,6 +109,7 @@
       fullscreenExitCount + ' / ' + fullscreenExitLimit + '</strong></div>' +
       (isExam && host ? '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver acta y enviar notas</a>' : '') +
       (isExam && host ? '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver acta y enviar notas</a>' : '') +
+      (isExam && host ? '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver acta y enviar notas</a>' : '') +
       '<a class="btn btn-outline" href="/">Volver al inicio</a></section>';
   }
 
@@ -301,7 +302,7 @@
       '</div><div class="room-share-actions"><button class="btn btn-light" type="button" data-copy-room-link>🔗 Copiar enlace de invitación</button></div></div><h3>Participantes conectados</h3><div class="participant-grid">' +
       (state.participants || []).map(participant =>
         '<div class="participant-chip"><span>' + esc(participant.avatar) + '</span>' + esc(participant.name) + '</div>'
-      ).join('') + '</div>' : '') +
+      ).join('') + '</div>' +
       (host
         ? '<div class="form-actions" style="margin-top:22px">' +
           postForm(cfg.startUrl, '🚀 Iniciar partida', 'btn btn-primary', !(state.participants || []).some(item => !item.disqualified)) +
