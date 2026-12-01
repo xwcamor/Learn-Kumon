@@ -311,25 +311,36 @@ class RoomController
                     : null;
 
                 $data['my_answer'] = (bool) $myAnswer;
-                $data['my_answer_result'] = $myAnswer ? [
-                    'is_correct' => (bool) $myAnswer->is_correct,
-                    'points_awarded' => (int) $myAnswer->points_awarded,
-                    'response_time_ms' => (int) $myAnswer->response_time_ms,
-                ] : null;
+                $data['my_answer_result'] = $room->mode === 'exam' && ! $isHost
+                    ? null
+                    : ($myAnswer ? [
+                        'is_correct' => (bool) $myAnswer->is_correct,
+                        'points_awarded' => (int) $myAnswer->points_awarded,
+                        'response_time_ms' => (int) $myAnswer->response_time_ms,
+                    ] : null);
 
-                $data['question']=[
-                    'id'=>$question->id,
-                    'text'=>$question->question_text,'category'=>$question->category,'type'=>$question->question_type,
-                    'image_url'=>$question->image_path ? asset($question->image_path) : null,
-                    'audio_url'=>$question->audio_path ? asset($question->audio_path) : null,
-                    'youtube_video_id'=>$question->youtube_video_id,
-                    'youtube_start_seconds'=>(int)($question->youtube_start_seconds ?? 0),
-                    'youtube_end_seconds'=>$question->youtube_end_seconds ? (int)$question->youtube_end_seconds : null,
-                    'explanation'=>$question->explanation,
-                    'options'=>collect($order)->map(fn($id)=>['id'=>$id,'text'=>$options[$id]->option_text ?? ''])->values(),
-                    'correct_option_ids'=>$question->options->where('is_correct',true)->pluck('id')->values(),
-                    'answer_summary'=>$this->answerSummary($room,$question)
+                $data['question'] = [
+                    'id' => $question->id,
+                    'text' => $question->question_text,
+                    'category' => $question->category,
+                    'type' => $question->question_type,
+                    'image_url' => $question->image_path ? asset($question->image_path) : null,
+                    'audio_url' => $question->audio_path ? asset($question->audio_path) : null,
+                    'youtube_video_id' => $question->youtube_video_id,
+                    'youtube_start_seconds' => (int) ($question->youtube_start_seconds ?? 0),
+                    'youtube_end_seconds' => $question->youtube_end_seconds ? (int) $question->youtube_end_seconds : null,
+                    'options' => collect($order)->map(fn ($id) => [
+                        'id' => $id,
+                        'text' => $options[$id]->option_text ?? '',
+                    ])->values(),
                 ];
+
+                if ($room->mode !== 'exam' || $isHost) {
+                    $data['question']['explanation'] = $question->explanation;
+                    $data['question']['correct_option_ids'] = $question->options
+                        ->where('is_correct', true)->pluck('id')->values();
+                    $data['question']['answer_summary'] = $this->answerSummary($room, $question);
+                }
             }
         }
         $data['leaderboard'] = $room->mode === 'exam' && ! $isHost
