@@ -106,6 +106,11 @@ class QuizController
                     'time_limit_seconds' => $question->time_limit_seconds,
                     'points' => $question->points,
                     'position' => $question->position,
+                    'image_path' => $question->image_path,
+                    'audio_path' => $question->audio_path,
+                    'youtube_video_id' => $question->youtube_video_id,
+                    'youtube_start_seconds' => $question->youtube_start_seconds,
+                    'youtube_end_seconds' => $question->youtube_end_seconds,
                 ]);
 
                 foreach ($question->options as $option) {
