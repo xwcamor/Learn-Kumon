@@ -279,11 +279,13 @@ class RoomController
                     : null;
 
                 $data['my_answer'] = (bool) $myAnswer;
-                $data['my_answer_result'] = $myAnswer ? [
-                    'is_correct' => (bool) $myAnswer->is_correct,
-                    'points_awarded' => (int) $myAnswer->points_awarded,
-                    'response_time_ms' => (int) $myAnswer->response_time_ms,
-                ] : null;
+                $data['my_answer_result'] = $room->mode === 'exam' && ! $isHost
+                    ? null
+                    : ($myAnswer ? [
+                        'is_correct' => (bool) $myAnswer->is_correct,
+                        'points_awarded' => (int) $myAnswer->points_awarded,
+                        'response_time_ms' => (int) $myAnswer->response_time_ms,
+                    ] : null);
 
                 $data['question']=[
                     'id'=>$question->id,
@@ -577,6 +579,11 @@ class RoomController
                 'response_time_ms' => $elapsed,
             ];
         });
+
+        if ($room->mode === 'exam') {
+            $result['is_correct'] = null;
+            $result['points_awarded'] = 0;
+        }
 
         return response()->json($result);
     }
