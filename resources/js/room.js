@@ -107,6 +107,7 @@
       '<p>' + esc(message || 'Tu intento fue anulado por salir de la pantalla completa demasiadas veces.') + '</p>' +
       '<div class="room-exit-counter">Salidas registradas: <strong>' +
       fullscreenExitCount + ' / ' + fullscreenExitLimit + '</strong></div>' +
+      (isExam && host ? '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver acta y enviar notas</a>' : '') +
       '<a class="btn btn-outline" href="/">Volver al inicio</a></section>';
   }
 
@@ -479,6 +480,7 @@
   }
 
   function renderFinished() {
+    const isExam = state.mode === 'exam';
     const top = (state.leaderboard || []).slice(0, 3);
     const finalResults = Array.isArray(state.final_results) ? state.final_results : [];
     const podiumPlaces = [
@@ -487,7 +489,7 @@
       { participant: top[2], place: 'third', medal: '🥉', label: 'TERCER LUGAR' }
     ];
 
-    const podium = podiumPlaces.map(item => item.participant
+    const podium = isExam ? '' : podiumPlaces.map(item => item.participant
       ? '<div class="podium-place ' + item.place + (item.place === 'first' ? ' first' : '') + '">' +
         '<span class="podium-medal">' + item.medal + '</span>' +
         '<small class="podium-label">' + item.label + '</small>' +
@@ -498,7 +500,7 @@
     ).join('');
 
     const winner = top[0] || null;
-    const winnerCelebration = winner
+    const winnerCelebration = !isExam && winner
       ? '<div class="winner-stage" aria-label="Celebración del ganador">' +
         '<div class="winner-character" aria-hidden="true">' +
         '<span class="winner-person">🕺</span><span class="winner-trophy">🏆</span>' +
@@ -510,7 +512,7 @@
     const personalResult = personal
       ? '<section class="personal-final-result">' +
         '<div><span class="eyebrow">TU RESULTADO</span><strong class="personal-score">' +
-        Number(personal.score || 0).toLocaleString('es-PE') + ' <small>puntos</small></strong></div>' +
+        (isExam ? Number(personal.grade || 0).toFixed(2) + ' <small>/ ' + Number(state.grade_max || 20).toFixed(2) + '</small>' : Number(personal.score || 0).toLocaleString('es-PE') + ' <small>puntos</small>') + '</strong></div>' +
         '<div class="personal-position"><strong>#' + Number(personal.position || 0) +
         '</strong><span>posición final</span></div>' +
         '<div class="personal-accuracy"><strong>' + Number(personal.accuracy_percent || 0) +
@@ -531,7 +533,7 @@
         '<span class="final-position">#' + Number(item.position || 0) + '</span>' +
         '<span class="final-player">' + esc(item.avatar || '🎮') + ' <strong>' + esc(item.name) + '</strong>' +
         (isMe ? '<em>TÚ</em>' : '') + '</span>' +
-        '<strong class="final-player-score">' + Number(item.score || 0).toLocaleString('es-PE') + ' pts</strong>' +
+        '<strong class="final-player-score">' + (isExam ? Number(item.grade || 0).toFixed(2) + ' / ' + Number(state.grade_max || 20).toFixed(2) : Number(item.score || 0).toLocaleString('es-PE') + ' pts') + '</strong>' +
         '</div>' +
         '<div class="performance-bar" role="img" aria-label="' +
         correct + ' correctas, ' + incorrect + ' incorrectas y ' + unanswered + ' sin responder">' +
@@ -547,9 +549,9 @@
     }).join('');
 
     stage.innerHTML = '<section class="game-panel final-screen" style="text-align:center">' +
-      '<span class="eyebrow">PARTIDA FINALIZADA</span>' +
-      '<h1 class="final-title">¡Tenemos ganadores!</h1>' +
-      '<p class="muted">Así quedó la clasificación de esta partida.</p>' +
+      '<span class="eyebrow">' + (isExam ? 'EXAMEN FINALIZADO' : 'PARTIDA FINALIZADA') + '</span>' +
+      '<h1 class="final-title">' + (isExam ? 'Resultados del examen' : '¡Tenemos ganadores!') + '</h1>' +
+      '<p class="muted">' + (isExam ? 'Calificación automática sobre ' + Number(state.grade_max || 20).toFixed(2) + ' puntos.' : 'Así quedó la clasificación de esta partida.') + '</p>' +
       winnerCelebration +
       (podium ? '<div class="podium">' + podium + '</div>' : '') +
       personalResult +
