@@ -44,6 +44,44 @@ class RoomFlowTest extends TestCase
         ]);
     }
 
+    public function test_rejoining_from_the_same_browser_session_does_not_duplicate_participant(): void
+    {
+        [$host, $room] = $this->makeRoom();
+        [$token, $participant] = $this->addParticipant($room);
+
+        $this->withSession([
+            'playlab_participants.' . $room->code => $token,
+        ])->post(route('rooms.join'), [
+            'code' => $room->code,
+            'display_name' => 'Nombre actualizado',
+            'avatar' => '🚀',
+        ])->assertRedirect(route('rooms.show', $room->code));
+
+        $this->assertDatabaseCount('game_participants', 1);
+        $this->assertDatabaseHas('game_participants', [
+            'id' => $participant->id,
+            'game_room_id' => $room->id,
+        ]);
+    }
+
+    public function test_join_is_rejected_when_the_room_has_reached_its_capacity(): void
+    {
+        [$host, $room] = $this->makeRoom();
+        $room->update(['max_players' => 1]);
+        $this->addParticipant($room);
+
+        $this->from(route('rooms.show', $room->code))
+            ->post(route('rooms.join'), [
+                'code' => $room->code,
+                'display_name' => 'Participante extra',
+                'avatar' => '🎮',
+            ])
+            ->assertRedirect(route('rooms.show', $room->code))
+            ->assertSessionHasErrors('code');
+
+        $this->assertDatabaseCount('game_participants', 1);
+    }
+
     public function test_repeated_answer_submission_is_idempotent_and_does_not_duplicate_points(): void
     {
         [$host, $room, $question, $correctOption] = $this->makeRoom('running');
