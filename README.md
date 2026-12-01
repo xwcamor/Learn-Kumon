@@ -191,6 +191,24 @@ php artisan serve --host=0.0.0.0 --port=8000
 
 Consulta la IPv4 con `ipconfig` y abre en el celular conectado al mismo Wi-Fi `http://IP-DE-TU-PC:8000`. En producción se necesita HTTPS y un servidor de aplicaciones configurado.
 
+## Multimedia y modalidad de examen
+
+- Cada pregunta admite una imagen JPG/PNG/WebP, un audio MP3/WAV/OGG/M4A/AAC y un video de YouTube con segundo inicial y final opcional.
+- Cada cuestionario puede tener una imagen de fondo.
+- Los archivos multimedia se guardan en `public/media/questions` y `public/media/backgrounds`; el servidor debe permitir escritura en esas carpetas.
+- Al duplicar un cuestionario también se conservan las referencias a sus archivos multimedia.
+- Al crear una sala se puede elegir **Partida** (puntos por rapidez) o **Examen** (requiere cuenta de alumno y calificación sin bonificación por velocidad).
+- El examen calcula porcentaje y nota sobre la escala configurada (por ejemplo, 20 o 100). Al finalizar, el docente puede consultar el acta, descargar CSV compatible con Excel y enviar las notas al correo de cada cuenta.
+- El envío de correos requiere configurar SMTP en `.env` (`MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`).
+
+Después de actualizar el repositorio en Laragon, ejecuta la migración nueva:
+
+```bat
+php artisan migrate --force
+```
+
+La exportación actual es CSV con BOM UTF-8 y separador punto y coma para abrirse directamente en Excel; no requiere instalar un paquete adicional de hojas de cálculo.
+
 ## Archivos anteriores
 
 Los archivos `index.html`, `index_v2.html` y `aula_quiz_live_profesional_participantes (1).zip` se movieron a `old/` para conservarlos sin mezclar versiones antiguas con el proyecto actual.
