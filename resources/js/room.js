@@ -451,16 +451,89 @@
 
   function renderFinished() {
     const top = (state.leaderboard || []).slice(0, 3);
-    stage.innerHTML = '<section class="game-panel" style="text-align:center"><span class="eyebrow">PARTIDA FINALIZADA</span>' +
-      '<h1 style="font:800 38px Outfit,sans-serif">¡Tenemos ganadores!</h1>' +
-      '<p class="muted">Gracias por participar en PlayLab.</p><div class="podium">' +
-      [top[1], top[0], top[2]].map((participant, index) => participant
-        ? '<div class="podium-place ' + (index === 1 ? 'first' : '') + '"><div style="font-size:30px">' +
-          (index === 1 ? '🏆' : index === 0 ? '🥈' : '🥉') + '</div><strong>' +
-          esc(participant.name) + '</strong><small>' +
-          Number(participant.score || 0).toLocaleString('es-PE') + ' puntos</small></div>'
-        : '<div></div>').join('') +
-      '</div><h3>Ranking final</h3>' + leaderboard(state.leaderboard || []) +
+    const finalResults = Array.isArray(state.final_results) ? state.final_results : [];
+    const podiumPlaces = [
+      { participant: top[1], place: 'second', medal: '🥈', label: 'SEGUNDO LUGAR' },
+      { participant: top[0], place: 'first', medal: '🥇', label: 'CAMPEÓN' },
+      { participant: top[2], place: 'third', medal: '🥉', label: 'TERCER LUGAR' }
+    ];
+
+    const podium = podiumPlaces.map(item => item.participant
+      ? '<div class="podium-place ' + item.place + (item.place === 'first' ? ' first' : '') + '">' +
+        '<span class="podium-medal">' + item.medal + '</span>' +
+        '<small class="podium-label">' + item.label + '</small>' +
+        '<strong>' + esc(item.participant.name) + '</strong>' +
+        '<small>' + Number(item.participant.score || 0).toLocaleString('es-PE') + ' puntos</small>' +
+        '</div>'
+      : '<div class="podium-empty"></div>'
+    ).join('');
+
+    const winner = top[0] || null;
+    const winnerCelebration = winner
+      ? '<div class="winner-stage" aria-label="Celebración del ganador">' +
+        '<div class="winner-character" aria-hidden="true">' +
+        '<span class="winner-person">🕺</span><span class="winner-trophy">🏆</span>' +
+        '</div><strong>¡' + esc(winner.name) + ' conquistó la copa!</strong>' +
+        '<span>¡Excelente trabajo!</span></div>'
+      : '';
+
+    const personal = state.my_final_result;
+    const personalResult = personal
+      ? '<section class="personal-final-result">' +
+        '<div><span class="eyebrow">TU RESULTADO</span><strong class="personal-score">' +
+        Number(personal.score || 0).toLocaleString('es-PE') + ' <small>puntos</small></strong></div>' +
+        '<div class="personal-position"><strong>#' + Number(personal.position || 0) +
+        '</strong><span>posición final</span></div>' +
+        '<div class="personal-accuracy"><strong>' + Number(personal.accuracy_percent || 0) +
+        '%</strong><span>de aciertos</span></div></section>'
+      : '';
+
+    const resultRows = finalResults.map(item => {
+      const correct = Number(item.correct_count || 0);
+      const incorrect = Number(item.incorrect_count || 0);
+      const unanswered = Number(item.unanswered_count || 0);
+      const correctWidth = Math.max(0, Math.min(100, Number(item.correct_percent || 0)));
+      const incorrectWidth = Math.max(0, Math.min(100, Number(item.incorrect_percent || 0)));
+      const unansweredWidth = Math.max(0, Math.min(100, Number(item.unanswered_percent || 0)));
+      const isMe = state.my_participant_id && Number(state.my_participant_id) === Number(item.id);
+
+      return '<article class="final-result-row' + (isMe ? ' is-me' : '') + '">' +
+        '<div class="final-result-heading">' +
+        '<span class="final-position">#' + Number(item.position || 0) + '</span>' +
+        '<span class="final-player">' + esc(item.avatar || '🎮') + ' <strong>' + esc(item.name) + '</strong>' +
+        (isMe ? '<em>TÚ</em>' : '') + '</span>' +
+        '<strong class="final-player-score">' + Number(item.score || 0).toLocaleString('es-PE') + ' pts</strong>' +
+        '</div>' +
+        '<div class="performance-bar" role="img" aria-label="' +
+        correct + ' correctas, ' + incorrect + ' incorrectas y ' + unanswered + ' sin responder">' +
+        '<span class="performance-correct" style="width:' + correctWidth + '%"></span>' +
+        '<span class="performance-incorrect" style="width:' + incorrectWidth + '%"></span>' +
+        '<span class="performance-unanswered" style="width:' + unansweredWidth + '%"></span>' +
+        '</div>' +
+        '<div class="performance-legend">' +
+        '<span><i class="stat-dot correct"></i><b>' + correct + '</b> correctas</span>' +
+        '<span><i class="stat-dot incorrect"></i><b>' + incorrect + '</b> incorrectas</span>' +
+        '<span><i class="stat-dot unanswered"></i><b>' + unanswered + '</b> sin responder</span>' +
+        '</div></article>';
+    }).join('');
+
+    stage.innerHTML = '<section class="game-panel final-screen" style="text-align:center">' +
+      '<span class="eyebrow">PARTIDA FINALIZADA</span>' +
+      '<h1 class="final-title">¡Tenemos ganadores!</h1>' +
+      '<p class="muted">Así quedó la clasificación de esta partida.</p>' +
+      winnerCelebration +
+      (podium ? '<div class="podium">' + podium + '</div>' : '') +
+      personalResult +
+      '<section class="final-performance">' +
+      '<div class="final-section-heading"><div><span class="eyebrow">RESUMEN DE LA PARTIDA</span>' +
+      '<h2>Rendimiento de los participantes</h2></div>' +
+      '<span class="final-question-count">' + Number(state.total_questions || 0) + ' preguntas</span></div>' +
+      (resultRows || '<p class="muted">No hay resultados registrados.</p>') +
+      '<div class="performance-legend-key">' +
+      '<span><i class="stat-dot correct"></i>Aciertos</span>' +
+      '<span><i class="stat-dot incorrect"></i>Errores</span>' +
+      '<span><i class="stat-dot unanswered"></i>Sin responder</span>' +
+      '</div></section>' +
       '<a class="btn btn-outline" href="/">Volver al inicio</a></section>';
 
     if (!finishedCelebrated) {
@@ -470,7 +543,7 @@
     }
   }
 
-  function schedulePoll() {
+    function schedulePoll() {
     if (disqualified) return;
 
     clearTimeout(poller);
