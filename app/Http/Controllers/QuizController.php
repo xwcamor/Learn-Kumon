@@ -7,6 +7,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class QuizController
@@ -34,6 +36,7 @@ class QuizController
         $data['randomize_answers']=$request->boolean('randomize_answers');
         $data['is_published']=false;
         $quiz = Quiz::create($data);
+        $this->saveQuizBackground($request, $quiz);
 
         return redirect()->route('quizzes.edit', $quiz)
             ->with('success', 'Cuestionario creado. Puedes agregar preguntas manualmente o generarlas con el asistente de IA.');
@@ -56,11 +59,14 @@ class QuizController
             'time_limit_seconds'=>['required','integer','min:5','max:300'],
             'randomize_questions'=>['sometimes','boolean'],'randomize_answers'=>['sometimes','boolean'],
             'is_published'=>['sometimes','boolean'],
+            'background'=>['nullable','image','mimes:jpg,jpeg,png,webp','max:5120'],
+            'remove_background'=>['sometimes','boolean'],
         ]);
         $data['randomize_questions']=$request->boolean('randomize_questions');
         $data['randomize_answers']=$request->boolean('randomize_answers');
         $data['is_published']=$request->boolean('is_published');
         $quiz->update($data);
+        $this->saveQuizBackground($request, $quiz);
         return redirect()->route('quizzes.index')->with('success','Cuestionario actualizado.');
     }
 
@@ -85,6 +91,7 @@ class QuizController
                 'randomize_answers' => $quiz->randomize_answers,
                 'is_published' => false,
                 'is_template' => false,
+                'background_path' => $quiz->background_path,
             ]);
 
             foreach ($quiz->questions as $question) {
@@ -112,6 +119,26 @@ class QuizController
 
         return redirect()->route('quizzes.edit', $copy)
             ->with('success', 'Se creó una copia editable. El cuestionario original no fue modificado.');
+    }
+
+    private function saveQuizBackground(Request $request, Quiz $quiz): void
+    {
+        if ($request->boolean('remove_background') && $quiz->background_path) {
+            File::delete(public_path($quiz->background_path));
+            $quiz->update(['background_path' => null]);
+        }
+
+        if ($request->hasFile('background')) {
+            if ($quiz->background_path) {
+                File::delete(public_path($quiz->background_path));
+            }
+
+            $directory = public_path('media/backgrounds');
+            File::ensureDirectoryExists($directory);
+            $filename = Str::uuid() . '.' . strtolower($request->file('background')->getClientOriginalExtension());
+            $request->file('background')->move($directory, $filename);
+            $quiz->update(['background_path' => 'media/backgrounds/' . $filename]);
+        }
     }
 
     public function destroy(Quiz $quiz): RedirectResponse
