@@ -335,6 +335,13 @@ class QuestionController
             'options'=>['required','array','min:2','max:6'],
             'options.*.text'=>['required','string','max:500'],
             'correct'=>['required','array','min:1'],'correct.*'=>['required','integer','min:0','max:5'],
+            'image'=>['nullable','image','mimes:jpg,jpeg,png,webp','max:5120'],
+            'audio'=>['nullable','file','mimes:mp3,wav,ogg,m4a,aac','max:10240'],
+            'youtube_url'=>['nullable','string','max:500'],
+            'youtube_start_seconds'=>['nullable','integer','min:0','max:86400'],
+            'youtube_end_seconds'=>['nullable','integer','min:1','max:86400'],
+            'remove_image'=>['sometimes','boolean'],
+            'remove_audio'=>['sometimes','boolean'],
         ]);
         $optionCount=count($data['options']);
         $correct=array_unique(array_map('strval',$data['correct']));
