@@ -596,3 +596,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .help-footer-cta span{flex:1;font-size:11px;color:#77718b}
 @media(max-width:850px){.help-layout{grid-template-columns:1fr}.help-index{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.help-index>strong{grid-column:1/-1}.help-flow{grid-template-columns:repeat(4,minmax(0,1fr))}.help-flow>i{display:none}}
 @media(max-width:600px){.help-hero{padding:26px 17px}.help-card{padding:17px}.help-index{grid-template-columns:1fr 1fr}.help-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.help-type-grid,.help-score-example{grid-template-columns:1fr}.help-footer-cta{align-items:flex-start;flex-direction:column}.help-icon{height:35px;min-width:35px}.help-icon .help-label{display:none}}
+
+
+/* Learn Fun question media and quiz backgrounds */
+.question-media-editor{margin:20px 0;padding:18px;border:1px solid #e9e4f4;border-radius:14px;background:#faf9fd;display:flex;flex-direction:column;gap:12px}
+.question-media-editor h3{margin:2px 0;font:800 17px Outfit,sans-serif}
+.question-media-editor>label,.quiz-background-field{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:700}
+.question-media-editor label span,.quiz-background-field label span{font-size:10px;font-weight:500;color:#817b91}
+.question-media-editor input[type=file],.quiz-background-field input[type=file]{width:100%;padding:10px;border:1px dashed #d8d0e8;border-radius:10px;background:#fff;font-size:11px}
+.question-media-current{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px;border-radius:10px;background:#fff}
+.question-media-current img{display:block;max-width:220px;max-height:130px;object-fit:contain;border-radius:8px}
+.question-media-current audio{width:min(100%,380px)}
+.question-media-current label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600}
+.question-media{display:flex;flex-direction:column;gap:14px;margin:18px 0}
+.question-media-image{margin:0;text-align:center}
+.question-media-image img{display:block;max-width:100%;max-height:420px;margin:0 auto;border-radius:14px;object-fit:contain;box-shadow:0 8px 24px rgba(30,20,60,.1)}
+.question-media-audio{display:flex;flex-direction:column;gap:7px;padding:12px 14px;border:1px solid #ece7f4;border-radius:12px;background:#faf9fd}
+.question-media-audio span{font-size:11px;font-weight:700;color:#655b7a}
+.question-media-audio audio{width:100%}
+.question-media-video{position:relative;width:100%;max-width:760px;margin:0 auto;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#171421;box-shadow:0 8px 24px rgba(30,20,60,.12)}
+.question-media-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media(max-width:600px){.question-media-editor{padding:13px}.question-media-image img{max-height:280px}.question-media-video{border-radius:10px}}
