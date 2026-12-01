@@ -1,13 +1,13 @@
 @echo off
 setlocal EnableExtensions
-title PlayLab - Preparar Laravel 13 en la carpeta principal
+title Learn Fun - Preparar Laravel 13 en la carpeta principal
 
 set "ROOT=%~dp0"
 set "TEMP_PROJECT="
 
 echo.
 echo  ============================================
-echo        PLAYLAB - INSTALADOR LARAVEL 13
+echo        LEARN FUN - INSTALADOR LARAVEL 13
 echo  ============================================
 echo.
 echo Este instalador prepara Laravel dentro de:
@@ -33,7 +33,7 @@ if errorlevel 1 (
 )
 
 REM Reutilizar el Laravel temporal creado por una instalacion interrumpida.
-for /d %%D in ("%TEMP%\playlab-laravel13-*") do (
+for /d %%D in ("%TEMP%\learnfun-laravel13-*") do (
   if exist "%%~fD\artisan" set "TEMP_PROJECT=%%~fD"
 )
 
@@ -43,7 +43,7 @@ echo %TEMP_PROJECT%
 goto merge_temp_project
 
 :create_temp_project
-set "TEMP_PROJECT=%TEMP%\playlab-laravel13-%RANDOM%-%RANDOM%"
+set "TEMP_PROJECT=%TEMP%\learnfun-laravel13-%RANDOM%-%RANDOM%"
 echo [1/7] Descargando una base limpia de Laravel 13...
 REM IMPORTANTE: Composer suele ser composer.bat en Windows.
 REM CALL permite que este instalador continue cuando Composer termine.
@@ -58,7 +58,7 @@ if not exist "%TEMP_PROJECT%\artisan" (
 
 echo.
 echo [2/7] Copiando los archivos base a la carpeta principal...
-echo Se conservaran todos los archivos existentes de PlayLab y Git.
+echo Se conservaran todos los archivos existentes de Learn Fun y Git.
 REM /XC /XN /XO evita reemplazar archivos que ya existan en el repositorio.
 REM Solo se copian archivos que aun no existen en el destino.
 REM No copiamos vendor, node_modules, .git ni el .env temporal.
@@ -149,10 +149,10 @@ if errorlevel 1 goto error
 if exist "%TEMP_PROJECT%" rmdir /S /Q "%TEMP_PROJECT%" >nul 2>nul
 echo.
 echo  ============================================
-echo       PLAYLAB QUEDO PREPARADO EN LA RAIZ
+echo       LEARN FUN QUEDO PREPARADO EN LA RAIZ
 echo  ============================================
 echo.
-echo La base de datos MySQL playlab fue creada/verificada por codigo.
+echo La base de datos MySQL learnfun fue creada/verificada por codigo.
 echo Las tablas y los datos iniciales ya fueron cargados.
 echo.
 echo SIGUIENTE:
