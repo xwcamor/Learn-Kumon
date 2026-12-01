@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $room->title . ' | PlayLab')
+@section('title', $room->title . ' | Learn Fun')
 
 @section('content')
     <div id="game-app"
