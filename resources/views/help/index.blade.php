@@ -1,201 +1,94 @@
 @extends('layouts.app')
-
-@section('title', 'Manual de uso | Learn Fun')
-
+@section('title', 'Centro de ayuda | Learn Fun')
 @section('content')
 <div class="help-page">
-    <nav class="workspace-breadcrumb" aria-label="Ruta de navegación">
-        <a href="{{ route('home') }}">Inicio</a><span>/</span><strong>Manual y ayuda</strong>
-    </nav>
-
-    <header class="help-hero">
-        <div class="help-hero-icon">?</div>
-        <span class="eyebrow">CENTRO DE AYUDA</span>
-        <h1>Bienvenido a Learn Fun</h1>
-        <p>Una guía práctica para crear cuestionarios, preparar partidas, invitar participantes y revisar los resultados.</p>
-        <div class="help-hero-actions">
-            @auth
-                <a class="btn btn-primary" href="{{ route('quizzes.create') }}">Crear cuestionario</a>
-                <a class="btn btn-outline" href="{{ route('dashboard') }}">Ir al panel</a>
-            @else
-                <a class="btn btn-primary" href="{{ route('register') }}">Crear una cuenta</a>
-                <a class="btn btn-outline" href="{{ route('login') }}">Ingresar</a>
-            @endauth
-        </div>
-    </header>
-
-    <div class="help-layout">
-        <aside class="help-index">
-            <strong>En esta guía</strong>
-            <a href="#flujo">Proceso completo</a>
-            <a href="#cuestionarios">1. Cuestionarios</a>
-            <a href="#preguntas">2. Preguntas</a>
-            <a href="#multimedia">Multimedia</a>
-            <a href="#ia">3. Importación con IA</a>
-            <a href="#salas">4. Crear una sala</a>
-            <a href="#anfitrion">5. Dirigir la partida</a>
-            <a href="#participante">6. Participar</a>
-            <a href="#puntuacion">Puntuación y ranking</a>
-            <a href="#evaluacion">Modo evaluación</a>
-            <a href="#examenes">Exámenes formales</a>
-            <a href="#solucion">Solución de problemas</a>
-        </aside>
-
-        <div class="help-content">
-            <section class="help-card" id="flujo">
-                <span class="help-step">EL PROCESO COMPLETO</span>
-                <h2>De la idea a la partida en vivo</h2>
-                <div class="help-flow">
-                    <article><b>01</b><span>📝</span><strong>Cuestionario</strong><small>Crea un banco de preguntas.</small></article>
-                    <i>→</i>
-                    <article><b>02</b><span>🎯</span><strong>Preguntas</strong><small>Define respuestas y tiempos.</small></article>
-                    <i>→</i>
-                    <article><b>03</b><span>🚀</span><strong>Sala</strong><small>Configura acceso y reglas.</small></article>
-                    <i>→</i>
-                    <article><b>04</b><span>🏆</span><strong>Resultados</strong><small>Compite y revisa estadísticas.</small></article>
-                </div>
-            </section>
-
-            <section class="help-card" id="cuestionarios">
-                <span class="help-step">01 · PREPARAR CONTENIDO</span>
-                <h2>Crear y organizar un cuestionario</h2>
-                <ol>
-                    <li>Ingresa al panel y abre <strong>Cuestionarios</strong>.</li>
-                    <li>Selecciona <strong>Crear cuestionario</strong>, escribe el nombre y una descripción.</li>
-                    <li>Configura el tiempo predeterminado por pregunta y decide si deseas mezclar preguntas o alternativas.</li>
-                    <li>Guarda el cuestionario y abre su editor para agregar preguntas.</li>
-                    <li>Publica el cuestionario cuando esté revisado. Podrás seguir editando tus propios cuestionarios publicados; evita modificarlos mientras haya una sala activa que los esté usando.</li>
-                </ol>
-                <p class="help-note">Las plantillas compartidas se pueden duplicar para personalizarlas sin alterar el cuestionario original.</p>
-            </section>
-
-            <section class="help-card" id="preguntas">
-                <span class="help-step">02 · DISEÑAR LA EVALUACIÓN</span>
-                <h2>Agregar preguntas</h2>
-                <p>Cada pregunta puede tener entre dos y seis alternativas. Escribe el enunciado, selecciona el tipo y marca la respuesta correcta.</p>
-                <div class="help-type-grid">
-                    <article><span>🔘</span><strong>Una respuesta</strong><small>El participante marca una alternativa.</small></article>
-                    <article><span>☑️</span><strong>Varias respuestas</strong><small>Debe seleccionar todas las alternativas correctas.</small></article>
-                    <article><span>✓ / ✕</span><strong>Verdadero / Falso</strong><small>Dos alternativas y una respuesta correcta.</small></article>
-                </div>
-                <p>También puedes asignar un tiempo individual, dejar que use el tiempo general del cuestionario y agregar una explicación que aparecerá al revelar la respuesta.</p>
-            </section>
-
-            <section class="help-card" id="multimedia">
-                <span class="help-step">CONTENIDO MULTIMEDIA</span>
-                <h2>Imágenes, audio y videos de YouTube</h2>
-                <ul>
-                    <li><strong>Imagen:</strong> agrega JPG, PNG o WebP al enunciado de la pregunta.</li>
-                    <li><strong>Audio:</strong> adjunta MP3, WAV, OGG, M4A o AAC para que el participante lo reproduzca.</li>
-                    <li><strong>YouTube:</strong> pega el enlace del video y define el segundo de inicio y, opcionalmente, el segundo de finalización.</li>
-                    <li><strong>Fondo:</strong> personaliza el cuestionario con una imagen de fondo desde su configuración.</li>
-                </ul>
-                <p class="help-note">Los videos se reproducen dentro de Learn Fun mediante el reproductor oficial de YouTube. La disponibilidad depende de que el propietario permita la inserción del video.</p>
-            </section>
-
-            <section class="help-card" id="ia">
-                <span class="help-step">03 · AHORRAR TIEMPO</span>
-                <h2>Crear preguntas con ayuda de IA</h2>
-                <ol>
-                    <li>En el editor del cuestionario abre <strong>Crear preguntas con IA</strong>.</li>
-                    <li>Indica tema, subtemas, cantidad, dificultad y tipo de pregunta.</li>
-                    <li>Copia el prompt generado y pégalo en ChatGPT, Gemini, Claude u otra IA.</li>
-                    <li>Copia el JSON que genere la IA y pégalo en Learn Fun.</li>
-                    <li>Importa el contenido, revisa las preguntas y corrige lo necesario antes de publicar.</li>
-                </ol>
-                <p class="help-note">La importación actual admite lotes de 1 a 50 preguntas. No requiere configurar una clave API dentro de Learn Fun.</p>
-            </section>
-
-            <section class="help-card" id="salas">
-                <span class="help-step">04 · PREPARAR LA PARTIDA</span>
-                <h2>Crear una sala e invitar participantes</h2>
-                <ol>
-                    <li>Abre <strong>Crear sala</strong> y selecciona un cuestionario publicado que contenga preguntas.</li>
-                    <li>Escribe el nombre de la sala.</li>
-                    <li>Elige si será pública o privada. Una sala privada puede tener contraseña adicional.</li>
-                    <li>Define el máximo de participantes y, si corresponde, activa los controles de evaluación.</li>
-                    <li>Crea la sala y comparte el código de seis caracteres o el enlace de invitación.</li>
-                </ol>
-                <p class="help-note">Learn Fun no permite iniciar una partida si todavía no ingresó ningún participante.</p>
-            </section>
-
-            <section class="help-card" id="anfitrion">
-                <span class="help-step">05 · DURANTE LA PARTIDA</span>
-                <h2>Funciones del anfitrión</h2>
-                <ul>
-                    <li><strong>Sala de espera:</strong> revisa quién ingresó y espera a los participantes.</li>
-                    <li><strong>Iniciar:</strong> comienza la primera pregunta cuando haya al menos un participante.</li>
-                    <li><strong>Revelar respuesta:</strong> cierra la recepción de respuestas y muestra la alternativa correcta, las explicaciones y el resumen.</li>
-                    <li><strong>Siguiente pregunta:</strong> avanza el cuestionario hasta finalizarlo.</li>
-                    <li><strong>Finalizar:</strong> permite cerrar la partida desde el control del anfitrión.</li>
-                </ul>
-                <p>El anfitrión puede seguir la clasificación y revisar las respuestas registradas en cada pregunta.</p>
-            </section>
-
-            <section class="help-card" id="participante">
-                <span class="help-step">06 · PARA QUIEN JUEGA</span>
-                <h2>Cómo participar</h2>
-                <ol>
-                    <li>Abre el enlace que te compartieron o ingresa el código de sala desde la página de inicio.</li>
-                    <li>Escribe tu nombre, selecciona un avatar y, si la sala lo requiere, ingresa la contraseña.</li>
-                    <li>Espera en la sala hasta que el anfitrión inicie la partida.</li>
-                    <li>Lee cada pregunta y marca la alternativa o alternativas antes de que termine el tiempo.</li>
-                    <li>Revisa el resultado, los puntos obtenidos y la clasificación final.</li>
-                </ol>
-                <p class="help-note">Si la respuesta se está registrando, no cierres ni recargues la página. Learn Fun recupera el resultado guardado cuando vuelve la conexión.</p>
-            </section>
-
-            <section class="help-card" id="puntuacion">
-                <span class="help-step">PUNTUACIÓN</span>
-                <h2>¿Cómo se calculan los puntos?</h2>
-                <p>El servidor valida cada respuesta. Una respuesta correcta recibe puntos según el tiempo transcurrido; una respuesta incorrecta o no enviada recibe cero.</p>
-                <div class="help-score-example">
-                    <div><strong>Hasta 1.000</strong><span>puntos por acierto, si la pregunta tiene ese valor configurado.</span></div>
-                    <div><strong>50 % mínimo</strong><span>para una respuesta correcta dentro del plazo.</span></div>
-                    <div><strong>Más rapidez</strong><span>significa más puntos. Una respuesta correcta en menos de medio segundo recibe el máximo.</span></div>
-                </div>
-                <p>En el ranking, el sistema ordena por puntaje total; si hay empate, considera más respuestas correctas y luego menor tiempo acumulado en respuestas correctas.</p>
-            </section>
-
-            <section class="help-card" id="evaluacion">
-                <span class="help-step">CONTROLES DE EVALUACIÓN</span>
-                <h2>Teclado y pantalla completa</h2>
-                <p>Al crear una sala puedes activar el bloqueo de teclado dentro de la página y exigir pantalla completa. También puedes configurar cuántas salidas se permiten antes de anular un intento.</p>
-                <p class="help-note">Importante: los navegadores y sistemas operativos reservan atajos como Alt+Tab y Escape. Estos controles registran las salidas que el navegador permite detectar; no bloquean por completo el dispositivo.</p>
-            </section>
-
-            <section class="help-card" id="examenes">
-                <span class="help-step">EVALUACIÓN FORMAL</span>
-                <h2>Crear y calificar exámenes</h2>
-                <ol>
-                    <li>Prepara y publica un cuestionario con sus preguntas y respuestas correctas.</li>
-                    <li>Al crear una sala, selecciona la modalidad <strong>Examen</strong> y define la nota máxima, por ejemplo 20 o 100.</li>
-                    <li>Comparte el código o enlace. Cada alumno deberá ingresar con su propia cuenta de Learn Fun; su nombre y correo quedarán asociados al intento.</li>
-                    <li>El sistema calcula el porcentaje y la nota proporcional según la cantidad de respuestas correctas. En modo examen, la rapidez no aumenta la calificación.</li>
-                    <li>Al finalizar, abre el acta para revisar notas, descargar el archivo compatible con Excel y enviar las calificaciones por correo.</li>
-                </ol>
-                <p class="help-note">El alumno solo ve su propia calificación; el docente consulta el acta completa. Para enviar las notas, pulsa <strong>Enviar notas por correo</strong> en el acta. Los mensajes se envían a la dirección registrada en la cuenta del alumno y requieren SMTP configurado en el archivo .env.</p>
-            </section>
-
-            <section class="help-card" id="solucion">
-                <span class="help-step">AYUDA RÁPIDA</span>
-                <h2>Problemas frecuentes</h2>
-                <details><summary>No puedo iniciar la partida</summary><p>Comprueba que haya ingresado al menos un participante y que la sala siga en estado de espera.</p></details>
-                <details><summary>Marqué una respuesta y no aparece el puntaje</summary><p>Espera a que se complete el registro y revisa el resultado cuando el anfitrión revele la pregunta. Si la conexión se interrumpió, Learn Fun intentará recuperar la respuesta que el servidor haya guardado.</p></details>
-                <details><summary>No puedo entrar a una sala privada</summary><p>Confirma que el código y la contraseña sean correctos y que la sala no haya comenzado o terminado.</p></details>
-                <details><summary>No se activa la pantalla completa</summary><p>Usa el botón de activación dentro de la sala y acepta la solicitud del navegador. Algunos navegadores móviles tienen restricciones adicionales.</p></details>
-                <details><summary>¿Dónde reviso mis resultados?</summary><p>Al terminar la partida aparecerá el podio, la posición, los puntos y el detalle de respuestas correctas, incorrectas y sin responder.</p></details>
-            </section>
-
-            <div class="help-footer-cta">
-                <strong>¿Listo para aprender jugando?</strong>
-                <span>Vuelve al panel y prepara tu primer cuestionario.</span>
-                @auth
-                    <a class="btn btn-primary" href="{{ route('dashboard') }}">Ir al panel</a>
-                @else
-                    <a class="btn btn-primary" href="{{ route('register') }}">Crear cuenta</a>
-                @endauth
+    <nav class="workspace-breadcrumb" aria-label="Ruta de navegación"><a href="{{ route('home') }}">Inicio</a><span>/</span><strong>Centro de ayuda</strong></nav>
+    <header class="help-hero help-hero-v2">
+        <div class="help-hero-copy">
+            <span class="help-kicker"><span class="help-kicker-dot"></span> CENTRO DE AYUDA · LEARN FUN</span>
+            <h1>Aprende a sacarle el máximo a <span>Learn Fun.</span></h1>
+            <p>Todo lo que necesitas para crear cuestionarios, dirigir partidas, aplicar exámenes y revisar calificaciones. Encuentra una respuesta o sigue la guía paso a paso.</p>
+            <div class="help-hero-actions">
+                @auth <a class="btn btn-primary" href="{{ route('quizzes.create') }}">＋ Crear cuestionario</a><a class="btn btn-outline" href="{{ route('dashboard') }}">Ir al panel</a>
+                @else <a class="btn btn-primary" href="{{ route('register') }}">Crear una cuenta</a><a class="btn btn-outline" href="{{ route('login') }}">Ingresar</a> @endauth
             </div>
+        </div>
+        <div class="help-hero-art" aria-hidden="true"><div class="help-art-orbit help-art-orbit-one"></div><div class="help-art-orbit help-art-orbit-two"></div><div class="help-art-main"><span>✦</span><strong>LEARN<br>FUN</strong><small>APRENDE JUGANDO</small></div><div class="help-art-chip help-art-chip-one">📝 Cuestionarios</div><div class="help-art-chip help-art-chip-two">🏆 Resultados</div><div class="help-art-chip help-art-chip-three">🎯 Evaluaciones</div></div>
+    </header>
+    <section class="help-search-panel" aria-label="Buscar en el centro de ayuda">
+        <div class="help-search-copy"><strong>¿Qué necesitas hacer?</strong><span>Busca por palabra clave: preguntas, audio, examen, notas, pantalla completa…</span></div>
+        <label class="help-search-box"><span aria-hidden="true">⌕</span><input type="search" id="helpSearch" placeholder="Buscar en la ayuda…" autocomplete="off" aria-label="Buscar en la ayuda"><kbd>Ctrl K</kbd></label>
+        <p class="help-search-feedback" id="helpSearchFeedback" aria-live="polite">Mostrando todas las guías.</p>
+    </section>
+    <div class="help-layout help-layout-v2">
+        <aside class="help-index help-index-v2">
+            <div class="help-index-heading"><span>GUÍA DE USO</span><strong>Explora por tema</strong></div>
+            <a href="#inicio" class="is-active"><span>✦</span> Vista general</a><a href="#cuestionarios"><span>📝</span> Cuestionarios</a><a href="#preguntas"><span>☑</span> Preguntas y respuestas</a><a href="#multimedia"><span>▣</span> Imágenes, audio y video</a><a href="#ia"><span>✧</span> Importar con IA</a><a href="#salas"><span>🚀</span> Crear una sala</a><a href="#anfitrion"><span>🎮</span> Dirigir una partida</a><a href="#participante"><span>👥</span> Participar</a><a href="#puntuacion"><span>🏆</span> Puntos y ranking</a><a href="#evaluacion"><span>🔒</span> Supervisión</a><a href="#examenes"><span>📊</span> Exámenes y notas</a><a href="#solucion"><span>💡</span> Solución de problemas</a>
+            <div class="help-index-tip"><strong>Consejo</strong><p>Usa el buscador para encontrar rápidamente una función o resolver una duda.</p></div>
+        </aside>
+        <div class="help-content help-content-v2">
+            <section class="help-card help-overview-card" id="inicio" data-help-section>
+                <div class="help-card-heading"><div><span class="help-step">EMPIEZA AQUÍ</span><h2>De preparar contenido a obtener resultados</h2><p>Este es el recorrido habitual para usar Learn Fun en clase o en una evaluación.</p></div><span class="help-heading-icon">🧭</span></div>
+                <div class="help-flow help-flow-v2"><article><b>01</b><span>📝</span><strong>Prepara</strong><small>Crea el cuestionario y sus preguntas.</small></article><i>→</i><article><b>02</b><span>⚙️</span><strong>Configura</strong><small>Elige partida o modo examen.</small></article><i>→</i><article><b>03</b><span>🚀</span><strong>Invita</strong><small>Comparte el código o enlace.</small></article><i>→</i><article><b>04</b><span>📊</span><strong>Revisa</strong><small>Consulta el ranking o las notas.</small></article></div>
+                <div class="help-quick-links"><a href="#ia"><span>✧</span><strong>Crear preguntas con IA</strong><small>Genera e importa un lote</small></a><a href="#examenes"><span>📊</span><strong>Calificar un examen</strong><small>Notas y exportación</small></a><a href="#multimedia"><span>🎬</span><strong>Agregar multimedia</strong><small>Imagen, audio y video</small></a></div>
+            </section>
+            <section class="help-card" id="cuestionarios" data-help-section>
+                <div class="help-card-heading"><div><span class="help-step">01 · CONTENIDO</span><h2>Crear y organizar un cuestionario</h2><p>El cuestionario es el banco de preguntas que podrás reutilizar en distintas salas.</p></div><span class="help-heading-icon">📝</span></div>
+                <ol class="help-steps-list"><li><span>1</span><div><strong>Abre Cuestionarios</strong><small>Desde el panel, entra a la biblioteca y selecciona Crear cuestionario.</small></div></li><li><span>2</span><div><strong>Completa los datos</strong><small>Escribe el título, la descripción y el tiempo predeterminado de las preguntas.</small></div></li><li><span>3</span><div><strong>Define el comportamiento</strong><small>Configura si se mezclarán las preguntas y las alternativas al iniciar una sala.</small></div></li><li><span>4</span><div><strong>Agrega y revisa preguntas</strong><small>Guarda el cuestionario, abre el editor y prepara sus preguntas.</small></div></li><li><span>5</span><div><strong>Publica cuando esté listo</strong><small>Podrás seguir editando tus cuestionarios. Evita modificarlos mientras una sala activa los esté utilizando.</small></div></li></ol>
+                <div class="help-callout"><strong>Plantillas compartidas</strong><p>Duplica una plantilla para personalizar tu propia copia sin alterar el cuestionario original.</p></div>
+            </section>
+            <section class="help-card" id="preguntas" data-help-section>
+                <div class="help-card-heading"><div><span class="help-step">02 · DISEÑO</span><h2>Preguntas y tipos de respuesta</h2><p>Escribe enunciados claros, configura el tiempo y marca las alternativas correctas.</p></div><span class="help-heading-icon">☑️</span></div>
+                <div class="help-type-grid help-type-grid-v2"><article><span>🔘</span><strong>Selección única</strong><small>El participante elige una alternativa correcta.</small></article><article><span>☑️</span><strong>Selección múltiple</strong><small>Debe marcar todas las alternativas correctas. Una respuesta parcial no suma puntos.</small></article><article><span>✓ / ✕</span><strong>Verdadero o falso</strong><small>Dos alternativas y una respuesta válida.</small></article></div>
+                <ul class="help-check-list"><li>Agrega entre 2 y 6 alternativas por pregunta.</li><li>Configura un tiempo individual o utiliza el tiempo general del cuestionario.</li><li>Incluye una explicación para reforzar el aprendizaje al revelar la respuesta.</li></ul>
+            </section>
+            <section class="help-card" id="multimedia" data-help-section>
+                <div class="help-card-heading"><div><span class="help-step">RECURSOS VISUALES Y SONOROS</span><h2>Enriquece tus preguntas con multimedia</h2><p>Utiliza recursos de apoyo para contextualizar preguntas y hacerlas más dinámicas.</p></div><span class="help-heading-icon">🎬</span></div>
+                <div class="help-media-grid"><article><span>🖼️</span><strong>Imagen</strong><p>Adjunta archivos JPG, PNG o WebP al enunciado.</p><small>Máximo 5 MB</small></article><article><span>🎧</span><strong>Audio</strong><p>Adjunta MP3, WAV, OGG, M4A o AAC para reproducirlo durante la pregunta.</p><small>Máximo 10 MB</small></article><article><span>▶️</span><strong>YouTube</strong><p>Pega el enlace y configura el segundo de inicio y, opcionalmente, el de finalización.</p><small>Depende de permisos de inserción del video</small></article><article><span>🌄</span><strong>Fondo</strong><p>Personaliza la apariencia del cuestionario con una imagen de fondo.</p><small>JPG, PNG o WebP · máximo 5 MB</small></article></div>
+                <div class="help-callout"><strong>Ten en cuenta</strong><p>Los videos se muestran dentro de Learn Fun mediante el reproductor de YouTube. Algunos videos no permiten reproducción incrustada. Los archivos subidos deben estar dentro de los límites indicados.</p></div>
+            </section>
+            <section class="help-card" id="ia" data-help-section>
+                <div class="help-card-heading"><div><span class="help-step">03 · IMPORTACIÓN RÁPIDA</span><h2>Crear preguntas con ayuda de IA</h2><p>Genera un lote de preguntas con una IA externa y luego impórtalo en tu cuestionario.</p></div><span class="help-heading-icon">✧</span></div>
+                <ol class="help-steps-list"><li><span>1</span><div><strong>Abre el generador</strong><small>Desde el editor del cuestionario, selecciona Crear preguntas con IA.</small></div></li><li><span>2</span><div><strong>Define lo que necesitas</strong><small>Indica tema, subtemas, cantidad, dificultad y tipo de pregunta.</small></div></li><li><span>3</span><div><strong>Genera el contenido</strong><small>Copia el prompt en ChatGPT, Gemini, Claude u otra IA y solicita el resultado en JSON.</small></div></li><li><span>4</span><div><strong>Importa y valida</strong><small>Pega el JSON en Learn Fun, importa y revisa cada pregunta antes de publicar.</small></div></li></ol>
+                <div class="help-inline-stats"><div><strong>1–50</strong><span>preguntas por lote</span></div><div><strong>JSON</strong><span>formato de importación</span></div><div><strong>Sin API</strong><span>no necesitas una clave dentro de Learn Fun</span></div></div>
+                <p class="help-note">La IA puede cometer errores. Verifica las respuestas correctas, la redacción y las explicaciones antes de utilizar el cuestionario.</p>
+            </section>
+            <section class="help-card" id="salas" data-help-section>
+                <div class="help-card-heading"><div><span class="help-step">04 · CONFIGURACIÓN</span><h2>Crear una sala e invitar participantes</h2><p>Una sala utiliza un cuestionario publicado y define cómo ingresarán los participantes.</p></div><span class="help-heading-icon">🚀</span></div>
+                <ol class="help-steps-list"><li><span>1</span><div><strong>Selecciona el cuestionario</strong><small>Elige uno publicado que tenga preguntas.</small></div></li><li><span>2</span><div><strong>Configura el acceso</strong><small>Define el nombre de la sala y si será pública o privada. La privada puede tener contraseña.</small></div></li><li><span>3</span><div><strong>Establece el límite</strong><small>Indica el máximo de participantes y revisa los controles de pantalla completa si los necesitas.</small></div></li><li><span>4</span><div><strong>Elige la modalidad</strong><small>Selecciona Partida para competir por puntos o Examen para calificar sin bonificación por rapidez.</small></div></li><li><span>5</span><div><strong>Comparte la invitación</strong><small>Envía el código de seis caracteres o el enlace directo de la sala.</small></div></li></ol>
+                <p class="help-note">La partida no se puede iniciar hasta que haya ingresado al menos un participante.</p>
+            </section>
+            <section class="help-card" id="anfitrion" data-help-section>
+                <div class="help-card-heading"><div><span class="help-step">05 · CONTROL EN VIVO</span><h2>Dirigir una partida como anfitrión</h2><p>El anfitrión administra el ritmo de la sesión y controla el avance de las preguntas.</p></div><span class="help-heading-icon">🎮</span></div>
+                <div class="help-host-grid"><article><b>01</b><strong>Sala de espera</strong><p>Comprueba quién ingresó antes de comenzar.</p></article><article><b>02</b><strong>Iniciar</strong><p>Abre la primera pregunta para los participantes.</p></article><article><b>03</b><strong>Revelar</strong><p>Cierra respuestas y muestra la solución y explicación.</p></article><article><b>04</b><strong>Siguiente</strong><p>Avanza a la siguiente pregunta del cuestionario.</p></article><article><b>05</b><strong>Finalizar</strong><p>Cierra la sesión y muestra el resultado final.</p></article></div>
+            </section>
+            <section class="help-card" id="participante" data-help-section>
+                <div class="help-card-heading"><div><span class="help-step">06 · PARTICIPACIÓN</span><h2>Cómo ingresar y responder</h2><p>Los pasos de ingreso dependen de si participas en una partida o en un examen formal.</p></div><span class="help-heading-icon">👥</span></div>
+                <ol class="help-steps-list"><li><span>1</span><div><strong>Abre la invitación</strong><small>Usa el enlace recibido o ingresa el código desde la página de inicio.</small></div></li><li><span>2</span><div><strong>Identifícate</strong><small>En una partida escribe tu nombre y elige un avatar. En un examen, ingresa con tu cuenta personal.</small></div></li><li><span>3</span><div><strong>Espera el inicio</strong><small>Permanece en la sala hasta que el anfitrión comience.</small></div></li><li><span>4</span><div><strong>Responde antes del tiempo límite</strong><small>Selecciona una o varias alternativas según el tipo de pregunta.</small></div></li><li><span>5</span><div><strong>Consulta tu resultado</strong><small>En partidas verás los puntos y la clasificación. En exámenes verás tu propia nota al finalizar.</small></div></li></ol>
+                <p class="help-note">Si la conexión se interrumpe, vuelve a abrir el enlace e ingresa con la misma cuenta. En modo examen, el intento existente se recupera y no se crea uno nuevo.</p>
+            </section>
+            <section class="help-card" id="puntuacion" data-help-section>
+                <div class="help-card-heading"><div><span class="help-step">PUNTUACIÓN DE PARTIDA</span><h2>Cómo se calculan los puntos</h2><p>En el modo Partida, la rapidez influye en el puntaje de las respuestas correctas.</p></div><span class="help-heading-icon">🏆</span></div>
+                <div class="help-score-example help-score-v2"><div><strong>100 %</strong><span>del puntaje máximo si respondes correctamente en menos de medio segundo.</span></div><div><strong>50–100 %</strong><span>del puntaje máximo según el tiempo utilizado dentro del límite.</span></div><div><strong>0 puntos</strong><span>por respuesta incorrecta, parcial en selección múltiple o no enviada.</span></div></div>
+                <p>El servidor valida las respuestas y calcula el puntaje. Si hay empate, el ranking considera primero la cantidad de respuestas correctas y luego el menor tiempo acumulado en respuestas correctas.</p><p class="help-note">En modo Examen no hay bonificación por rapidez: la nota se calcula por la proporción de respuestas correctas.</p>
+            </section>
+            <section class="help-card" id="evaluacion" data-help-section>
+                <div class="help-card-heading"><div><span class="help-step">SUPERVISIÓN</span><h2>Teclado y pantalla completa</h2><p>Estos controles ayudan a supervisar una evaluación desde el navegador.</p></div><span class="help-heading-icon">🔒</span></div>
+                <ul class="help-check-list"><li>Puedes activar el bloqueo de teclado dentro de la página.</li><li>Puedes exigir pantalla completa y definir un límite de salidas.</li><li>El contador de salidas se registra por participante y puede anular el intento al alcanzar el límite.</li></ul>
+                <div class="help-callout help-callout-warning"><strong>Limitación del navegador</strong><p>No es un sistema de bloqueo absoluto del dispositivo. Atajos como Alt+Tab y Escape, otras aplicaciones y ciertas funciones del sistema operativo no pueden bloquearse completamente desde una página web.</p></div>
+            </section>
+            <section class="help-card" id="examenes" data-help-section>
+                <div class="help-card-heading"><div><span class="help-step">EVALUACIÓN FORMAL</span><h2>Administrar exámenes y calificaciones</h2><p>El modo Examen registra la identidad del alumno y genera una nota proporcional.</p></div><span class="help-heading-icon">📊</span></div>
+                <div class="help-exam-banner"><div><strong>Nota = (respuestas correctas ÷ total de preguntas) × nota máxima</strong><span>Ejemplo: 15 correctas de 20 preguntas con escala de 20 = 15.00</span></div></div>
+                <ol class="help-steps-list"><li><span>1</span><div><strong>Prepara el cuestionario</strong><small>Revisa preguntas y respuestas correctas antes de publicar.</small></div></li><li><span>2</span><div><strong>Crea la sala en modo Examen</strong><small>Define la nota máxima, por ejemplo 20 o 100.</small></div></li><li><span>3</span><div><strong>Solicita el ingreso con cuenta</strong><small>Cada alumno entra con su propia cuenta. El intento queda asociado a su usuario.</small></div></li><li><span>4</span><div><strong>Finaliza la evaluación</strong><small>La rapidez no modifica la nota. Los intentos anulados se identifican como tales.</small></div></li><li><span>5</span><div><strong>Consulta el acta</strong><small>El docente puede revisar correctas, incorrectas, sin responder, porcentaje y nota.</small></div></li><li><span>6</span><div><strong>Exporta y comunica</strong><small>Descarga el archivo CSV compatible con Excel y usa Enviar notas por correo para comunicar los resultados.</small></div></li></ol>
+                <div class="help-callout"><strong>Privacidad y correo</strong><p>Los alumnos solo pueden consultar su propio resultado; el docente autorizado ve el acta completa. El envío de notas se realiza manualmente desde el acta y requiere que SMTP esté configurado en el servidor. La exportación actual es CSV compatible con Excel, no un archivo XLSX nativo.</p></div>
+            </section>
+            <section class="help-card" id="solucion" data-help-section>
+                <div class="help-card-heading"><div><span class="help-step">ASISTENCIA</span><h2>Solución de problemas frecuentes</h2><p>Revisa estas recomendaciones antes de volver a intentar.</p></div><span class="help-heading-icon">💡</span></div>
+                <div class="help-faq-list"><details><summary><span>01</span>No puedo iniciar la partida</summary><p>Comprueba que haya ingresado al menos un participante y que la sala siga en estado de espera.</p></details><details><summary><span>02</span>El código o enlace no me permite entrar</summary><p>Verifica que el código tenga seis caracteres, que la sala no haya comenzado o terminado y que la contraseña sea correcta si es privada.</p></details><details><summary><span>03</span>Perdí la conexión durante un examen</summary><p>Vuelve a iniciar sesión con la misma cuenta y abre el enlace del examen. El sistema recupera el intento asociado a tu cuenta.</p></details><details><summary><span>04</span>La respuesta no aparece registrada</summary><p>Espera la confirmación del servidor. Si la conexión se interrumpió, vuelve a la sala y revisa el estado de tu respuesta antes de intentar continuar.</p></details><details><summary><span>05</span>No se activa la pantalla completa</summary><p>Pulsa el botón de activación dentro de la sala y acepta la solicitud del navegador. Algunos navegadores móviles tienen restricciones adicionales.</p></details><details><summary><span>06</span>No se reproduce un video de YouTube</summary><p>El propietario puede haber desactivado la inserción del video o puede existir una restricción de edad, región o reproducción.</p></details><details><summary><span>07</span>No llegan los correos con las notas</summary><p>Confirma que el servidor tenga SMTP configurado, que el alumno tenga un correo registrado y revisa los registros de correo del hosting.</p></details></div>
+            </section>
+            <div class="help-footer-cta help-footer-cta-v2"><div><span class="help-step">SIGUIENTE PASO</span><strong>¿Listo para ponerlo en práctica?</strong><small>Regresa al panel y prepara tu siguiente actividad.</small></div>@auth<a class="btn btn-primary" href="{{ route('dashboard') }}">Ir al panel <span>→</span></a>@else<a class="btn btn-primary" href="{{ route('register') }}">Crear cuenta <span>→</span></a>@endauth</div>
+            <p class="help-no-results" id="helpNoResults" hidden>No encontramos una guía que coincida. Prueba con otra palabra, como “examen”, “audio” o “notas”.</p>
         </div>
     </div>
 </div>
