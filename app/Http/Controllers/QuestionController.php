@@ -306,7 +306,7 @@ class QuestionController
 
         if (str_contains($host, 'youtu.be')) {
             $id = explode('/', $path)[0] ?? null;
-        } elseif (($path === 'watch') {
+        } elseif ($path === 'watch') {
             parse_str($parts['query'] ?? '', $query);
             $id = $query['v'] ?? null;
         } elseif (preg_match('~^(?:embed|shorts|live)/([A-Za-z0-9_-]{11})$~', $path, $match)) {
