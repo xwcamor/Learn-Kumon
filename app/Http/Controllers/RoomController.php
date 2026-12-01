@@ -116,16 +116,40 @@ class RoomController
             ],403);
         }
 
-        // Cierre automático al vencer el tiempo: el estado lo decide el servidor.
+        // El cierre del temporizador y el registro de respuestas usan el mismo bloqueo
+        // para que no se pierda una respuesta válida por una carrera entre peticiones.
         if ($room->status === 'running' && $room->question_phase === 'question' && $room->question_started_at) {
             $activeQuestion = $this->currentQuestion($room);
-            $limit = $activeQuestion?->time_limit_seconds ?: $room->quiz->time_limit_seconds;
+            $limit = (int) ($activeQuestion?->time_limit_seconds ?: $room->quiz->time_limit_seconds ?: 20);
+
             if ($activeQuestion && now()->greaterThanOrEqualTo($room->question_started_at->copy()->addSeconds($limit))) {
-                $room->update(['question_phase' => 'reveal', 'question_closed_at' => now()]);
+                DB::transaction(function () use ($room): void {
+                    $lockedRoom = GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+
+                    if ($lockedRoom->status !== 'running' || $lockedRoom->question_phase !== 'question' || ! $lockedRoom->question_started_at) {
+                        return;
+                    }
+
+                    $lockedQuestion = $this->currentQuestion($lockedRoom);
+                    if (! $lockedQuestion) {
+                        return;
+                    }
+
+                    $lockedLimit = (int) ($lockedQuestion->time_limit_seconds ?: $lockedRoom->quiz()->value('time_limit_seconds') ?: 20);
+                    if (now()->greaterThanOrEqualTo($lockedRoom->question_started_at->copy()->addSeconds($lockedLimit))) {
+                        $lockedRoom->update(['question_phase' => 'reveal', 'question_closed_at' => now()]);
+                    }
+                });
+
+                $room->refresh();
+                $room->load('quiz');
             }
         }
 
-        if($participant) $participant->forceFill(['last_seen_at'=>now()])->save();
+        // Evita una escritura por cada sondeo (1,5 s) y reduce la contención en MySQL.
+        if ($participant && (! $participant->last_seen_at || $participant->last_seen_at->lte(now()->subSeconds(20)))) {
+            $participant->forceFill(['last_seen_at' => now()])->save();
+        }
         $room->load(['participants' => fn ($query) => $query
             ->withCount([
                 'answers as correct_answers_count' => fn ($answers) => $answers->where('is_correct', true),
@@ -154,10 +178,22 @@ class RoomController
             if($question){
                 $order=$room->option_orders[(string)$question->id] ?? $question->options->pluck('id')->all();
                 $options=QuestionOption::whereIn('id',$order)->get()->keyBy('id');
-                $data['my_answer'] = $participant
-                    ? GameAnswer::where('game_room_id',$room->id)->where('game_participant_id',$participant->id)->where('question_id',$question->id)->exists()
-                    : false;
+                $myAnswer = $participant
+                    ? GameAnswer::where('game_room_id', $room->id)
+                        ->where('game_participant_id', $participant->id)
+                        ->where('question_id', $question->id)
+                        ->first()
+                    : null;
+
+                $data['my_answer'] = (bool) $myAnswer;
+                $data['my_answer_result'] = $myAnswer ? [
+                    'is_correct' => (bool) $myAnswer->is_correct,
+                    'points_awarded' => (int) $myAnswer->points_awarded,
+                    'response_time_ms' => (int) $myAnswer->response_time_ms,
+                ] : null;
+
                 $data['question']=[
+                    'id'=>$question->id,
                     'text'=>$question->question_text,'category'=>$question->category,'type'=>$question->question_type,
                     'time_limit'=>$question->time_limit_seconds ?: $room->quiz->time_limit_seconds,
                     'options'=>collect($order)->map(fn($id)=>['id'=>$id,'text'=>$options[$id]->option_text ?? ''])->values(),
@@ -168,7 +204,23 @@ class RoomController
             if($question){
                 $order=$room->option_orders[(string)$question->id] ?? $question->options->pluck('id')->all();
                 $options=QuestionOption::whereIn('id',$order)->get()->keyBy('id');
+
+                $myAnswer = $participant
+                    ? GameAnswer::where('game_room_id', $room->id)
+                        ->where('game_participant_id', $participant->id)
+                        ->where('question_id', $question->id)
+                        ->first()
+                    : null;
+
+                $data['my_answer'] = (bool) $myAnswer;
+                $data['my_answer_result'] = $myAnswer ? [
+                    'is_correct' => (bool) $myAnswer->is_correct,
+                    'points_awarded' => (int) $myAnswer->points_awarded,
+                    'response_time_ms' => (int) $myAnswer->response_time_ms,
+                ] : null;
+
                 $data['question']=[
+                    'id'=>$question->id,
                     'text'=>$question->question_text,'category'=>$question->category,'type'=>$question->question_type,
                     'explanation'=>$question->explanation,
                     'options'=>collect($order)->map(fn($id)=>['id'=>$id,'text'=>$options[$id]->option_text ?? ''])->values(),
@@ -222,80 +274,120 @@ class RoomController
 
     public function answer(Request $request,string $code): JsonResponse
     {
-        $room=$this->findRoom($code);
-        abort_unless($room->status==='running' && $room->question_phase==='question',409,'La pregunta ya no está recibiendo respuestas.');
-        $participant=$this->participantFor($room);
-        abort_unless($participant,403);
-        abort_if($participant->is_disqualified,403,'Tu intento fue anulado por superar el limite de salidas de pantalla completa.');
+        $room = $this->findRoom($code);
+        $participant = $this->participantFor($room);
+        abort_unless($participant, 403);
+        abort_if($participant->is_disqualified, 403, 'Tu intento fue anulado por superar el limite de salidas de pantalla completa.');
 
-        $questionId=(int)($room->question_order[$room->current_question_index] ?? 0);
-        $question=Question::with('options')->findOrFail($questionId);
-        $data=$request->validate([
-            'option_ids'=>['required','array','min:1','max:6'],
-            'option_ids.*'=>['required','integer','distinct','exists:question_options,id'],
+        $data = $request->validate([
+            // question_id is optional for compatibility with already-open tabs using an older JS bundle.
+            'question_id' => ['sometimes', 'nullable', 'integer', 'exists:questions,id'],
+            'option_ids' => ['required', 'array', 'min:1', 'max:6'],
+            'option_ids.*' => ['required', 'integer', 'distinct', 'exists:question_options,id'],
         ]);
-        $selected=collect($data['option_ids'])->map(fn($value)=>(int)$value)->sort()->values();
-        $valid=$question->options->pluck('id')->map(fn($value)=>(int)$value)->sort()->values();
-        abort_unless($selected->diff($valid)->isEmpty(),422,'Alternativa no válida para esta pregunta.');
 
-        // Serializa los envíos del mismo participante y evita duplicar puntos si
-        // el navegador reintenta una solicitud cuya primera respuesta sí se guardó.
-        $result=DB::transaction(function() use ($room,$participant,$questionId,$selected) {
-            $lockedParticipant=GameParticipant::whereKey($participant->id)->lockForUpdate()->firstOrFail();
-            abort_if($lockedParticipant->is_disqualified,403,'Tu intento fue anulado por superar el limite de salidas de pantalla completa.');
+        $selected = collect($data['option_ids'])
+            ->map(fn ($value) => (int) $value)
+            ->sort()
+            ->values();
+        $requestedQuestionId = isset($data['question_id']) ? (int) $data['question_id'] : null;
 
-            $lockedRoom=GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
-            abort_unless($lockedRoom->status==='running' && $lockedRoom->question_phase==='question',409,'La pregunta ya no está recibiendo respuestas.');
+        $result = DB::transaction(function () use ($room, $participant, $requestedQuestionId, $selected) {
+            // Shared room lock allows different students to answer concurrently, while
+            // host transitions (reveal/next/finish) take an exclusive lock.
+            $lockedRoom = GameRoom::whereKey($room->id)->sharedLock()->firstOrFail();
+            $lockedParticipant = GameParticipant::whereKey($participant->id)->lockForUpdate()->firstOrFail();
 
-            $activeQuestionId=(int)($lockedRoom->question_order[$lockedRoom->current_question_index] ?? 0);
-            abort_unless($activeQuestionId===$questionId,409,'La pregunta cambió. Espera la siguiente actualización.');
+            abort_if($lockedParticipant->is_disqualified, 403, 'Tu intento fue anulado por superar el limite de salidas de pantalla completa.');
 
-            $existing=GameAnswer::where('game_room_id',$lockedRoom->id)
-                ->where('game_participant_id',$lockedParticipant->id)
-                ->where('question_id',$questionId)
+            $activeQuestionId = (int) ($lockedRoom->question_order[$lockedRoom->current_question_index] ?? 0);
+            $questionId = $requestedQuestionId ?: $activeQuestionId;
+            abort_unless($questionId > 0, 409, 'No hay una pregunta activa para registrar la respuesta.');
+
+            // Idempotency is checked before the phase/deadline checks: a retry after a
+            // successful save must still recover its original points after the reveal.
+            $existing = GameAnswer::where('game_room_id', $lockedRoom->id)
+                ->where('game_participant_id', $lockedParticipant->id)
+                ->where('question_id', $questionId)
                 ->first();
 
-            if($existing){
+            if ($existing) {
                 return [
-                    'saved'=>true,
-                    'already_saved'=>true,
-                    'is_correct'=>(bool)$existing->is_correct,
-                    'points_awarded'=>(int)$existing->points_awarded,
+                    'saved' => true,
+                    'already_saved' => true,
+                    'question_id' => $questionId,
+                    'is_correct' => (bool) $existing->is_correct,
+                    'points_awarded' => (int) $existing->points_awarded,
+                    'response_time_ms' => (int) $existing->response_time_ms,
                 ];
             }
 
-            $question=Question::with('options')->findOrFail($questionId);
-            $validIds=$question->options->pluck('id')->map(fn($value)=>(int)$value)->sort()->values();
-            abort_unless($selected->diff($validIds)->isEmpty(),422,'Alternativa no válida para esta pregunta.');
+            abort_unless(
+                $lockedRoom->status === 'running' && $lockedRoom->question_phase === 'question',
+                409,
+                'La pregunta ya no está recibiendo respuestas.'
+            );
+            abort_unless($activeQuestionId === $questionId, 409, 'La pregunta cambió. Espera la siguiente actualización.');
 
-            $started=$lockedRoom->question_started_at ?? now();
-            $timeLimit=$question->time_limit_seconds ?: $lockedRoom->quiz()->value('time_limit_seconds');
-            $elapsed=max(0,(int)round($started->diffInMilliseconds(now())));
-            if($elapsed>$timeLimit*1000) abort(409,'Se acabó el tiempo.');
+            $question = Question::with('options')->findOrFail($questionId);
+            $validIds = $question->options->pluck('id')->map(fn ($value) => (int) $value)->sort()->values();
+            abort_unless($selected->diff($validIds)->isEmpty(), 422, 'Alternativa no válida para esta pregunta.');
 
-            $correct=$question->options->where('is_correct',true)->pluck('id')->map(fn($value)=>(int)$value)->sort()->values();
-            $isCorrect=$selected->values()->all()===$correct->values()->all();
-            $points=$isCorrect
-                ? max(0,(int)round($question->points*(1-min(1,$elapsed/($timeLimit*1000)))))
-                : 0;
+            $started = $lockedRoom->question_started_at;
+            abort_unless($started, 409, 'No se pudo verificar el inicio del temporizador.');
+
+            $timeLimit = max(1, (int) ($question->time_limit_seconds ?: $lockedRoom->quiz()->value('time_limit_seconds') ?: 20));
+            $now = now();
+            $deadline = $started->copy()->addSeconds($timeLimit);
+
+            // Same deadline rule as the state endpoint: at the exact deadline, submissions close.
+            abort_if($now->greaterThanOrEqualTo($deadline), 409, 'Se acabó el tiempo.');
+
+            $elapsedMilliseconds = max(0.0, (float) $started->diffInMilliseconds($now));
+            $elapsed = (int) round($elapsedMilliseconds);
+
+            $correct = $question->options
+                ->where('is_correct', true)
+                ->pluck('id')
+                ->map(fn ($value) => (int) $value)
+                ->sort()
+                ->values();
+
+            // In classic Kahoot-style scoring, partially correct multi-select answers
+            // earn zero; a fully correct answer earns 50%-100% based on speed.
+            $isCorrect = $selected->values()->all() === $correct->values()->all();
+            $maximumPoints = max(0, (int) ($question->points ?? 1000));
+
+            if (! $isCorrect) {
+                $points = 0;
+            } elseif ($elapsedMilliseconds < 500) {
+                $points = $maximumPoints;
+            } else {
+                $speedFactor = 1 - (($elapsedMilliseconds / ($timeLimit * 1000)) / 2);
+                $calculatedPoints = (int) round($maximumPoints * $speedFactor);
+                $points = max((int) ceil($maximumPoints / 2), $calculatedPoints);
+            }
 
             GameAnswer::create([
-                'game_room_id'=>$lockedRoom->id,
-                'game_participant_id'=>$lockedParticipant->id,
-                'question_id'=>$questionId,
-                'selected_option_ids'=>$selected->all(),
-                'is_correct'=>$isCorrect,
-                'points_awarded'=>$points,
-                'response_time_ms'=>$elapsed,
-                'answered_at'=>now(),
+                'game_room_id' => $lockedRoom->id,
+                'game_participant_id' => $lockedParticipant->id,
+                'question_id' => $questionId,
+                'selected_option_ids' => $selected->all(),
+                'is_correct' => $isCorrect,
+                'points_awarded' => $points,
+                'response_time_ms' => $elapsed,
+                'answered_at' => $now,
             ]);
-            $lockedParticipant->increment('score',$points);
+
+            $lockedParticipant->increment('score', $points);
 
             return [
-                'saved'=>true,
-                'already_saved'=>false,
-                'is_correct'=>$isCorrect,
-                'points_awarded'=>$points,
+                'saved' => true,
+                'already_saved' => false,
+                'question_id' => $questionId,
+                'is_correct' => $isCorrect,
+                'points_awarded' => $points,
+                'response_time_ms' => $elapsed,
             ];
         });
 
@@ -304,43 +396,91 @@ class RoomController
 
     public function start(string $code): RedirectResponse
     {
-        $room=$this->findRoom($code);$this->authorizeHost($room);
-        abort_unless($room->status==='lobby',409);
-        abort_if(
-            $room->participants()->where('is_disqualified',false)->count()<1,
-            422,
-            'No puedes iniciar la partida: debe ingresar al menos un participante.'
-        );
-        $room->update(['status'=>'running','question_phase'=>'question','current_question_index'=>0,'started_at'=>now(),'question_started_at'=>now(),'question_closed_at'=>null]);
-        return back()->with('success','¡Partida iniciada!');
+        $room = $this->findRoom($code);
+        $this->authorizeHost($room);
+
+        DB::transaction(function () use ($room): void {
+            $lockedRoom = GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+            abort_unless($lockedRoom->status === 'lobby', 409);
+
+            $activeParticipants = $lockedRoom->participants()
+                ->where('is_disqualified', false)
+                ->count();
+
+            abort_if(
+                $activeParticipants < 1,
+                422,
+                'No puedes iniciar la partida: debe ingresar al menos un participante.'
+            );
+
+            $lockedRoom->update([
+                'status' => 'running',
+                'question_phase' => 'question',
+                'current_question_index' => 0,
+                'started_at' => now(),
+                'question_started_at' => now(),
+                'question_closed_at' => null,
+            ]);
+        });
+
+        return back()->with('success', '¡Partida iniciada!');
     }
 
     public function reveal(string $code): RedirectResponse
     {
-        $room=$this->findRoom($code);$this->authorizeHost($room);
-        abort_unless($room->status==='running',409);
-        $room->update(['question_phase'=>'reveal','question_closed_at'=>now()]);
+        $room = $this->findRoom($code);
+        $this->authorizeHost($room);
+
+        DB::transaction(function () use ($room): void {
+            $lockedRoom = GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+            abort_unless($lockedRoom->status === 'running' && $lockedRoom->question_phase === 'question', 409);
+            $lockedRoom->update(['question_phase' => 'reveal', 'question_closed_at' => now()]);
+        });
+
         return back();
     }
 
     public function next(string $code): RedirectResponse
     {
-        $room=$this->findRoom($code);$this->authorizeHost($room);
-        abort_unless($room->status==='running' && $room->question_phase==='reveal',409);
-        $next=$room->current_question_index+1;
-        if($next>=count($room->question_order ?? [])){
-            $room->update(['status'=>'finished','question_phase'=>'finished']);
-        }else{
-            $room->update(['current_question_index'=>$next,'question_phase'=>'question','question_started_at'=>now(),'question_closed_at'=>null]);
-        }
+        $room = $this->findRoom($code);
+        $this->authorizeHost($room);
+
+        DB::transaction(function () use ($room): void {
+            $lockedRoom = GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+            abort_unless($lockedRoom->status === 'running' && $lockedRoom->question_phase === 'reveal', 409);
+
+            $nextIndex = $lockedRoom->current_question_index + 1;
+            if ($nextIndex >= count($lockedRoom->question_order ?? [])) {
+                $lockedRoom->update(['status' => 'finished', 'question_phase' => 'finished']);
+                return;
+            }
+
+            $lockedRoom->update([
+                'current_question_index' => $nextIndex,
+                'question_phase' => 'question',
+                'question_started_at' => now(),
+                'question_closed_at' => null,
+            ]);
+        });
+
         return back();
     }
 
     public function finish(string $code): RedirectResponse
     {
-        $room=$this->findRoom($code);$this->authorizeHost($room);
-        $room->update(['status'=>'finished','question_phase'=>'finished','question_closed_at'=>now()]);
-        return back()->with('success','Partida finalizada.');
+        $room = $this->findRoom($code);
+        $this->authorizeHost($room);
+
+        DB::transaction(function () use ($room): void {
+            $lockedRoom = GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+            $lockedRoom->update([
+                'status' => 'finished',
+                'question_phase' => 'finished',
+                'question_closed_at' => now(),
+            ]);
+        });
+
+        return back()->with('success', 'Partida finalizada.');
     }
 
     private function findRoom(string $code): GameRoom { return GameRoom::with(['quiz.questions.options'])->where('code',Str::upper($code))->firstOrFail(); }
