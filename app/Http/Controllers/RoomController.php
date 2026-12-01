@@ -109,18 +109,6 @@ class RoomController
         $result = DB::transaction(function () use ($request, $data, $room): array {
             $lockedRoom = GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
 
-            if ($lockedRoom->status !== 'lobby') {
-                return ['error' => 'code', 'message' => 'Esta partida ya comenzó o terminó.'];
-            }
-
-            if (
-                $lockedRoom->visibility === 'private'
-                && $lockedRoom->password_hash
-                && ! Hash::check($data['password'] ?? '', $lockedRoom->password_hash)
-            ) {
-                return ['error' => 'password', 'message' => 'La contraseña no es correcta.'];
-            }
-
             // A deterministic token derived from the session also covers two join
             // requests that began before the first request wrote to the session store.
             $token = $request->session()->get('playlab_participants.' . $lockedRoom->code)
@@ -131,11 +119,14 @@ class RoomController
                 );
             $tokenHash = hash('sha256', $token);
 
-            if ($lockedRoom->mode === 'exam' && ! Auth::check()) {
-                return ['error' => 'auth', 'message' => 'Debes ingresar con tu cuenta para rendir este examen.'];
-            }
+            // Exam attempts belong to accounts, not browser sessions. Let an
+            // already-registered student reconnect even after the exam has started
+            // or finished, without creating a second attempt.
+            if ($lockedRoom->mode === 'exam') {
+                if (! Auth::check()) {
+                    return ['error' => 'auth', 'message' => 'Debes ingresar con tu cuenta para rendir este examen.'];
+                }
 
-            if ($lockedRoom->mode === 'exam' && Auth::id()) {
                 $existingUserParticipant = $lockedRoom->participants()
                     ->where('user_id', Auth::id())
                     ->first();
@@ -149,6 +140,18 @@ class RoomController
 
                     return ['token' => $token];
                 }
+            }
+
+            if ($lockedRoom->status !== 'lobby') {
+                return ['error' => 'code', 'message' => 'Esta partida ya comenzó o terminó.'];
+            }
+
+            if (
+                $lockedRoom->visibility === 'private'
+                && $lockedRoom->password_hash
+                && ! Hash::check($data['password'] ?? '', $lockedRoom->password_hash)
+            ) {
+                return ['error' => 'password', 'message' => 'La contraseña no es correcta.'];
             }
 
             $existingParticipant = $lockedRoom->participants()
