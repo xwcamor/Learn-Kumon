@@ -124,7 +124,7 @@ class ExamResultController
                     }
                 );
                 $sent++;
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
                 $failed++;
             }
