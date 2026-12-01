@@ -119,7 +119,47 @@
             <section class="workspace-panel room-create-card">
                 <div class="workspace-panel-heading">
                     <div>
-                        <span class="workspace-section-kicker">03 · REGLAS</span>
+                        <span class="workspace-section-kicker">03 · MODALIDAD</span>
+                        <h2>¿Cómo se realizará?</h2>
+                        <p>Elige entre una partida competitiva o un examen formal con calificación.</p>
+                    </div>
+                    <span class="workspace-panel-icon">🎓</span>
+                </div>
+                <div class="room-access-options">
+                    <label class="room-access-option">
+                        <input type="radio" name="mode" value="game" @checked(old('mode', 'game') === 'game')>
+                        <span class="room-access-icon room-access-public">🎮</span>
+                        <span class="room-access-copy">
+                            <strong>Partida</strong>
+                            <small>Competencia en vivo con puntos por rapidez y podio.</small>
+                            <em>Modo Kahoot</em>
+                        </span>
+                        <span class="room-access-check"></span>
+                    </label>
+                    <label class="room-access-option">
+                        <input type="radio" name="mode" value="exam" @checked(old('mode') === 'exam')>
+                        <span class="room-access-icon room-access-private">📝</span>
+                        <span class="room-access-copy">
+                            <strong>Examen</strong>
+                            <small>Ingreso obligatorio con cuenta, nota numérica y porcentaje.</small>
+                            <em>Evaluación formal</em>
+                        </span>
+                        <span class="room-access-check"></span>
+                    </label>
+                </div>
+                @error('mode') <span class="field-error">{{ $message }}</span> @enderror
+                <div class="workspace-field">
+                    <label for="grade-max">Nota máxima del examen</label>
+                    <input id="grade-max" class="room-create-input" type="number" name="grade_max" min="1" max="1000" step="0.01" value="{{ old('grade_max', 20) }}">
+                    <small>La nota se calcula automáticamente según respuestas correctas sobre el total de preguntas.</small>
+                    @error('grade_max') <span class="field-error">{{ $message }}</span> @enderror
+                </div>
+            </section>
+
+            <section class="workspace-panel room-create-card">
+                <div class="workspace-panel-heading">
+                    <div>
+                        <span class="workspace-section-kicker">04 · REGLAS</span>
                         <h2>Participantes y evaluación</h2>
                         <p>Ajusta el aforo y los controles especiales de la partida.</p>
                     </div>
