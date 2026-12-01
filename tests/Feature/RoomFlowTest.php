@@ -112,7 +112,7 @@ class RoomFlowTest extends TestCase
     {
         [$host, $room, $question, $correctOption] = $this->makeRoom('running');
         [$token, $participant] = $this->addParticipant($room);
-        $room->update(['question_started_at' => now()->subSeconds(19)]);
+        $room->update(['question_started_at' => now()->subSeconds(18)]);
 
         $this->withSession([
             'playlab_participants.' . $room->code => $token,
