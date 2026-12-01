@@ -250,6 +250,7 @@ class RoomController
             ->orderBy('id')]);
         $data=[
             'code'=>$room->code,'title'=>$room->title,'status'=>$room->status,'phase'=>$room->question_phase,
+            'mode'=>$room->mode,'grade_max'=>(float)$room->grade_max,
             'current_index'=>$room->current_question_index,'total_questions'=>count($room->question_order ?? []),
             'participants'=>$room->participants->map(fn($p)=>['id'=>$p->id,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score,'disqualified'=>(bool)$p->is_disqualified,'fullscreen_exit_count'=>(int)$p->fullscreen_exit_count]),
             'is_host'=>$isHost,'my_participant_id'=>$participant?->id,
@@ -342,7 +343,7 @@ class RoomController
 
             $finalResults = $room->participants
                 ->where('is_disqualified', false)
-                ->map(function ($player) use ($answerStats, $totalQuestions): array {
+                ->map(function ($player) use ($answerStats, $totalQuestions, $room): array {
                     $stats = $answerStats->get($player->id);
                     $correct = (int) ($stats?->correct_count ?? 0);
                     $incorrect = (int) ($stats?->incorrect_count ?? 0);
@@ -363,6 +364,8 @@ class RoomController
                         'incorrect_percent' => round(($incorrect / $denominator) * 100, 1),
                         'unanswered_percent' => round(($unanswered / $denominator) * 100, 1),
                         'correct_time_ms' => (int) ($player->correct_response_time_ms ?? 0),
+                        'grade_percent' => round(($correct / $denominator) * 100, 2),
+                        'grade' => round(($correct / $denominator) * (float) $room->grade_max, 2),
                     ];
                 })
                 ->sort(function ($a, $b) {
