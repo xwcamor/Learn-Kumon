@@ -114,29 +114,35 @@ class RoomController
                 return ['error' => 'password', 'message' => 'La contraseña no es correcta.'];
             }
 
-            $existingToken = $request->session()->get('playlab_participants.' . $lockedRoom->code);
-            if ($existingToken) {
-                $existingParticipant = $lockedRoom->participants()
-                    ->where('session_token', hash('sha256', $existingToken))
-                    ->first();
+            // A deterministic token derived from the session also covers two join
+            // requests that began before the first request wrote to the session store.
+            $token = $request->session()->get('playlab_participants.' . $lockedRoom->code)
+                ?: hash_hmac(
+                    'sha256',
+                    $request->session()->getId() . '|' . $lockedRoom->code,
+                    (string) config('app.key')
+                );
+            $tokenHash = hash('sha256', $token);
 
-                if ($existingParticipant) {
-                    $existingParticipant->forceFill(['last_seen_at' => now()])->save();
+            $existingParticipant = $lockedRoom->participants()
+                ->where('session_token', $tokenHash)
+                ->first();
 
-                    return ['token' => $existingToken];
-                }
+            if ($existingParticipant) {
+                $existingParticipant->forceFill(['last_seen_at' => now()])->save();
+
+                return ['token' => $token];
             }
 
             if ($lockedRoom->participants()->count() >= $lockedRoom->max_players) {
                 return ['error' => 'code', 'message' => 'La sala alcanzó su límite de participantes.'];
             }
 
-            $token = Str::random(64);
             $lockedRoom->participants()->create([
                 'user_id' => Auth::id(),
                 'display_name' => $data['display_name'],
                 'avatar' => $data['avatar'] ?? '🎮',
-                'session_token' => hash('sha256', $token),
+                'session_token' => $tokenHash,
                 'score' => 0,
                 'joined_at' => now(),
                 'last_seen_at' => now(),
