@@ -262,6 +262,7 @@
   function side() {
     const participants = state.participants || [];
     const excluded = participants.filter(item => item.disqualified).length;
+    const activeCount = Number(state.active_participant_count ?? (participants.length - excluded));
     const monitored = host
       ? participants.filter(item => Number(item.fullscreen_exit_count || 0) > 0)
       : [];
@@ -276,7 +277,7 @@
       leaderboard(state.leaderboard || []) +
       '<p class="ranking-rule-note">La rapidez suma puntos. En empate: más respuestas correctas y luego menor tiempo acumulado.</p>' +
       '<hr><h3>👥 Participantes</h3><p class="muted">' +
-      (participants.length - excluded) + ' activos</p>' +
+      activeCount + ' activos</p>' +
       (excluded ? '<p class="notice notice-warning">' + excluded + ' intento(s) anulado(s) por salidas de pantalla completa.</p>' : '') +
       monitoring + '</aside>';
   }
