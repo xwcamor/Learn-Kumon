@@ -368,7 +368,13 @@ class RoomController
                         'grade' => round(($correct / $denominator) * (float) $room->grade_max, 2),
                     ];
                 })
-                ->sort(function ($a, $b) {
+                ->sort(function ($a, $b) use ($room) {
+                    if ($room->mode === 'exam') {
+                        return ($b['grade'] <=> $a['grade'])
+                            ?: ($b['correct_count'] <=> $a['correct_count'])
+                            ?: ($a['id'] <=> $b['id']);
+                    }
+
                     return ($b['score'] <=> $a['score'])
                         ?: ($b['correct_count'] <=> $a['correct_count'])
                         ?: ($a['correct_time_ms'] <=> $b['correct_time_ms'])
