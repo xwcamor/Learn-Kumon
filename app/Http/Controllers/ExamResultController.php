@@ -26,7 +26,7 @@ class ExamResultController
         $room->load(['participants.user', 'participants.answers']);
         $total = max(1, count($room->question_order ?? []));
 
-        return $room->participants->sortBy('id')->map(function ($participant) use ($room, $total): array {
+        return $room->participants->map(function ($participant) use ($room, $total): array {
             $correct = $participant->answers->where('is_correct', true)->count();
             $incorrect = $participant->answers->where('is_correct', false)->count();
             $unanswered = max(0, $total - $participant->answers->count());
@@ -46,7 +46,7 @@ class ExamResultController
                 'disqualified' => (bool) $participant->is_disqualified,
                 'submitted_at' => $participant->answers->max('answered_at'),
             ];
-        })->values()->all();
+        })->sortBy(fn ($result) => $result['disqualified'] ? -1 : $result['grade'], SORT_REGULAR, true)->values()->all();
     }
 
     public function results(string $code): View
