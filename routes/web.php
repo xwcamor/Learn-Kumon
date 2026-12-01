@@ -14,7 +14,7 @@ Route::get('/salas', function (Request $request) {
     $data = $request->validate(['code' => ['required', 'string', 'size:6']]);
     return redirect()->route('rooms.show', strtoupper($data['code']));
 })->name('rooms.lookup');
-Route::post('/salas/unirse',[RoomController::class,'join'])->middleware('throttle:300,1')->name('rooms.join');
+Route::post('/salas/unirse',[RoomController::class,'join'])->middleware('throttle:1200,1')->name('rooms.join');
 Route::get('/salas/{code}',[RoomController::class,'show'])->where('code','[A-Za-z0-9]{6}')->name('rooms.show');
 Route::get('/salas/{code}/estado',[RoomController::class,'state'])->middleware('throttle:12000,1')->name('rooms.state');
 Route::post('/salas/{code}/responder',[RoomController::class,'answer'])->middleware('throttle:1500,1')->name('rooms.answer');
