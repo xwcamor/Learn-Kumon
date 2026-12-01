@@ -30,12 +30,14 @@
             <a href="#flujo">Proceso completo</a>
             <a href="#cuestionarios">1. Cuestionarios</a>
             <a href="#preguntas">2. Preguntas</a>
+            <a href="#multimedia">Multimedia</a>
             <a href="#ia">3. Importación con IA</a>
             <a href="#salas">4. Crear una sala</a>
             <a href="#anfitrion">5. Dirigir la partida</a>
             <a href="#participante">6. Participar</a>
             <a href="#puntuacion">Puntuación y ranking</a>
             <a href="#evaluacion">Modo evaluación</a>
+            <a href="#examenes">Exámenes formales</a>
             <a href="#solucion">Solución de problemas</a>
         </aside>
 
