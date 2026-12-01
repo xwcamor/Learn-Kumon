@@ -14,11 +14,11 @@ Route::get('/salas', function (Request $request) {
     $data = $request->validate(['code' => ['required', 'string', 'size:6']]);
     return redirect()->route('rooms.show', strtoupper($data['code']));
 })->name('rooms.lookup');
-Route::post('/salas/unirse',[RoomController::class,'join'])->middleware('throttle:20,1')->name('rooms.join');
+Route::post('/salas/unirse',[RoomController::class,'join'])->middleware('throttle:300,1')->name('rooms.join');
 Route::get('/salas/{code}',[RoomController::class,'show'])->where('code','[A-Za-z0-9]{6}')->name('rooms.show');
-Route::get('/salas/{code}/estado',[RoomController::class,'state'])->middleware('throttle:120,1')->name('rooms.state');
-Route::post('/salas/{code}/responder',[RoomController::class,'answer'])->middleware('throttle:30,1')->name('rooms.answer');
-Route::post('/salas/{code}/salida-pantalla',[RoomController::class,'recordFullscreenExit'])->middleware('throttle:10,1')->name('rooms.fullscreen-exit');
+Route::get('/salas/{code}/estado',[RoomController::class,'state'])->middleware('throttle:12000,1')->name('rooms.state');
+Route::post('/salas/{code}/responder',[RoomController::class,'answer'])->middleware('throttle:300,1')->name('rooms.answer');
+Route::post('/salas/{code}/salida-pantalla',[RoomController::class,'recordFullscreenExit'])->middleware('throttle:300,1')->name('rooms.fullscreen-exit');
 
 Route::middleware('guest')->group(function(){
     Route::get('/ingresar',[AuthController::class,'loginForm'])->name('login');
