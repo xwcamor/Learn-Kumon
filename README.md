@@ -147,6 +147,14 @@ Estructura de salida solicitada:
 }
 ```
 
+## Manual de usuario integrado
+
+El manual está disponible desde el icono **? Ayuda** del encabezado y desde la ruta pública `/ayuda`. Explica el proceso de creación de cuestionarios, edición de preguntas, importación con IA, creación de salas, participación, puntuación, modo evaluación y solución de problemas.
+
+## Flujo de trabajo Git
+
+Este proyecto trabaja directamente sobre la rama `main`. Para actualizar una instalación usa `git pull origin main`. Evita crear ramas de trabajo para este repositorio; publica los cambios directamente en `main` y elimina las ramas auxiliares cuando ya no sean necesarias.
+
 ## Editar cuestionarios publicados
 
 Publicar un cuestionario no bloquea su edición: su propietario puede seguir modificando los datos generales y las preguntas desde la biblioteca. La plantilla de demostración compartida está protegida; los anfitriones pueden usar **Crear copia para editar** para obtener una versión propia, inicialmente como borrador. El original permanece intacto.
