@@ -88,15 +88,70 @@ class RoomController
 
     public function join(Request $request): RedirectResponse
     {
-        $data=$request->validate(['code'=>['required','string','size:6'],'display_name'=>['required','string','max:40'],'password'=>['nullable','string','max:64'],'avatar'=>['nullable','string','max:12']]);
-        $room=$this->findRoom($data['code']);
-        if($room->status!=='lobby') return back()->withErrors(['code'=>'Esta partida ya comenzó o terminó.']);
-        if($room->visibility==='private' && $room->password_hash && !Hash::check($data['password'] ?? '',$room->password_hash)) return back()->withErrors(['password'=>'La contraseña no es correcta.']);
-        if($room->participants()->count()>=$room->max_players) return back()->withErrors(['code'=>'La sala alcanzó su límite de participantes.']);
-        $token=Str::random(64);
-        $participant=$room->participants()->create(['user_id'=>Auth::id(),'display_name'=>$data['display_name'],'avatar'=>$data['avatar'] ?? '🎮','session_token'=>hash('sha256',$token),'score'=>0,'joined_at'=>now(),'last_seen_at'=>now()]);
-        $request->session()->put('playlab_participants.'.$room->code,$token);
-        return redirect()->route('rooms.show',$room->code);
+        $data = $request->validate([
+            'code' => ['required', 'string', 'size:6'],
+            'display_name' => ['required', 'string', 'max:40'],
+            'password' => ['nullable', 'string', 'max:64'],
+            'avatar' => ['nullable', 'string', 'max:12'],
+        ]);
+
+        $room = $this->findRoom($data['code']);
+
+        // Serialize joins for this room: simultaneous requests cannot exceed max_players,
+        // and a double-click from the same browser cannot create duplicate participants.
+        $result = DB::transaction(function () use ($request, $data, $room): array {
+            $lockedRoom = GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedRoom->status !== 'lobby') {
+                return ['error' => 'code', 'message' => 'Esta partida ya comenzó o terminó.'];
+            }
+
+            if (
+                $lockedRoom->visibility === 'private'
+                && $lockedRoom->password_hash
+                && ! Hash::check($data['password'] ?? '', $lockedRoom->password_hash)
+            ) {
+                return ['error' => 'password', 'message' => 'La contraseña no es correcta.'];
+            }
+
+            $existingToken = $request->session()->get('playlab_participants.' . $lockedRoom->code);
+            if ($existingToken) {
+                $existingParticipant = $lockedRoom->participants()
+                    ->where('session_token', hash('sha256', $existingToken))
+                    ->first();
+
+                if ($existingParticipant) {
+                    $existingParticipant->forceFill(['last_seen_at' => now()])->save();
+
+                    return ['token' => $existingToken];
+                }
+            }
+
+            if ($lockedRoom->participants()->count() >= $lockedRoom->max_players) {
+                return ['error' => 'code', 'message' => 'La sala alcanzó su límite de participantes.'];
+            }
+
+            $token = Str::random(64);
+            $lockedRoom->participants()->create([
+                'user_id' => Auth::id(),
+                'display_name' => $data['display_name'],
+                'avatar' => $data['avatar'] ?? '🎮',
+                'session_token' => hash('sha256', $token),
+                'score' => 0,
+                'joined_at' => now(),
+                'last_seen_at' => now(),
+            ]);
+
+            return ['token' => $token];
+        });
+
+        if (isset($result['error'])) {
+            return back()->withErrors([$result['error'] => $result['message']])->withInput();
+        }
+
+        $request->session()->put('playlab_participants.' . $room->code, $result['token']);
+
+        return redirect()->route('rooms.show', $room->code);
     }
 
     public function state(Request $request,string $code): JsonResponse
