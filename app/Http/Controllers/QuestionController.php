@@ -348,6 +348,16 @@ class QuestionController
             throw ValidationException::withMessages(['options'=>'Verdadero/falso debe tener exactamente dos alternativas.']);
         }
         $data['correct']=$correct;
+        $data['youtube_video_id'] = $this->youtubeVideoId($data['youtube_url'] ?? null);
+
+        $start = $data['youtube_start_seconds'] ?? null;
+        $end = $data['youtube_end_seconds'] ?? null;
+        if ($end !== null && $start !== null && (int) $end <= (int) $start) {
+            throw ValidationException::withMessages([
+                'youtube_end_seconds' => 'El segundo final debe ser mayor que el segundo de inicio.',
+            ]);
+        }
+
         return $data;
     }
 }
