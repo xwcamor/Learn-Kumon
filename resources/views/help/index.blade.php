@@ -174,7 +174,7 @@
                     <li>El sistema calcula el porcentaje y la nota proporcional según la cantidad de respuestas correctas. En modo examen, la rapidez no aumenta la calificación.</li>
                     <li>Al finalizar, abre el acta para revisar notas, descargar el archivo compatible con Excel y enviar las calificaciones por correo.</li>
                 </ol>
-                <p class="help-note">Las notas se envían al correo registrado en la cuenta del alumno. Para que el envío funcione, el servidor debe tener configurado SMTP en el archivo .env.</p>
+                <p class="help-note">El alumno solo ve su propia calificación; el docente consulta el acta completa. Para enviar las notas, pulsa <strong>Enviar notas por correo</strong> en el acta. Los mensajes se envían a la dirección registrada en la cuenta del alumno y requieren SMTP configurado en el archivo .env.</p>
             </section>
 
             <section class="help-card" id="solucion">
