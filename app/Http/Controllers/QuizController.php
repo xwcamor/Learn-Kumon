@@ -30,6 +30,7 @@ class QuizController
             'title'=>['required','string','max:160'],'description'=>['nullable','string','max:2000'],
             'time_limit_seconds'=>['required','integer','min:5','max:300'],
             'randomize_questions'=>['sometimes','boolean'],'randomize_answers'=>['sometimes','boolean'],
+            'background'=>['nullable','image','mimes:jpg,jpeg,png,webp','max:5120'],
         ]);
         $data['user_id']=Auth::id();
         $data['randomize_questions']=$request->boolean('randomize_questions');
