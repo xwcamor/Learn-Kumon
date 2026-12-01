@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Cuestionarios | PlayLab')
+@section('title', 'Cuestionarios | Learn Fun')
 
 @section('content')
 <div class="workspace-page">
