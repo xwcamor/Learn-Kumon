@@ -338,12 +338,17 @@
         question_id: state?.question?.id,
         option_ids: optionIds
       });
-      feedbackCorrect = Boolean(result.is_correct);
-      feedbackText = result.is_correct
-        ? (result.already_saved ? '✓ Respuesta recuperada: ' : '✅ ¡Correcto! ') +
-          '+' + Number(result.points_awarded).toLocaleString('es-PE') + ' puntos'
-        : (result.already_saved ? '✓ Respuesta recuperada: incorrecta, 0 puntos' : '❌ No es correcto. 0 puntos');
-      if (!result.already_saved) sfx(result.is_correct ? 'correct' : 'wrong');
+      if (state?.mode === 'exam') {
+        feedbackCorrect = null;
+        feedbackText = '✓ Respuesta registrada. La calificación se mostrará al finalizar el examen.';
+      } else {
+        feedbackCorrect = Boolean(result.is_correct);
+        feedbackText = result.is_correct
+          ? (result.already_saved ? '✓ Respuesta recuperada: ' : '✅ ¡Correcto! ') +
+            '+' + Number(result.points_awarded).toLocaleString('es-PE') + ' puntos'
+          : (result.already_saved ? '✓ Respuesta recuperada: incorrecta, 0 puntos' : '❌ No es correcto. 0 puntos');
+        if (!result.already_saved) sfx(result.is_correct ? 'correct' : 'wrong');
+      }
     } catch (error) {
       answerSubmitted = false;
       feedbackCorrect = false;
