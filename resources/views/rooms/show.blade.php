@@ -6,6 +6,7 @@
     <div id="game-app"
         class="game-shell"
         data-room-code="{{ $room->code }}"
+        data-background-url="{{ $room->quiz->background_path ? asset($room->quiz->background_path) : '' }}"
         data-is-host="{{ $isHost ? '1' : '0' }}"
         data-lock-keyboard="{{ $room->lock_keyboard ? '1' : '0' }}"
         data-require-fullscreen="{{ $room->require_fullscreen ? '1' : '0' }}"
