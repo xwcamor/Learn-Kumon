@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\GameAnswer;
 use App\Models\GameRoom;
 use App\Models\Question;
 use App\Models\QuestionOption;
@@ -65,6 +66,44 @@ class ExamModeTest extends TestCase
             ->assertJsonPath('points_awarded', 1000);
 
         $this->assertSame(1000, (int) $participant->fresh()->score);
+    }
+
+    public function test_teacher_can_review_exam_grades_and_download_an_excel_compatible_file(): void
+    {
+        [$host, $room, $question, $correctOption] = $this->makeExamRoom('finished');
+        $student = User::factory()->create(['name' => 'Alumna de prueba', 'email' => 'alumna@example.test']);
+        $token = Str::random(64);
+        $participant = $room->participants()->create([
+            'user_id' => $student->id,
+            'display_name' => $student->name,
+            'avatar' => '🎓',
+            'session_token' => hash('sha256', $token),
+            'score' => 1000,
+            'joined_at' => now(),
+            'last_seen_at' => now(),
+        ]);
+
+        GameAnswer::create([
+            'game_room_id' => $room->id,
+            'game_participant_id' => $participant->id,
+            'question_id' => $question->id,
+            'selected_option_ids' => [$correctOption->id],
+            'is_correct' => true,
+            'points_awarded' => 1000,
+            'response_time_ms' => 15000,
+            'answered_at' => now(),
+        ]);
+
+        $this->actingAs($host)
+            ->get(route('exams.results', $room->code))
+            ->assertOk()
+            ->assertSee('Alumna de prueba')
+            ->assertSee('20.00 / 20.00');
+
+        $this->actingAs($host)
+            ->get(route('exams.export', $room->code))
+            ->assertOk()
+            ->assertHeader('content-type', 'text/csv; charset=UTF-8');
     }
 
     private function makeExamRoom(string $status = 'lobby'): array
