@@ -96,6 +96,7 @@ class ExamResultController
 
         $sent = 0;
         $skipped = 0;
+        $failed = 0;
 
         foreach ($this->rows($room) as $result) {
             if (! $result['email']) {
@@ -109,22 +110,26 @@ class ExamResultController
                 : 'Nota: ' . number_format($result['grade'], 2) . ' / ' . number_format($result['grade_max'], 2)
                     . "\nPorcentaje: " . number_format($result['percentage'], 2) . '%';
 
-            Mail::raw(
-                "Hola {$result['name']},\n\nTus resultados del examen \"{$room->title}\" son:\n\n"
-                . "{$status}\n{$gradeText}\n"
-                . "Respuestas correctas: {$result['correct']}\n"
-                . "Respuestas incorrectas: {$result['incorrect']}\n"
-                . "Sin responder: {$result['unanswered']}\n\n"
-                . 'Learn Fun',
-                function ($message) use ($result, $room): void {
-                    $message->to($result['email'])
-                        ->subject('Tu nota del examen: ' . $room->title);
-                }
-            );
-
-            $sent++;
+            try {
+                Mail::raw(
+                    "Hola {$result['name']},\n\nTus resultados del examen \"{$room->title}\" son:\n\n"
+                    . "{$status}\n{$gradeText}\n"
+                    . "Respuestas correctas: {$result['correct']}\n"
+                    . "Respuestas incorrectas: {$result['incorrect']}\n"
+                    . "Sin responder: {$result['unanswered']}\n\n"
+                    . 'Learn Fun',
+                    function ($message) use ($result, $room): void {
+                        $message->to($result['email'])
+                            ->subject('Tu nota del examen: ' . $room->title);
+                    }
+                );
+                $sent++;
+            } catch (\\Throwable $exception) {
+                report($exception);
+                $failed++;
+            }
         }
 
-        return back()->with('success', "Notas enviadas: {$sent}. Sin correo registrado: {$skipped}.");
+        return back()->with('success', "Notas enviadas: {$sent}. Sin correo registrado: {$skipped}. Fallidas: {$failed}.");
     }
 }
