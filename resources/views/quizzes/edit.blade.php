@@ -69,7 +69,7 @@
                     <span class="workspace-panel-icon">⚙</span>
                 </div>
 
-                <form method="POST" action="{{ route('quizzes.update', $quiz) }}" class="workspace-form">
+                <form enctype="multipart/form-data" method="POST" action="{{ route('quizzes.update', $quiz) }}" class="workspace-form">
                     @csrf
                     @method('PUT')
 
@@ -83,6 +83,18 @@
                         <label for="quiz-description">Descripción <span>Opcional</span></label>
                         <textarea id="quiz-description" name="description" rows="4" maxlength="2000" placeholder="Describe los temas que incluye...">{{ old('description', $quiz->description) }}</textarea>
                         @error('description') <span class="field-error">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="workspace-field quiz-background-field">
+                        <label for="quiz-background">Fondo del cuestionario <span>Opcional · JPG, PNG o WebP · Máximo 5 MB</span></label>
+                        <input id="quiz-background" type="file" name="background" accept="image/jpeg,image/png,image/webp">
+                        @if($quiz->background_path)
+                            <div class="question-media-current">
+                                <img src="{{ asset($quiz->background_path) }}" alt="Fondo actual del cuestionario">
+                                <label><input type="checkbox" name="remove_background" value="1"> Quitar fondo actual</label>
+                            </div>
+                        @endif
+                        @error('background')<span class="field-error">{{ $message }}</span>@enderror
                     </div>
 
                     <div class="workspace-field">
