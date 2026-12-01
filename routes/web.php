@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExamResultController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\RoomController;
@@ -35,6 +36,9 @@ Route::middleware('guest')->group(function(){
 Route::middleware('auth')->group(function(){
     Route::post('/salir',[AuthController::class,'logout'])->name('logout');
     Route::get('/panel',DashboardController::class)->name('dashboard');
+    Route::get('/examenes/{code}/resultados',[ExamResultController::class,'results'])->name('exams.results');
+    Route::get('/examenes/{code}/exportar',[ExamResultController::class,'export'])->name('exams.export');
+    Route::post('/examenes/{code}/enviar-notas',[ExamResultController::class,'emailGrades'])->name('exams.email-grades');
     Route::get('/cuestionarios',[QuizController::class,'index'])->name('quizzes.index');
     Route::get('/cuestionarios/crear',[QuizController::class,'create'])->name('quizzes.create');
     Route::post('/cuestionarios',[QuizController::class,'store'])->name('quizzes.store');
