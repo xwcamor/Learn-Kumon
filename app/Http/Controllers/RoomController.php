@@ -6,7 +6,6 @@ use App\Models\GameAnswer;
 use App\Models\GameParticipant;
 use App\Models\GameRoom;
 use App\Models\Question;
-use App\Models\QuestionOption;
 use App\Models\Quiz;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -177,7 +176,7 @@ class RoomController
             $question=$this->currentQuestion($room);
             if($question){
                 $order=$room->option_orders[(string)$question->id] ?? $question->options->pluck('id')->all();
-                $options=QuestionOption::whereIn('id',$order)->get()->keyBy('id');
+                $options=$question->options->keyBy('id');
                 $myAnswer = $participant
                     ? GameAnswer::where('game_room_id', $room->id)
                         ->where('game_participant_id', $participant->id)
@@ -203,7 +202,7 @@ class RoomController
             $question=$this->currentQuestion($room);
             if($question){
                 $order=$room->option_orders[(string)$question->id] ?? $question->options->pluck('id')->all();
-                $options=QuestionOption::whereIn('id',$order)->get()->keyBy('id');
+                $options=$question->options->keyBy('id');
 
                 $myAnswer = $participant
                     ? GameAnswer::where('game_room_id', $room->id)
@@ -224,7 +223,7 @@ class RoomController
                     'text'=>$question->question_text,'category'=>$question->category,'type'=>$question->question_type,
                     'explanation'=>$question->explanation,
                     'options'=>collect($order)->map(fn($id)=>['id'=>$id,'text'=>$options[$id]->option_text ?? ''])->values(),
-                    'correct_option_ids'=>$question->options()->where('is_correct',true)->pluck('id'),
+                    'correct_option_ids'=>$question->options->where('is_correct',true)->pluck('id')->values(),
                     'answer_summary'=>$this->answerSummary($room,$question)
                 ];
             }
@@ -483,7 +482,7 @@ class RoomController
         return back()->with('success', 'Partida finalizada.');
     }
 
-    private function findRoom(string $code): GameRoom { return GameRoom::with(['quiz.questions.options'])->where('code',Str::upper($code))->firstOrFail(); }
+    private function findRoom(string $code): GameRoom { return GameRoom::with('quiz')->where('code',Str::upper($code))->firstOrFail(); }
     private function isHost(GameRoom $room): bool { return Auth::check() && (Auth::id()===$room->host_id || (Auth::user()->role ?? '')==='admin'); }
     private function authorizeHost(GameRoom $room): void { abort_unless($this->isHost($room),403); }
     private function participantFor(GameRoom $room): ?GameParticipant
