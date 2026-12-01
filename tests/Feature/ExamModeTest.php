@@ -73,6 +73,57 @@ class ExamModeTest extends TestCase
         ]);
     }
 
+    public function test_exam_students_cannot_see_answer_keys_or_classmates_results_mid_exam(): void
+    {
+        [$host, $room, $question, $correctOption] = $this->makeExamRoom('running');
+        $student = User::factory()->create();
+        $otherStudent = User::factory()->create();
+        $token = Str::random(64);
+
+        $participant = $room->participants()->create([
+            'user_id' => $student->id,
+            'display_name' => $student->name,
+            'avatar' => '🎓',
+            'session_token' => hash('sha256', $token),
+            'score' => 1000,
+            'joined_at' => now(),
+            'last_seen_at' => now(),
+        ]);
+
+        $room->participants()->create([
+            'user_id' => $otherStudent->id,
+            'display_name' => $otherStudent->name,
+            'avatar' => '🎮',
+            'session_token' => hash('sha256', Str::random(64)),
+            'score' => 0,
+            'joined_at' => now(),
+            'last_seen_at' => now(),
+        ]);
+
+        GameAnswer::create([
+            'game_room_id' => $room->id,
+            'game_participant_id' => $participant->id,
+            'question_id' => $question->id,
+            'selected_option_ids' => [$correctOption->id],
+            'is_correct' => true,
+            'points_awarded' => 1000,
+            'response_time_ms' => 1000,
+            'answered_at' => now(),
+        ]);
+
+        $room->update(['question_phase' => 'reveal']);
+
+        $this->actingAs($student)->withSession([
+            'playlab_participants.' . $room->code => $token,
+        ])->getJson(route('rooms.state', $room->code))
+            ->assertOk()
+            ->assertJsonMissingPath('question.correct_option_ids')
+            ->assertJsonMissingPath('question.answer_summary')
+            ->assertJsonPath('my_answer_result', null)
+            ->assertJsonCount(1, 'participants')
+            ->assertJsonCount(0, 'leaderboard');
+    }
+
     public function test_teacher_can_review_exam_grades_and_download_an_excel_compatible_file(): void
     {
         [$host, $room, $question, $correctOption] = $this->makeExamRoom('finished');
