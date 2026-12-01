@@ -20,6 +20,8 @@
   let poller = null;
   let timer = null;
   let lastStateKey = '';
+  let lastRosterKey = '';
+  let fullscreenGateVisible = false;
   let seconds = null;
   let sound = true;
   let audio = null;
@@ -86,6 +88,7 @@
   }
 
   function renderDisqualified(message) {
+    fullscreenGateVisible = false;
     disqualified = true;
     clearInterval(poller);
     clearInterval(timer);
@@ -100,6 +103,7 @@
   }
 
   function renderFullscreenGate() {
+    fullscreenGateVisible = true;
     const countLabel = fullscreenExitCount > 0
       ? '<div class="room-exit-counter">Salidas registradas <strong>' + fullscreenExitCount + ' / ' + fullscreenExitLimit + '</strong></div>'
       : '<div class="room-exit-counter">Pantalla completa obligatoria para esta partida</div>';
@@ -263,8 +267,18 @@
       monitoring + '</aside>';
   }
 
-  function postForm(url, label, cssClass = 'btn btn-primary') {
-    return '<form data-action="' + url + '"><button class="' + cssClass + '">' + label + '</button></form>';
+  function postForm(url, label, cssClass = 'btn btn-primary', disabled = false) {
+    return '<form data-action="' + url + '"><button class="' + cssClass + '"' +
+      (disabled ? ' disabled aria-disabled="true"' : '') + '>' + label + '</button></form>';
+  }
+
+  function updateSidePanel() {
+    const current = stage.querySelector('.game-side');
+    if (!current) return;
+    const holder = document.createElement('div');
+    holder.innerHTML = side();
+    const replacement = holder.firstElementChild;
+    if (replacement) current.replaceWith(replacement);
   }
 
   function renderLobby() {
@@ -277,8 +291,11 @@
       ).join('') + '</div>' +
       (host
         ? '<div class="form-actions" style="margin-top:22px">' +
-          postForm(cfg.startUrl, '🚀 Iniciar partida') +
-          postForm(cfg.finishUrl, 'Finalizar', 'btn btn-danger-ghost') + '</div>'
+          postForm(cfg.startUrl, '🚀 Iniciar partida', 'btn btn-primary', !(state.participants || []).some(item => !item.disqualified)) +
+          postForm(cfg.finishUrl, 'Finalizar', 'btn btn-danger-ghost') + '</div>' +
+          (!(state.participants || []).some(item => !item.disqualified)
+            ? '<p class="notice notice-info">Necesitas al menos un participante conectado para iniciar.</p>'
+            : '')
         : '<p class="notice notice-info">Esperando que el anfitrión inicie la partida...</p>') +
       '</section>' + side() + '</div>';
   }
@@ -286,18 +303,37 @@
   async function submitAnswer(optionIds) {
     if (answerSubmitted || host || disqualified || (requireFullscreen && !document.fullscreenElement)) return;
     answerSubmitted = true;
+
+    // Bloqueo visual inmediato: el alumno sabe que el clic fue recibido.
+    const selectedIds = new Set(optionIds.map(Number));
+    stage.querySelectorAll('[data-option]').forEach(button => {
+      button.disabled = true;
+      button.classList.toggle('selected', selectedIds.has(Number(button.dataset.option)));
+      button.setAttribute('aria-pressed', String(selectedIds.has(Number(button.dataset.option))));
+    });
+    const feedback = stage.querySelector('#answer-feedback');
+    if (feedback) feedback.textContent = 'Registrando tu respuesta...';
+    const confirmButton = stage.querySelector('[data-submit-multiple]');
+    if (confirmButton) {
+      confirmButton.disabled = true;
+      confirmButton.textContent = 'Enviando respuesta...';
+    }
+
     try {
       const result = await post(cfg.answerUrl, { option_ids: optionIds });
       feedbackCorrect = Boolean(result.is_correct);
-      feedbackText = result.is_correct
-        ? '✅ ¡Correcto! +' + Number(result.points_awarded).toLocaleString('es-PE') + ' puntos'
-        : '❌ No es correcto. ¡Sigue atento!';
-      sfx(result.is_correct ? 'correct' : 'wrong');
+      feedbackText = result.already_saved
+        ? '✓ Tu respuesta ya estaba registrada.'
+        : (result.is_correct
+          ? '✅ ¡Correcto! +' + Number(result.points_awarded).toLocaleString('es-PE') + ' puntos'
+          : '❌ No es correcto. ¡Sigue atento!');
+      if (!result.already_saved) sfx(result.is_correct ? 'correct' : 'wrong');
     } catch (error) {
       answerSubmitted = false;
       feedbackCorrect = false;
-      feedbackText = error.message;
+      feedbackText = error.message || 'No se pudo guardar la respuesta. Inténtalo nuevamente.';
       selectedMultiple.clear();
+      renderQuestion();
     }
     await refresh();
   }
@@ -335,7 +371,7 @@
       '<p id="answer-feedback" class="muted" style="margin-top:15px">' +
       (state.my_answer || answerSubmitted
         ? (feedbackText || '✓ Respuesta registrada. ¡Buena suerte!')
-        : (host ? 'Vista del anfitrión. Controla el avance de la partida.' : 'Selecciona tu respuesta antes de que termine el tiempo.')) +
+        : (feedbackText || (host ? 'Vista del anfitrión. Controla el avance de la partida.' : 'Selecciona tu respuesta antes de que termine el tiempo.'))) +
       '</p>' +
       (host ? '<div class="form-actions" style="margin-top:18px">' + postForm(cfg.revealUrl, 'Revelar respuesta') + '</div>' : '') +
       '</section>' + side() + '</div>';
@@ -429,9 +465,18 @@
 
       fullscreenExitCount = Number(next.my_fullscreen_exit_count ?? fullscreenExitCount);
       fullscreenExitLimit = Number(next.fullscreen_exit_limit || fullscreenExitLimit);
-      const nextKey = next.status + ':' + next.phase + ':' + next.current_index;
 
-      if (nextKey !== lastStateKey) {
+      const nextKey = next.status + ':' + next.phase + ':' + next.current_index;
+      const screenKey = nextKey + ':' + Boolean(next.my_answer);
+      const rosterKey = JSON.stringify({
+        participants: next.participants || [],
+        leaderboard: next.leaderboard || [],
+      });
+      const previousPhaseKey = lastStateKey.split(':').slice(0, 3).join(':');
+      const screenChanged = screenKey !== lastStateKey;
+      const rosterChanged = rosterKey !== lastRosterKey;
+
+      if (nextKey !== previousPhaseKey) {
         clearInterval(timer);
         seconds = null;
         selectedMultiple.clear();
@@ -441,22 +486,38 @@
         if (next.status === 'running' && next.phase === 'question') sfx('start');
         if (next.phase === 'reveal') sfx('reveal');
         if (next.status === 'finished') sfx('finish');
-        lastStateKey = nextKey;
       } else if (next.my_answer) {
         answerSubmitted = true;
       }
 
       state = next;
 
-      if (!host && requireFullscreen && next.require_fullscreen && next.status !== 'finished' && !document.fullscreenElement) {
-        renderFullscreenGate();
+      const mustShowFullscreenGate = !host && requireFullscreen &&
+        next.require_fullscreen && next.status !== 'finished' && !document.fullscreenElement;
+
+      if (mustShowFullscreenGate) {
+        if (!fullscreenGateVisible || screenChanged) renderFullscreenGate();
+        fullscreenGateVisible = true;
+        lastStateKey = screenKey;
+        lastRosterKey = rosterKey;
         return;
       }
 
-      if (next.status === 'finished' || next.phase === 'finished') renderFinished();
-      else if (next.status === 'lobby') renderLobby();
-      else if (next.phase === 'reveal') renderReveal();
-      else renderQuestion();
+      const leftFullscreenGate = fullscreenGateVisible;
+      fullscreenGateVisible = false;
+
+      if (screenChanged || leftFullscreenGate || (next.status === 'lobby' && rosterChanged)) {
+        if (next.status === 'finished' || next.phase === 'finished') renderFinished();
+        else if (next.status === 'lobby') renderLobby();
+        else if (next.phase === 'reveal') renderReveal();
+        else renderQuestion();
+      } else if (rosterChanged) {
+        // Actualiza clasificación y participantes sin reconstruir las respuestas.
+        updateSidePanel();
+      }
+
+      lastStateKey = screenKey;
+      lastRosterKey = rosterKey;
     } catch (error) {
       stage.innerHTML = '<div class="notice notice-info">' + esc(error.message) +
         ' <button class="btn btn-outline btn-sm" onclick="location.reload()">Reintentar</button></div>';
@@ -464,7 +525,6 @@
       busy = false;
     }
   }
-
   stage.addEventListener('click', async event => {
     if (event.target.closest('[data-enter-fullscreen]')) {
       await enterFullscreen();
@@ -580,7 +640,7 @@
   if (!host && requireFullscreen && document.fullscreenElement) hasEnteredFullscreen = true;
 
   refresh();
-  poller = setInterval(refresh, 1100);
+  poller = setInterval(refresh, 1500);
   window.addEventListener('beforeunload', () => {
     clearInterval(poller);
     clearInterval(timer);
