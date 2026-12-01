@@ -110,6 +110,7 @@
       (isExam && host ? '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver acta y enviar notas</a>' : '') +
       (isExam && host ? '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver acta y enviar notas</a>' : '') +
       (isExam && host ? '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver acta y enviar notas</a>' : '') +
+      (isExam && host ? '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver acta y enviar notas</a>' : '') +
       '<a class="btn btn-outline" href="/">Volver al inicio</a></section>';
   }
 
