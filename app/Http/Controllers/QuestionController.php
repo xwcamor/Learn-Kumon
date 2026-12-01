@@ -8,6 +8,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -29,6 +31,7 @@ class QuestionController
             'time_limit_seconds'=>$data['time_limit_seconds'] ?? null,'points'=>$data['points'] ?? 1000,
             'position'=>(int)$quiz->questions()->max('position')+1,
         ]);
+        $this->saveQuestionMedia($request, $question);
         foreach ($data['options'] as $index=>$option) {
             $question->options()->create([
                 'option_text'=>$option['text'],'is_correct'=>in_array((string)$index,$data['correct'] ?? [],true),
@@ -242,6 +245,79 @@ class QuestionController
 
         return redirect()->route('quizzes.edit', $quiz)
             ->with('success', 'Se importaron ' . count($normalized) . ' preguntas. Revísalas antes de publicar el cuestionario.');
+    }
+
+    private function saveQuestionMedia(Request $request, Question $question): void
+    {
+        $updates = [];
+
+        foreach (['image' => 'image_path', 'audio' => 'audio_path'] as $input => $column) {
+            $remove = $request->boolean('remove_' . $input);
+            if ($remove && $question->{$column}) {
+                File::delete(public_path($question->{$column}));
+                $updates[$column] = null;
+            }
+
+            if ($request->hasFile($input)) {
+                if ($question->{$column}) {
+                    File::delete(public_path($question->{$column}));
+                }
+
+                $directory = public_path('media/questions');
+                File::ensureDirectoryExists($directory);
+                $extension = $request->file($input)->getClientOriginalExtension();
+                $filename = Str::uuid() . '.' . strtolower($extension);
+                $request->file($input)->move($directory, $filename);
+                $updates[$column] = 'media/questions/' . $filename;
+            }
+        }
+
+        $videoId = $this->youtubeVideoId($request->input('youtube_url'));
+        $start = $request->input('youtube_start_seconds');
+        $end = $request->input('youtube_end_seconds');
+
+        if ($end !== null && $start !== null && (int) $end <= (int) $start) {
+            throw ValidationException::withMessages([
+                'youtube_end_seconds' => 'El segundo final debe ser mayor que el segundo de inicio.',
+            ]);
+        }
+
+        $updates['youtube_video_id'] = $videoId;
+        $updates['youtube_start_seconds'] = $videoId ? ($start !== null ? (int) $start : 0) : null;
+        $updates['youtube_end_seconds'] = $videoId && $end !== null ? (int) $end : null;
+
+        $question->update($updates);
+    }
+
+    private function youtubeVideoId(?string $url): ?string
+    {
+        if (! filled($url)) {
+            return null;
+        }
+
+        $parts = parse_url(trim($url));
+        $host = strtolower($parts['host'] ?? '');
+        if (! in_array($host, ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtu.be'], true)) {
+            throw ValidationException::withMessages(['youtube_url' => 'Usa un enlace válido de YouTube.']);
+        }
+
+        $path = trim($parts['path'] ?? '', '/');
+        $id = null;
+
+        if (str_contains($host, 'youtu.be')) {
+            $id = explode('/', $path)[0] ?? null;
+        } elseif (($path === 'watch') {
+            parse_str($parts['query'] ?? '', $query);
+            $id = $query['v'] ?? null;
+        } elseif (preg_match('~^(?:embed|shorts|live)/([A-Za-z0-9_-]{11})$~', $path, $match)) {
+            $id = $match[1];
+        }
+
+        if (! is_string($id) || ! preg_match('/^[A-Za-z0-9_-]{11}$/', $id)) {
+            throw ValidationException::withMessages(['youtube_url' => 'No se pudo reconocer el identificador del video de YouTube.']);
+        }
+
+        return $id;
     }
 
     private function authorizeQuiz(Quiz $quiz): void
