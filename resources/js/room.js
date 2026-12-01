@@ -301,7 +301,7 @@
       '</div><div class="room-share-actions"><button class="btn btn-light" type="button" data-copy-room-link>🔗 Copiar enlace de invitación</button></div></div><h3>Participantes conectados</h3><div class="participant-grid">' +
       (state.participants || []).map(participant =>
         '<div class="participant-chip"><span>' + esc(participant.avatar) + '</span>' + esc(participant.name) + '</div>'
-      ).join('') + '</div>' +
+      ).join('') + '</div>' : '') +
       (host
         ? '<div class="form-actions" style="margin-top:22px">' +
           postForm(cfg.startUrl, '🚀 Iniciar partida', 'btn btn-primary', !(state.participants || []).some(item => !item.disqualified)) +
@@ -443,10 +443,11 @@
   function renderReveal() {
     const question = state.question;
     if (!question) return renderLobby();
+    const examStudent = state.mode === 'exam' && !host;
     const correct = new Set((question.correct_option_ids || []).map(Number));
     const options = question.options || [];
     const personalResult = state.my_answer_result;
-    const personalFeedback = !host
+    const personalFeedback = !host && !examStudent
       ? (personalResult
         ? '<p class="notice ' + (personalResult.is_correct ? 'notice-info' : 'notice-warning') + '">' +
           (personalResult.is_correct
@@ -461,7 +462,7 @@
       esc(question.text) + '</h2>' + questionMedia(question) + '<div class="answer-grid">' +
       options.map((option, index) => {
         const isCorrect = correct.has(Number(option.id));
-        return '<div class="game-answer ' + (isCorrect ? 'correct-answer' : 'wrong-answer') + '">' +
+        return '<div class="game-answer ' + (examStudent ? '' : (isCorrect ? 'correct-answer' : 'wrong-answer')) + '">' +
           '<span class="answer-letter">' + String.fromCharCode(65 + index) + '</span>' +
           esc(option.text) + (isCorrect ? ' ✓' : '') + '</div>';
       }).join('') + '</div><div class="reveal-banner">✓ ' +
