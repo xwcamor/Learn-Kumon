@@ -1,8 +1,8 @@
-# PlayLab — Kahoot multijugador
+# Learn Fun — Kahoot multijugador
 
-**Este repositorio contiene el código fuente de PlayLab directamente en la carpeta principal.** Los archivos antiguos de evaluaciones se conservan en `old/`.
+**Este repositorio contiene el código fuente de Learn Fun directamente en la carpeta principal.** Los archivos antiguos de evaluaciones se conservan en `old/`.
 
-PlayLab permite crear cuestionarios, diseñar preguntas, abrir salas públicas o privadas con código de acceso, recibir participantes y competir con cronómetro, puntuación y ranking.
+Learn Fun permite crear cuestionarios, diseñar preguntas, abrir salas públicas o privadas con código de acceso, recibir participantes y competir con cronómetro, puntuación y ranking.
 
 ## Funcionalidades
 
@@ -28,7 +28,7 @@ PlayLab permite crear cuestionarios, diseñar preguntas, abrir salas públicas o
 
 ```text
 game_questions/
-├── app/                  # Controladores y modelos de PlayLab
+├── app/                  # Controladores y modelos de Learn Fun
 ├── database/
 │   ├── migrations/       # Usuarios, preguntas, salas y respuestas
 │   └── seeders/          # Admin y 40 preguntas de demostración
@@ -67,13 +67,13 @@ Abre la terminal de Laragon **como administrador solo si tu instalación lo requ
 INSTALAR.bat
 ```
 
-El instalador crea una base limpia de Laravel 13 en una carpeta temporal y combina sus archivos de framework con este código, sin sobrescribir las vistas, rutas, estilos, seeders ni controladores de PlayLab. El resultado queda en **esta misma carpeta principal**.
+El instalador crea una base limpia de Laravel 13 en una carpeta temporal y combina sus archivos de framework con este código, sin sobrescribir las vistas, rutas, estilos, seeders ni controladores de Learn Fun. El resultado queda en **esta misma carpeta principal**.
 
 Si prefieres hacerlo manualmente, crea una instalación limpia de Laravel 13 en una carpeta temporal y combina sus archivos de framework con este repositorio. No reemplaces los archivos personalizados indicados arriba.
 
 ## Base de datos MySQL automática
 
-PlayLab utiliza **MySQL como base principal**. El archivo `.env.example` ya contiene la configuración de MySQL para Laragon:
+Learn Fun utiliza **MySQL como base principal**. El archivo `.env.example` ya contiene la configuración de MySQL para Laragon:
 
 - Host: `127.0.0.1`
 - Puerto: `3306`
@@ -118,13 +118,13 @@ npm run build
 php artisan optimize:clear
 ```
 
-Para compartir una sala en la LAN, abre PlayLab en el equipo anfitrión usando su dirección de red (por ejemplo, `http://172.16.20.5:8000`) y pulsa **Copiar enlace** dentro de la sala. El enlace copiado utiliza el origen con el que abriste PlayLab; no compartas una dirección `localhost` con otros equipos.
+Para compartir una sala en la LAN, abre Learn Fun en el equipo anfitrión usando su dirección de red (por ejemplo, `http://172.16.20.5:8000`) y pulsa **Copiar enlace** dentro de la sala. El enlace copiado utiliza el origen con el que abriste Learn Fun; no compartas una dirección `localhost` con otros equipos.
 
 ## Crear preguntas con ayuda de IA
 
-Desde el editor de un cuestionario abre **Crear preguntas con IA**. El asistente prepara un prompt según el tema, los subtemas, la cantidad, la dificultad y el tipo de pregunta. Copia ese prompt en ChatGPT, Gemini, Claude u otra IA; luego pega la respuesta JSON en PlayLab y pulsa **Importar preguntas**.
+Desde el editor de un cuestionario abre **Crear preguntas con IA**. El asistente prepara un prompt según el tema, los subtemas, la cantidad, la dificultad y el tipo de pregunta. Copia ese prompt en ChatGPT, Gemini, Claude u otra IA; luego pega la respuesta JSON en Learn Fun y pulsa **Importar preguntas**.
 
-No requiere una API key ni llamadas externas desde PlayLab. El servidor valida el JSON, el número de alternativas y las respuestas correctas antes de guardar el lote. Acepta entre 1 y 50 preguntas por importación; si la IA devuelve el JSON dentro de un bloque Markdown ```json, también puede reconocerlo. Las preguntas quedan en el banco para que puedas revisarlas y editarlas antes de publicar o iniciar una partida.
+No requiere una API key ni llamadas externas desde Learn Fun. El servidor valida el JSON, el número de alternativas y las respuestas correctas antes de guardar el lote. Acepta entre 1 y 50 preguntas por importación; si la IA devuelve el JSON dentro de un bloque Markdown ```json, también puede reconocerlo. Las preguntas quedan en el banco para que puedas revisarlas y editarlas antes de publicar o iniciar una partida.
 
 Estructura de salida solicitada:
 
@@ -171,7 +171,7 @@ Estas medidas son controles de supervisión, no un bloqueo absoluto del disposit
 
 ## Sincronización de salas
 
-Esta versión utiliza consultas HTTP periódicas (aproximadamente cada 1,1 segundos) para actualizar la sala. Es suficiente para probar en una red local con grupos pequeños; no es una conexión WebSocket. Para concurrencia alta se recomienda una siguiente etapa con Laravel Reverb y Redis.
+Esta versión utiliza consultas HTTP periódicas con un intervalo variable aproximado de 1,5 a 2,2 segundos para actualizar las salas y distribuir la carga entre los participantes. No es una conexión WebSocket. Para concurrencia alta se recomienda una siguiente etapa con Laravel Reverb y Redis.
 
 ## Probar desde celulares en la misma red
 
@@ -189,4 +189,4 @@ Los archivos `index.html`, `index_v2.html` y `aula_quiz_live_profesional_partici
 
 ## Importante
 
-El repositorio contiene el código de PlayLab y un instalador que prepara Laravel en esta carpeta. No se suben `vendor/`, credenciales locales ni el archivo `.env`. La primera ejecución requiere Composer, MySQL y Node.js instalados.
+El repositorio contiene el código de Learn Fun y un instalador que prepara Laravel en esta carpeta. No se suben `vendor/`, credenciales locales ni el archivo `.env`. La primera ejecución requiere Composer, MySQL y Node.js instalados.
