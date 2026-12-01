@@ -62,10 +62,15 @@ class ExamModeTest extends TestCase
             'question_id' => $question->id,
             'option_ids' => [$correctOption->id],
         ])->assertOk()
-            ->assertJsonPath('is_correct', true)
-            ->assertJsonPath('points_awarded', 1000);
+            ->assertJsonPath('is_correct', null)
+            ->assertJsonPath('points_awarded', 0);
 
         $this->assertSame(1000, (int) $participant->fresh()->score);
+        $this->assertDatabaseHas('game_answers', [
+            'game_participant_id' => $participant->id,
+            'is_correct' => true,
+            'points_awarded' => 1000,
+        ]);
     }
 
     public function test_teacher_can_review_exam_grades_and_download_an_excel_compatible_file(): void
