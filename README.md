@@ -149,7 +149,7 @@ Estructura de salida solicitada:
 
 ## Manual de usuario integrado
 
-El manual está disponible desde el icono **? Ayuda** del encabezado y desde la ruta pública `/ayuda`. Explica el proceso de creación de cuestionarios, edición de preguntas, importación con IA, creación de salas, participación, puntuación, modo evaluación y solución de problemas.
+El centro de ayuda está disponible desde el icono **? Ayuda** del encabezado y desde la ruta pública `/ayuda`. Incluye diseño adaptable a móviles, índice por temas, búsqueda instantánea (Ctrl+K), guía paso a paso para cuestionarios y salas, recursos multimedia, importación con IA, modo examen, calificaciones, exportación CSV y solución de problemas.
 
 ## Flujo de trabajo Git
 
