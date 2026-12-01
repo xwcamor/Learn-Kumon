@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn()=>view('home'))->name('home');
+Route::view('/ayuda', 'help.index')->name('help');
 Route::get('/salas-publicas',[RoomController::class,'index'])->name('rooms.index');
 Route::get('/salas', function (Request $request) {
     $data = $request->validate(['code' => ['required', 'string', 'size:6']]);
