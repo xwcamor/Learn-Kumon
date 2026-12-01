@@ -343,6 +343,26 @@
     await refresh();
   }
 
+  function questionMedia(question) {
+    let media = '';
+    if (question.image_url) {
+      media += '<figure class="question-media-image"><img src="' + esc(question.image_url) + '" alt="Imagen de la pregunta" loading="lazy"></figure>';
+    }
+    if (question.audio_url) {
+      media += '<div class="question-media-audio"><span>🔊 Audio de la pregunta</span><audio controls preload="metadata" src="' + esc(question.audio_url) + '"></audio></div>';
+    }
+    if (question.youtube_video_id) {
+      const start = Math.max(0, Number(question.youtube_start_seconds || 0));
+      const end = Number(question.youtube_end_seconds || 0);
+      const params = new URLSearchParams({rel: '0', start: String(start)});
+      if (end > start) params.set('end', String(end));
+      media += '<div class="question-media-video"><iframe src="https://www.youtube-nocookie.com/embed/' +
+        esc(question.youtube_video_id) + '?' + params.toString() +
+        '" title="Video de la pregunta" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>';
+    }
+    return media ? '<div class="question-media">' + media + '</div>' : '';
+  }
+
   function renderQuestion() {
     const question = state.question;
     if (!question) return renderLobby();
@@ -370,6 +390,7 @@
       '<span class="muted">' + esc(question.category || 'General') + '</span></div>' +
       '<div class="timer-ring" style="--timer-progress:' + Math.min(100, remaining / limit * 100) + '%"><span>' +
       remaining + '</span></div><h2 class="question-title">' + esc(question.text) + '</h2>' +
+      questionMedia(question) +
       (isMultiple ? '<p class="helper-text">Selecciona todas las alternativas correctas y confirma tu respuesta.</p>' : '') +
       '<div class="answer-grid">' + choices + '</div>' +
       (isMultiple && !locked
@@ -427,7 +448,7 @@
 
     stage.innerHTML = '<div class="game-grid"><section class="game-panel">' +
       '<span class="pill pill-green">RESPUESTA REVELADA</span><h2 class="question-title">' +
-      esc(question.text) + '</h2><div class="answer-grid">' +
+      esc(question.text) + '</h2>' + questionMedia(question) + '<div class="answer-grid">' +
       options.map((option, index) => {
         const isCorrect = correct.has(Number(option.id));
         return '<div class="game-answer ' + (isCorrect ? 'correct-answer' : 'wrong-answer') + '">' +
