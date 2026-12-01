@@ -323,13 +323,15 @@
     }
 
     try {
-      const result = await post(cfg.answerUrl, { option_ids: optionIds });
+      const result = await post(cfg.answerUrl, {
+        question_id: state?.question?.id,
+        option_ids: optionIds
+      });
       feedbackCorrect = Boolean(result.is_correct);
-      feedbackText = result.already_saved
-        ? '✓ Tu respuesta ya estaba registrada.'
-        : (result.is_correct
-          ? '✅ ¡Correcto! +' + Number(result.points_awarded).toLocaleString('es-PE') + ' puntos'
-          : '❌ No es correcto. ¡Sigue atento!');
+      feedbackText = result.is_correct
+        ? (result.already_saved ? '✓ Respuesta recuperada: ' : '✅ ¡Correcto! ') +
+          '+' + Number(result.points_awarded).toLocaleString('es-PE') + ' puntos'
+        : (result.already_saved ? '✓ Respuesta recuperada: incorrecta, 0 puntos' : '❌ No es correcto. 0 puntos');
       if (!result.already_saved) sfx(result.is_correct ? 'correct' : 'wrong');
     } catch (error) {
       answerSubmitted = false;
@@ -398,6 +400,16 @@
     if (!question) return renderLobby();
     const correct = new Set((question.correct_option_ids || []).map(Number));
     const options = question.options || [];
+    const personalResult = state.my_answer_result;
+    const personalFeedback = !host
+      ? (personalResult
+        ? '<p class="notice ' + (personalResult.is_correct ? 'notice-success' : 'notice-warning') + '">' +
+          (personalResult.is_correct
+            ? '✅ Tu respuesta fue correcta: +' + Number(personalResult.points_awarded || 0).toLocaleString('es-PE') + ' puntos.'
+            : '❌ Tu respuesta fue incorrecta: 0 puntos.') +
+          ' Tiempo: ' + (Number(personalResult.response_time_ms || 0) / 1000).toFixed(2) + ' s</p>'
+        : '<p class="notice notice-warning">No se registró una respuesta válida para esta pregunta.</p>')
+      : '';
 
     stage.innerHTML = '<div class="game-grid"><section class="game-panel">' +
       '<span class="pill pill-green">RESPUESTA REVELADA</span><h2 class="question-title">' +
@@ -409,7 +421,7 @@
           esc(option.text) + (isCorrect ? ' ✓' : '') + '</div>';
       }).join('') + '</div><div class="reveal-banner">✓ ' +
       (question.answer_summary?.filter(answer => answer.correct).length || 0) +
-      ' respuestas correctas</div>' +
+      ' respuestas correctas</div>' + personalFeedback +
       (question.explanation ? '<p>' + esc(question.explanation) + '</p>' : '') +
       '<h3>Respuestas de los participantes</h3><div class="summary-list">' +
       (question.answer_summary || []).map(answer =>
@@ -466,6 +478,8 @@
         return;
       }
 
+      document.getElementById('room-sync-warning')?.remove();
+
       fullscreenExitCount = Number(next.my_fullscreen_exit_count ?? fullscreenExitCount);
       fullscreenExitLimit = Number(next.fullscreen_exit_limit || fullscreenExitLimit);
 
@@ -495,6 +509,14 @@
 
       state = next;
 
+      if (next.my_answer && next.my_answer_result) {
+        answerSubmitted = true;
+        feedbackCorrect = Boolean(next.my_answer_result.is_correct);
+        feedbackText = feedbackCorrect
+          ? '✅ ¡Correcto! +' + Number(next.my_answer_result.points_awarded || 0).toLocaleString('es-PE') + ' puntos'
+          : '❌ Respuesta incorrecta. 0 puntos';
+      }
+
       const mustShowFullscreenGate = !host && requireFullscreen &&
         next.require_fullscreen && next.status !== 'finished' && !document.fullscreenElement;
 
@@ -522,11 +544,18 @@
       lastStateKey = screenKey;
       lastRosterKey = rosterKey;
     } catch (error) {
-      // Un error transitorio (por ejemplo, 429) no debe dejar la sala congelada.
+      // Mantén la pregunta interactiva ante un 429 o un corte breve de red.
       lastStateKey = '';
       lastRosterKey = '';
-      stage.innerHTML = '<div class="notice notice-info">' + esc(error.message) +
-        ' <button class="btn btn-outline btn-sm" onclick="location.reload()">Reintentar</button></div>';
+
+      if (!state) {
+        stage.innerHTML = '<div class="notice notice-info">' + esc(error.message) +
+          ' <button class="btn btn-outline btn-sm" onclick="location.reload()">Reintentar</button></div>';
+      } else if (!document.getElementById('room-sync-warning')) {
+        stage.insertAdjacentHTML('afterbegin',
+          '<p id="room-sync-warning" class="notice notice-warning" role="status">' +
+          'Conexión inestable. Conservamos tu pregunta; estamos intentando sincronizarla.</p>');
+      }
     } finally {
       busy = false;
     }
