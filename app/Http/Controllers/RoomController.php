@@ -290,6 +290,63 @@ class RoomController
             }
         }
         $data['leaderboard']=$room->participants->where('is_disqualified',false)->take(10)->values()->map(fn($p,$i)=>['position'=>$i+1,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score]);
+
+        if ($room->status === 'finished' || $room->question_phase === 'finished') {
+            $totalQuestions = count($room->question_order ?? []);
+
+            $answerStats = $room->answers()
+                ->select('game_participant_id')
+                ->selectRaw('SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) AS correct_count')
+                ->selectRaw('SUM(CASE WHEN is_correct = 0 THEN 1 ELSE 0 END) AS incorrect_count')
+                ->selectRaw('COUNT(*) AS answered_count')
+                ->groupBy('game_participant_id')
+                ->get()
+                ->keyBy('game_participant_id');
+
+            $finalResults = $room->participants
+                ->where('is_disqualified', false)
+                ->map(function ($player) use ($answerStats, $totalQuestions): array {
+                    $stats = $answerStats->get($player->id);
+                    $correct = (int) ($stats?->correct_count ?? 0);
+                    $incorrect = (int) ($stats?->incorrect_count ?? 0);
+                    $answered = (int) ($stats?->answered_count ?? 0);
+                    $unanswered = max(0, $totalQuestions - $answered);
+                    $denominator = max(1, $totalQuestions);
+
+                    return [
+                        'id' => $player->id,
+                        'name' => $player->display_name,
+                        'avatar' => $player->avatar,
+                        'score' => (int) $player->score,
+                        'correct_count' => $correct,
+                        'incorrect_count' => $incorrect,
+                        'unanswered_count' => $unanswered,
+                        'accuracy_percent' => round(($correct / $denominator) * 100, 1),
+                        'correct_percent' => round(($correct / $denominator) * 100, 1),
+                        'incorrect_percent' => round(($incorrect / $denominator) * 100, 1),
+                        'unanswered_percent' => round(($unanswered / $denominator) * 100, 1),
+                        'correct_time_ms' => (int) ($player->correct_response_time_ms ?? 0),
+                    ];
+                })
+                ->sort(function ($a, $b) {
+                    return ($b['score'] <=> $a['score'])
+                        ?: ($b['correct_count'] <=> $a['correct_count'])
+                        ?: ($a['correct_time_ms'] <=> $b['correct_time_ms'])
+                        ?: ($a['id'] <=> $b['id']);
+                })
+                ->values()
+                ->map(function ($result, $index) {
+                    $result['position'] = $index + 1;
+
+                    return $result;
+                });
+
+            $data['final_results'] = $finalResults;
+            $data['my_final_result'] = $participant
+                ? $finalResults->firstWhere('id', $participant->id)
+                : null;
+        }
+
         return response()->json($data);
     }
 
