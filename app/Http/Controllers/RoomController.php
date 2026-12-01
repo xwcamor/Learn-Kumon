@@ -248,11 +248,16 @@ class RoomController
             ->orderByDesc('correct_answers_count')
             ->orderByRaw('COALESCE(correct_response_time_ms, 0) ASC')
             ->orderBy('id')]);
+        $visibleParticipants = $room->mode === 'exam' && ! $isHost
+            ? $room->participants->where('id', $participant?->id)
+            : $room->participants;
+
         $data=[
             'code'=>$room->code,'title'=>$room->title,'status'=>$room->status,'phase'=>$room->question_phase,
             'mode'=>$room->mode,'grade_max'=>(float)$room->grade_max,
             'current_index'=>$room->current_question_index,'total_questions'=>count($room->question_order ?? []),
-            'participants'=>$room->participants->map(fn($p)=>['id'=>$p->id,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score,'disqualified'=>(bool)$p->is_disqualified,'fullscreen_exit_count'=>(int)$p->fullscreen_exit_count]),
+            'participants'=>$visibleParticipants->map(fn($p)=>['id'=>$p->id,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score,'disqualified'=>(bool)$p->is_disqualified,'fullscreen_exit_count'=>(int)$p->fullscreen_exit_count]),
+            'participant_count'=>$room->participants->count(),
             'is_host'=>$isHost,'my_participant_id'=>$participant?->id,
             'lock_keyboard'=>(bool)$room->lock_keyboard,
             'require_fullscreen'=>(bool)$room->require_fullscreen,
@@ -327,7 +332,11 @@ class RoomController
                 ];
             }
         }
-        $data['leaderboard']=$room->participants->where('is_disqualified',false)->take(10)->values()->map(fn($p,$i)=>['position'=>$i+1,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score]);
+        $data['leaderboard'] = $room->mode === 'exam' && ! $isHost
+            ? []
+            : $room->participants->where('is_disqualified', false)->take(10)->values()->map(fn ($p, $i) => [
+                'position' => $i + 1, 'name' => $p->display_name, 'avatar' => $p->avatar, 'score' => $p->score,
+            ]);
 
         if ($room->status === 'finished' || $room->question_phase === 'finished') {
             $totalQuestions = count($room->question_order ?? []);
@@ -387,7 +396,9 @@ class RoomController
                     return $result;
                 });
 
-            $data['final_results'] = $finalResults;
+            $data['final_results'] = $room->mode === 'exam' && ! $isHost
+                ? $finalResults->where('id', $participant?->id)->values()
+                : $finalResults;
             $data['my_final_result'] = $participant
                 ? $finalResults->firstWhere('id', $participant->id)
                 : null;
