@@ -90,7 +90,7 @@
   function renderDisqualified(message) {
     fullscreenGateVisible = false;
     disqualified = true;
-    clearInterval(poller);
+    clearTimeout(poller);
     clearInterval(timer);
     stage.innerHTML = '<section class="room-control-screen room-disqualified-screen">' +
       '<div class="room-control-symbol">⛔</div>' +
@@ -470,6 +470,18 @@
     }
   }
 
+  function schedulePoll() {
+    if (disqualified) return;
+
+    clearTimeout(poller);
+    // Jitter prevents a classroom full of students from polling the server in lockstep.
+    const delay = 1500 + Math.floor(Math.random() * 700);
+    poller = setTimeout(async () => {
+      await refresh();
+      schedulePoll();
+    }, delay);
+  }
+
   async function refresh() {
     if (busy) return;
     busy = true;
@@ -689,9 +701,9 @@
   if (!host && requireFullscreen && document.fullscreenElement) hasEnteredFullscreen = true;
 
   refresh();
-  poller = setInterval(refresh, 1500);
+  schedulePoll();
   window.addEventListener('beforeunload', () => {
-    clearInterval(poller);
+    clearTimeout(poller);
     clearInterval(timer);
   });
 })();
