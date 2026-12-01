@@ -39,7 +39,7 @@ class AuthController
         $user = User::create(['name'=>$data['name'],'email'=>$data['email'],'password'=>Hash::make($data['password']),'role'=>'host']);
         Auth::login($user);
         $request->session()->regenerate();
-        return redirect()->route('dashboard')->with('success','Tu cuenta está lista.');
+        return redirect()->intended(route('dashboard'))->with('success','Tu cuenta está lista.');
     }
 
     public function sendResetLink(Request $request): RedirectResponse
