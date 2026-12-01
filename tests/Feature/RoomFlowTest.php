@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\GameAnswer;
 use App\Models\GameRoom;
 use App\Models\Question;
 use App\Models\QuestionOption;
@@ -177,6 +178,62 @@ class RoomFlowTest extends TestCase
 
         $this->assertDatabaseCount('game_answers', 0);
         $this->assertSame(0, $participant->fresh()->score);
+    }
+
+    public function test_finished_room_returns_per_player_correct_incorrect_and_unanswered_statistics(): void
+    {
+        [$host, $room, $question, $correctOption] = $this->makeRoom('finished');
+
+        [$correctToken, $correctPlayer] = $this->addParticipant($room);
+        [, $incorrectPlayer] = $this->addParticipant($room);
+        [$noAnswerToken, $noAnswerPlayer] = $this->addParticipant($room);
+
+        $wrongOption = QuestionOption::where('question_id', $question->id)
+            ->where('is_correct', false)
+            ->firstOrFail();
+
+        GameAnswer::create([
+            'game_room_id' => $room->id,
+            'game_participant_id' => $correctPlayer->id,
+            'question_id' => $question->id,
+            'selected_option_ids' => [$correctOption->id],
+            'is_correct' => true,
+            'points_awarded' => 900,
+            'response_time_ms' => 2000,
+            'answered_at' => now(),
+        ]);
+
+        GameAnswer::create([
+            'game_room_id' => $room->id,
+            'game_participant_id' => $incorrectPlayer->id,
+            'question_id' => $question->id,
+            'selected_option_ids' => [$wrongOption->id],
+            'is_correct' => false,
+            'points_awarded' => 0,
+            'response_time_ms' => 5000,
+            'answered_at' => now(),
+        ]);
+
+        $correctPlayer->update(['score' => 900]);
+        $room->update(['question_phase' => 'finished']);
+
+        $response = $this->withSession([
+            'playlab_participants.' . $room->code => $correctToken,
+        ])->getJson(route('rooms.state', $room->code));
+
+        $response->assertOk()
+            ->assertJsonPath('total_questions', 1)
+            ->assertJsonPath('my_final_result.correct_count', 1)
+            ->assertJsonPath('my_final_result.incorrect_count', 0)
+            ->assertJsonPath('my_final_result.unanswered_count', 0);
+
+        $results = collect($response->json('final_results'))->keyBy('id');
+
+        $this->assertSame(1, (int) $results[$correctPlayer->id]['correct_count']);
+        $this->assertSame(0, (int) $results[$correctPlayer->id]['incorrect_count']);
+        $this->assertSame(1, (int) $results[$incorrectPlayer->id]['incorrect_count']);
+        $this->assertSame(1, (int) $results[$noAnswerPlayer->id]['unanswered_count']);
+        $this->assertSame(0, (int) $results[$noAnswerPlayer->id]['correct_count']);
     }
 
     private function makeRoom(string $status = 'lobby'): array
