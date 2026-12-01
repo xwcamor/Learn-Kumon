@@ -50,6 +50,8 @@ class RoomController
             'lock_keyboard'=>['sometimes','boolean'],
             'require_fullscreen'=>['sometimes','boolean'],
             'fullscreen_exit_limit'=>['required','integer','in:1,2,3,5'],
+            'mode'=>['required','in:game,exam'],
+            'grade_max'=>['required','numeric','min:1','max:1000'],
         ]);
         $quiz=Quiz::with('questions.options')->findOrFail($data['quiz_id']);
         abort_unless($quiz->is_published,403);
@@ -71,6 +73,8 @@ class RoomController
             'lock_keyboard'=>$request->boolean('lock_keyboard'),
             'require_fullscreen'=>$request->boolean('require_fullscreen'),
             'fullscreen_exit_limit'=>$request->boolean('require_fullscreen') ? (int)$data['fullscreen_exit_limit'] : 3,
+            'mode'=>$data['mode'],
+            'grade_max'=>$data['mode']==='exam' ? $data['grade_max'] : 20,
             'status'=>'lobby','question_phase'=>'question',
             'current_question_index'=>0,'question_order'=>$questionIds,'option_orders'=>$optionOrders,
         ]);
@@ -80,6 +84,9 @@ class RoomController
     public function show(string $code): View
     {
         $room=$this->findRoom($code);
+        if ($room->mode === 'exam' && ! Auth::check()) {
+            return redirect()->guest(route('login'));
+        }
         $isHost=$this->isHost($room);
         $participant=$this->participantFor($room);
         if(!$isHost && !$participant) return view('rooms.join',compact('room'));
@@ -124,6 +131,26 @@ class RoomController
                 );
             $tokenHash = hash('sha256', $token);
 
+            if ($lockedRoom->mode === 'exam' && ! Auth::check()) {
+                return ['error' => 'auth', 'message' => 'Debes ingresar con tu cuenta para rendir este examen.'];
+            }
+
+            if ($lockedRoom->mode === 'exam' && Auth::id()) {
+                $existingUserParticipant = $lockedRoom->participants()
+                    ->where('user_id', Auth::id())
+                    ->first();
+
+                if ($existingUserParticipant) {
+                    $existingUserParticipant->forceFill([
+                        'session_token' => $tokenHash,
+                        'display_name' => Auth::user()->name,
+                        'last_seen_at' => now(),
+                    ])->save();
+
+                    return ['token' => $token];
+                }
+            }
+
             $existingParticipant = $lockedRoom->participants()
                 ->where('session_token', $tokenHash)
                 ->first();
@@ -140,7 +167,7 @@ class RoomController
 
             $lockedRoom->participants()->create([
                 'user_id' => Auth::id(),
-                'display_name' => $data['display_name'],
+                'display_name' => $lockedRoom->mode === 'exam' ? Auth::user()->name : $data['display_name'],
                 'avatar' => $data['avatar'] ?? '🎮',
                 'session_token' => $tokenHash,
                 'score' => 0,
@@ -485,7 +512,9 @@ class RoomController
             $isCorrect = $selected->values()->all() === $correct->values()->all();
             $maximumPoints = max(0, (int) ($question->points ?? 1000));
 
-            if (! $isCorrect) {
+            if ($lockedRoom->mode === 'exam') {
+                $points = $isCorrect ? $maximumPoints : 0;
+            } elseif (! $isCorrect) {
                 $points = 0;
             } elseif ($elapsedMilliseconds < 500) {
                 $points = $maximumPoints;
