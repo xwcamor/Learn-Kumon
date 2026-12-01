@@ -352,13 +352,15 @@
     const elapsed = Math.max(0, (Date.now() - started) / 1000);
     const limit = Number(question.time_limit || 20);
     const remaining = Math.max(0, Math.ceil(limit - elapsed));
+    const expired = remaining <= 0;
+    const locked = answered || expired;
     const isMultiple = question.type === 'multiple_choice';
 
     const choices = (question.options || []).map((option, index) => {
       const isSelected = selectedMultiple.has(Number(option.id));
       return '<button class="game-answer ' + (isSelected ? 'selected' : '') +
         '" data-option="' + option.id + '" aria-pressed="' + isSelected + '"' +
-        (answered ? ' disabled' : '') + '><span class="answer-letter">' +
+        (locked ? ' disabled' : '') + '><span class="answer-letter">' +
         String.fromCharCode(65 + index) + '</span>' + esc(option.text) + '</button>';
     }).join('');
 
@@ -370,13 +372,15 @@
       remaining + '</span></div><h2 class="question-title">' + esc(question.text) + '</h2>' +
       (isMultiple ? '<p class="helper-text">Selecciona todas las alternativas correctas y confirma tu respuesta.</p>' : '') +
       '<div class="answer-grid">' + choices + '</div>' +
-      (isMultiple && !answered
+      (isMultiple && !locked
         ? '<button class="btn btn-primary btn-block" type="button" data-submit-multiple style="margin-top:14px">Confirmar respuestas</button>'
         : '') +
       '<p id="answer-feedback" class="muted" style="margin-top:15px">' +
       (state.my_answer || answerSubmitted
         ? (feedbackText || '✓ Respuesta registrada. ¡Buena suerte!')
-        : (feedbackText || (host ? 'Vista del anfitrión. Controla el avance de la partida.' : 'Selecciona tu respuesta antes de que termine el tiempo.'))) +
+        : (expired
+          ? 'Se acabó el tiempo. Espera a que se revele la respuesta.'
+          : (feedbackText || (host ? 'Vista del anfitrión. Controla el avance de la partida.' : 'Selecciona tu respuesta antes de que termine el tiempo.')))) +
       '</p>' +
       (host ? '<div class="form-actions" style="margin-top:18px">' + postForm(cfg.revealUrl, 'Revelar respuesta') + '</div>' : '') +
       '</section>' + side() + '</div>';
@@ -391,7 +395,17 @@
         seconds = left;
         sfx('tick');
       }
-      if (left === 0) clearInterval(timer);
+      if (left === 0) {
+        clearInterval(timer);
+        stage.querySelectorAll('[data-option], [data-submit-multiple]').forEach(button => {
+          button.disabled = true;
+        });
+
+        if (!answerSubmitted && !state.my_answer) {
+          const feedback = stage.querySelector('#answer-feedback');
+          if (feedback) feedback.textContent = 'Se acabó el tiempo. Espera a que se revele la respuesta.';
+        }
+      }
     }, 200);
   }
 
