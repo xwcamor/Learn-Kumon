@@ -255,6 +255,11 @@ class RoomController
                 $data['question']=[
                     'id'=>$question->id,
                     'text'=>$question->question_text,'category'=>$question->category,'type'=>$question->question_type,
+                    'image_url'=>$question->image_path ? asset($question->image_path) : null,
+                    'audio_url'=>$question->audio_path ? asset($question->audio_path) : null,
+                    'youtube_video_id'=>$question->youtube_video_id,
+                    'youtube_start_seconds'=>(int)($question->youtube_start_seconds ?? 0),
+                    'youtube_end_seconds'=>$question->youtube_end_seconds ? (int)$question->youtube_end_seconds : null,
                     'time_limit'=>$question->time_limit_seconds ?: $room->quiz->time_limit_seconds,
                     'options'=>collect($order)->map(fn($id)=>['id'=>$id,'text'=>$options[$id]->option_text ?? ''])->values(),
                 ];
@@ -282,6 +287,11 @@ class RoomController
                 $data['question']=[
                     'id'=>$question->id,
                     'text'=>$question->question_text,'category'=>$question->category,'type'=>$question->question_type,
+                    'image_url'=>$question->image_path ? asset($question->image_path) : null,
+                    'audio_url'=>$question->audio_path ? asset($question->audio_path) : null,
+                    'youtube_video_id'=>$question->youtube_video_id,
+                    'youtube_start_seconds'=>(int)($question->youtube_start_seconds ?? 0),
+                    'youtube_end_seconds'=>$question->youtube_end_seconds ? (int)$question->youtube_end_seconds : null,
                     'explanation'=>$question->explanation,
                     'options'=>collect($order)->map(fn($id)=>['id'=>$id,'text'=>$options[$id]->option_text ?? ''])->values(),
                     'correct_option_ids'=>$question->options->where('is_correct',true)->pluck('id')->values(),
