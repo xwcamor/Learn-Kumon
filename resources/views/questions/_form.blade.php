@@ -10,6 +10,47 @@ $savedCorrect=old('correct',isset($question)?$question->options->filter(fn($o)=>
 <div id="options-editor" class="options-editor" data-correct='@json($savedCorrect)'>
 @foreach($savedOptions as $index=>$text)<div class="option-edit-row" data-option-row><span class="option-color option-color-{{ $index%4 }}">{{ chr(65+$index) }}</span><input type="text" name="options[{{ $index }}][text]" value="{{ $text }}" maxlength="500" placeholder="Alternativa {{ $index+1 }}" data-option-text required><label class="correct-toggle"><input class="correct-radio" type="radio" name="correct_single" value="{{ $index }}"><input class="correct-check" type="checkbox" name="correct[]" value="{{ $index }}"><span class="correct-mark">✓</span></label><button type="button" class="remove-option" data-remove-option aria-label="Eliminar">×</button></div>@endforeach
 </div><button class="btn btn-outline btn-sm" type="button" id="add-option">＋ Agregar alternativa</button><p class="helper-text">Entre 2 y 6 alternativas. Revisa que la longitud de la respuesta no dé pistas.</p>
+<section class="question-media-editor">
+    <div class="workspace-section-kicker">MULTIMEDIA</div>
+    <h3>Contenido visual y audiovisual</h3>
+    <p class="helper-text">Agrega una imagen, un audio o un fragmento de YouTube para enriquecer esta pregunta.</p>
+
+    <label>Imagen de la pregunta <span>JPG, PNG o WebP · Máximo 5 MB</span>
+        <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
+    </label>
+    @if(isset($question) && $question->image_path)
+        <div class="question-media-current">
+            <img src="{{ asset($question->image_path) }}" alt="Imagen actual de la pregunta">
+            <label><input type="checkbox" name="remove_image" value="1"> Quitar imagen actual</label>
+        </div>
+    @endif
+
+    <label>Audio de la pregunta <span>MP3, WAV, OGG, M4A o AAC · Máximo 10 MB</span>
+        <input type="file" name="audio" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac">
+    </label>
+    @if(isset($question) && $question->audio_path)
+        <div class="question-media-current">
+            <audio controls preload="metadata" src="{{ asset($question->audio_path) }}"></audio>
+            <label><input type="checkbox" name="remove_audio" value="1"> Quitar audio actual</label>
+        </div>
+    @endif
+
+    <label>Enlace de YouTube <span>Opcional</span>
+        <input type="url" name="youtube_url" maxlength="500" value="{{ old('youtube_url', isset($question) && $question->youtube_video_id ? 'https://www.youtube.com/watch?v='.$question->youtube_video_id : '') }}" placeholder="https://www.youtube.com/watch?v=...">
+    </label>
+    <div class="two-col-fields">
+        <label>Iniciar en (segundos)
+            <input type="number" name="youtube_start_seconds" min="0" max="86400" value="{{ old('youtube_start_seconds', $question->youtube_start_seconds ?? 0) }}">
+        </label>
+        <label>Terminar en (segundos)
+            <input type="number" name="youtube_end_seconds" min="1" max="86400" value="{{ old('youtube_end_seconds', $question->youtube_end_seconds ?? '') }}" placeholder="Hasta el final">
+        </label>
+    </div>
+    @error('image')<span class="field-error">{{ $message }}</span>@enderror
+    @error('audio')<span class="field-error">{{ $message }}</span>@enderror
+    @error('youtube_url')<span class="field-error">{{ $message }}</span>@enderror
+    @error('youtube_end_seconds')<span class="field-error">{{ $message }}</span>@enderror
+</section>
 <label>Explicación después de responder<textarea name="explanation" rows="2" maxlength="2000">{{ old('explanation',$question->explanation ?? '') }}</textarea></label>
 <div class="form-actions"><a class="btn btn-ghost" href="{{ route('quizzes.edit',$quiz ?? $question->quiz) }}">Cancelar</a><button class="btn btn-primary">Guardar pregunta ✓</button></div>
 <script>
