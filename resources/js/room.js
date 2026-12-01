@@ -154,7 +154,10 @@
         renderFullscreenGate();
       }
     } catch (error) {
-      // Si se pierde la red, se mantiene bloqueado el acceso a las preguntas.
+      // Permite que el siguiente sondeo reconstruya la vista al recuperarse la red.
+      lastStateKey = '';
+      lastRosterKey = '';
+      fullscreenGateVisible = false;
       stage.innerHTML = '<section class="room-control-screen">' +
         '<div class="room-control-symbol">⚠️</div><h2>No se pudo registrar la salida</h2>' +
         '<p>' + esc(error.message) + '</p>' +
@@ -519,6 +522,9 @@
       lastStateKey = screenKey;
       lastRosterKey = rosterKey;
     } catch (error) {
+      // Un error transitorio (por ejemplo, 429) no debe dejar la sala congelada.
+      lastStateKey = '';
+      lastRosterKey = '';
       stage.innerHTML = '<div class="notice notice-info">' + esc(error.message) +
         ' <button class="btn btn-outline btn-sm" onclick="location.reload()">Reintentar</button></div>';
     } finally {
