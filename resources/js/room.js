@@ -4,6 +4,14 @@
 
   const cfg = root.dataset;
   const stage = document.getElementById('game-stage');
+  if (cfg.backgroundUrl) {
+    stage.style.backgroundImage = 'linear-gradient(rgba(248,246,255,.88), rgba(248,246,255,.88)), url("' + cfg.backgroundUrl + '")';
+    stage.style.backgroundPosition = 'center';
+    stage.style.backgroundSize = 'cover';
+    stage.style.backgroundAttachment = 'fixed';
+    stage.style.padding = '18px';
+    stage.style.borderRadius = '18px';
+  }
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
   const host = cfg.isHost === '1';
   const lockKeyboard = cfg.lockKeyboard === '1';
