@@ -53,7 +53,10 @@ class RoomFlowTest extends TestCase
             'question_started_at' => now()->subSecond(),
         ]);
 
-        $payload = ['option_ids' => [$correctOption->id]];
+        $payload = [
+            'question_id' => $question->id,
+            'option_ids' => [$correctOption->id],
+        ];
         $first = $this->withSession([
             'playlab_participants.' . $room->code => $participantToken,
         ])->postJson(route('rooms.answer', $room->code), $payload);
@@ -63,6 +66,9 @@ class RoomFlowTest extends TestCase
             ->assertJsonPath('already_saved', false);
 
         $scoreAfterFirstAnswer = $participant->fresh()->score;
+
+        // A late retry must recover the saved score even after the host reveals the answer.
+        $room->update(['question_phase' => 'reveal']);
 
         $second = $this->withSession([
             'playlab_participants.' . $room->code => $participantToken,
@@ -74,6 +80,65 @@ class RoomFlowTest extends TestCase
 
         $this->assertDatabaseCount('game_answers', 1);
         $this->assertSame($scoreAfterFirstAnswer, $participant->fresh()->score);
+    }
+
+
+    public function test_two_participants_who_answer_correctly_both_receive_points(): void
+    {
+        [$host, $room, $question, $correctOption] = $this->makeRoom('running');
+        [$firstToken, $firstParticipant] = $this->addParticipant($room);
+        [$secondToken, $secondParticipant] = $this->addParticipant($room);
+
+        $room->update(['question_started_at' => now()->subSecond()]);
+        $payload = [
+            'question_id' => $question->id,
+            'option_ids' => [$correctOption->id],
+        ];
+
+        $this->withSession([
+            'playlab_participants.' . $room->code => $firstToken,
+        ])->postJson(route('rooms.answer', $room->code), $payload)->assertOk();
+
+        $this->withSession([
+            'playlab_participants.' . $room->code => $secondToken,
+        ])->postJson(route('rooms.answer', $room->code), $payload)->assertOk();
+
+        $this->assertDatabaseCount('game_answers', 2);
+        $this->assertGreaterThan(0, $firstParticipant->fresh()->score);
+        $this->assertGreaterThan(0, $secondParticipant->fresh()->score);
+    }
+
+    public function test_correct_answer_near_the_deadline_still_receives_at_least_half_points(): void
+    {
+        [$host, $room, $question, $correctOption] = $this->makeRoom('running');
+        [$token, $participant] = $this->addParticipant($room);
+        $room->update(['question_started_at' => now()->subSeconds(19)]);
+
+        $this->withSession([
+            'playlab_participants.' . $room->code => $token,
+        ])->postJson(route('rooms.answer', $room->code), [
+            'question_id' => $question->id,
+            'option_ids' => [$correctOption->id],
+        ])->assertOk();
+
+        $this->assertGreaterThanOrEqual(500, $participant->fresh()->score);
+    }
+
+    public function test_answer_after_the_deadline_is_rejected_and_does_not_award_points(): void
+    {
+        [$host, $room, $question, $correctOption] = $this->makeRoom('running');
+        [$token, $participant] = $this->addParticipant($room);
+        $room->update(['question_started_at' => now()->subSeconds(21)]);
+
+        $this->withSession([
+            'playlab_participants.' . $room->code => $token,
+        ])->postJson(route('rooms.answer', $room->code), [
+            'question_id' => $question->id,
+            'option_ids' => [$correctOption->id],
+        ])->assertStatus(409);
+
+        $this->assertDatabaseCount('game_answers', 0);
+        $this->assertSame(0, $participant->fresh()->score);
     }
 
     private function makeRoom(string $status = 'lobby'): array
