@@ -162,6 +162,38 @@ class ExamModeTest extends TestCase
             ->assertHeader('content-type', 'text/csv; charset=UTF-8');
     }
 
+    public function test_exam_student_can_reconnect_after_start_without_creating_a_second_attempt(): void
+    {
+        [$host, $room] = $this->makeExamRoom('running');
+        $student = User::factory()->create(['name' => 'Alumno que regresa']);
+        $oldToken = Str::random(64);
+        $participant = $room->participants()->create([
+            'user_id' => $student->id,
+            'display_name' => $student->name,
+            'avatar' => '🎓',
+            'session_token' => hash('sha256', $oldToken),
+            'score' => 0,
+            'joined_at' => now(),
+            'last_seen_at' => now(),
+        ]);
+
+        $this->actingAs($student)
+            ->post(route('rooms.join'), [
+                'code' => $room->code,
+                'display_name' => $student->name,
+                'avatar' => '🎓',
+            ])
+            ->assertRedirect(route('rooms.show', $room->code));
+
+        $this->assertSame(1, $room->participants()->count());
+        $this->assertNotSame(hash('sha256', $oldToken), $participant->fresh()->session_token);
+
+        $this->getJson(route('rooms.state', $room->code))
+            ->assertOk()
+            ->assertJsonPath('my_participant_id', $participant->id)
+            ->assertJsonCount(1, 'participants');
+    }
+
     private function makeExamRoom(string $status = 'lobby'): array
     {
         $host = User::factory()->create();
