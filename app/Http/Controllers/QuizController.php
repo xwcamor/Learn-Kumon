@@ -32,6 +32,7 @@ class QuizController
             'randomize_questions'=>['sometimes','boolean'],'randomize_answers'=>['sometimes','boolean'],
             'background'=>['nullable','image','mimes:jpg,jpeg,png,webp','max:5120'],
         ]);
+        unset($data['background']);
         $data['user_id']=Auth::id();
         $data['randomize_questions']=$request->boolean('randomize_questions');
         $data['randomize_answers']=$request->boolean('randomize_answers');
@@ -66,6 +67,7 @@ class QuizController
         $data['randomize_questions']=$request->boolean('randomize_questions');
         $data['randomize_answers']=$request->boolean('randomize_answers');
         $data['is_published']=$request->boolean('is_published');
+        unset($data['background'], $data['remove_background']);
         $quiz->update($data);
         $this->saveQuizBackground($request, $quiz);
         return redirect()->route('quizzes.index')->with('success','Cuestionario actualizado.');
