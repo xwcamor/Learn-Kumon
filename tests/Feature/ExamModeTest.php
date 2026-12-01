@@ -162,6 +162,23 @@ class ExamModeTest extends TestCase
             ->assertHeader('content-type', 'text/csv; charset=UTF-8');
     }
 
+    public function test_new_student_registration_returns_to_the_exam_they_were_trying_to_join(): void
+    {
+        [$host, $room] = $this->makeExamRoom();
+
+        $this->get(route('rooms.show', $room->code))
+            ->assertRedirect(route('login'));
+
+        $this->post(route('register'), [
+            'name' => 'Nuevo alumno',
+            'email' => 'nuevo.alumno@example.test',
+            'password' => 'Password2026!',
+            'password_confirmation' => 'Password2026!',
+        ])->assertRedirect(route('rooms.show', $room->code));
+
+        $this->assertAuthenticated();
+    }
+
     public function test_exam_student_can_reconnect_after_start_without_creating_a_second_attempt(): void
     {
         [$host, $room] = $this->makeExamRoom('running');
