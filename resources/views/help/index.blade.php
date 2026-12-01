@@ -79,6 +79,18 @@
                 <p>También puedes asignar un tiempo individual, dejar que use el tiempo general del cuestionario y agregar una explicación que aparecerá al revelar la respuesta.</p>
             </section>
 
+            <section class="help-card" id="multimedia">
+                <span class="help-step">CONTENIDO MULTIMEDIA</span>
+                <h2>Imágenes, audio y videos de YouTube</h2>
+                <ul>
+                    <li><strong>Imagen:</strong> agrega JPG, PNG o WebP al enunciado de la pregunta.</li>
+                    <li><strong>Audio:</strong> adjunta MP3, WAV, OGG, M4A o AAC para que el participante lo reproduzca.</li>
+                    <li><strong>YouTube:</strong> pega el enlace del video y define el segundo de inicio y, opcionalmente, el segundo de finalización.</li>
+                    <li><strong>Fondo:</strong> personaliza el cuestionario con una imagen de fondo desde su configuración.</li>
+                </ul>
+                <p class="help-note">Los videos se reproducen dentro de Learn Fun mediante el reproductor oficial de YouTube. La disponibilidad depende de que el propietario permita la inserción del video.</p>
+            </section>
+
             <section class="help-card" id="ia">
                 <span class="help-step">03 · AHORRAR TIEMPO</span>
                 <h2>Crear preguntas con ayuda de IA</h2>
@@ -148,6 +160,19 @@
                 <h2>Teclado y pantalla completa</h2>
                 <p>Al crear una sala puedes activar el bloqueo de teclado dentro de la página y exigir pantalla completa. También puedes configurar cuántas salidas se permiten antes de anular un intento.</p>
                 <p class="help-note">Importante: los navegadores y sistemas operativos reservan atajos como Alt+Tab y Escape. Estos controles registran las salidas que el navegador permite detectar; no bloquean por completo el dispositivo.</p>
+            </section>
+
+            <section class="help-card" id="examenes">
+                <span class="help-step">EVALUACIÓN FORMAL</span>
+                <h2>Crear y calificar exámenes</h2>
+                <ol>
+                    <li>Prepara y publica un cuestionario con sus preguntas y respuestas correctas.</li>
+                    <li>Al crear una sala, selecciona la modalidad <strong>Examen</strong> y define la nota máxima, por ejemplo 20 o 100.</li>
+                    <li>Comparte el código o enlace. Cada alumno deberá ingresar con su propia cuenta de Learn Fun; su nombre y correo quedarán asociados al intento.</li>
+                    <li>El sistema calcula el porcentaje y la nota proporcional según la cantidad de respuestas correctas. En modo examen, la rapidez no aumenta la calificación.</li>
+                    <li>Al finalizar, abre el acta para revisar notas, descargar el archivo compatible con Excel y enviar las calificaciones por correo.</li>
+                </ol>
+                <p class="help-note">Las notas se envían al correo registrado en la cuenta del alumno. Para que el envío funcione, el servidor debe tener configurado SMTP en el archivo .env.</p>
             </section>
 
             <section class="help-card" id="solucion">
