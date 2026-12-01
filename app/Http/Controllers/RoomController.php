@@ -81,7 +81,7 @@ class RoomController
         return redirect()->route('rooms.show',$room->code)->with('success','Sala creada. Comparte el código con tus participantes.');
     }
 
-    public function show(string $code): View
+    public function show(string $code): View|RedirectResponse
     {
         $room=$this->findRoom($code);
         if ($room->mode === 'exam' && ! Auth::check()) {
