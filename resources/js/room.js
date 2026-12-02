@@ -44,6 +44,18 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char]));
 
+  const formatLimaDateTime = value => value
+    ? new Intl.DateTimeFormat('es-PE', {
+        timeZone: 'America/Lima',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).format(new Date(value))
+    : 'Sin configurar';
+
   async function post(url, data = {}) {
     const response = await fetch(url, {
       method: 'POST',
@@ -366,8 +378,8 @@
 
   function renderExamHost() {
     const attempts = state.exam_attempts || [];
-    const opens = state.exam_opens_at ? new Date(state.exam_opens_at).toLocaleString('es-PE') : 'Sin configurar';
-    const closes = state.exam_closes_at ? new Date(state.exam_closes_at).toLocaleString('es-PE') : 'Sin configurar';
+    const opens = state.exam_opens_at ? formatLimaDateTime(state.exam_opens_at) : 'Sin configurar';
+    const closes = state.exam_closes_at ? formatLimaDateTime(state.exam_closes_at) : 'Sin configurar';
     const available = Boolean(state.exam_available);
     const finished = state.status === 'finished';
     const canEditQuiz = cfg.canEditQuiz === '1';
