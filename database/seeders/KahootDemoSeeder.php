@@ -262,6 +262,8 @@ class KahootDemoSeeder extends Seeder
                     ->whereNotNull('exam_opens_at')
                     ->whereNotNull('exam_closes_at')
                     ->where('exam_closes_at', $legacyLocalClose)
+                    // Never reopen or shift an exam after any student answer exists.
+                    ->whereDoesntHave('answers')
                     ->update([
                         'exam_opens_at' => DB::raw('DATE_ADD(exam_opens_at, INTERVAL 5 HOUR)'),
                         'exam_closes_at' => DB::raw('DATE_ADD(exam_closes_at, INTERVAL 5 HOUR)'),
