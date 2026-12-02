@@ -15,9 +15,11 @@ echo   1. Crea la base MySQL si aun no existe.
 echo   2. Ejecuta las migraciones pendientes.
 echo   3. Importa SQLite anterior si hay una importacion pendiente.
 echo   4. Ejecuta los seeders de forma segura.
-echo   5. Comprueba tablas, columnas y el cuestionario inicial.
+echo   5. Deja seis cuestionarios activos, cada uno con 20 preguntas.
+echo   6. Verifica las 21 cuentas y las preguntas compartidas del examen.
 echo.
-echo No elimina tablas ni utiliza migrate:fresh.
+echo No utiliza migrate:fresh ni elimina tablas.
+echo Los cuestionarios antiguos con salas se archivan para conservar sus intentos.
 echo.
 
 if not exist "%ROOT%artisan" (
@@ -26,6 +28,12 @@ if not exist "%ROOT%artisan" (
 )
 if not exist "%ROOT%.env" (
   echo ERROR: No existe .env. Ejecuta primero INSTALAR.bat.
+  goto error
+)
+
+if not exist "%ROOT%database\\seeders\\data\\cuentas_senati.local.json" (
+  echo ERROR: Falta database\\seeders\\data\\cuentas_senati.local.json.
+  echo Descarga el archivo privado de cuentas y colocalo en esa ruta.
   goto error
 )
 where php >nul 2>nul
@@ -75,7 +83,7 @@ php artisan db:seed --force
 if errorlevel 1 goto error
 
 echo.
-echo [5/5] Verificando estructura y datos esenciales...
+echo [5/5] Verificando estructura, 21 cuentas y los seis cuestionarios...
 if not exist "%ROOT%scripts\verify-database.php" (
   echo ERROR: Falta scripts\verify-database.php.
   goto error
@@ -95,7 +103,9 @@ echo  ============================================
 echo       BASE DE DATOS VERIFICADA CORRECTAMENTE
 echo  ============================================
 echo.
-echo La estructura y los datos iniciales estan listos.
+echo Las 21 cuentas y los seis cuestionarios estan listos.
+echo Los bancos de curso tienen 20 preguntas cada uno.
+echo La evaluacion final y el examen reutilizan las mismas 20 preguntas.
 echo Puedes iniciar con: php artisan serve
 echo.
 if /i not "%~1"=="/nopause" pause
@@ -107,7 +117,8 @@ echo  ============================================
 echo       NO SE PUDO COMPLETAR LA REPARACION
 echo  ============================================
 echo.
-echo No se borraron tablas existentes.
+echo No se ejecuto migrate:fresh ni se eliminaron tablas.
+echo Las salas historicas se conservan al archivar sus cuestionarios.
 echo Revisa el primer error mostrado arriba.
 echo Comprueba MySQL, las credenciales de .env y las extensiones PDO de PHP.
 echo.
