@@ -6,12 +6,15 @@ El código actual está en la carpeta principal del repositorio. No existe una s
 
 Desde Laragon, en `C:\laragon\www\game_questions`:
 
+1. Descarga el archivo privado `cuentas_senati.local.json` que se entrega por separado y cópialo en `database/seeders/data/`.
+2. Ejecuta:
+
 ```bat
 git pull origin main
 INSTALAR.bat
 ```
 
-El instalador está corregido para Windows: utiliza `CALL` al ejecutar Composer y npm, reutiliza una descarga temporal de Laravel que haya quedado de un intento anterior y copia los archivos del framework que faltan a la raíz. Los archivos propios del proyecto, `.git` y `old/` se conservan.
+El instalador está corregido para Windows: utiliza `CALL` al ejecutar Composer y npm, reutiliza una descarga temporal de Laravel que haya quedado de un intento anterior y copia los archivos del framework que faltan a la raíz. Los archivos propios del proyecto, `.git` y `old/` se conservan. El instalador agrega el archivo privado de cuentas a `.git/info/exclude` para que no pueda subirse por accidente.
 
 ## Después de instalar
 
