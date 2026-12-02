@@ -508,6 +508,113 @@ class ExamModeTest extends TestCase
             ->assertSee('Cuestionario de otro docente');
     }
 
+    public function test_student_can_use_multiple_exam_attempts_only_up_to_the_configured_limit(): void
+    {
+        [$host, $room] = $this->makeExamRoom('running');
+        $room->update(['exam_attempt_limit' => 2]);
+
+        $student = User::factory()->create();
+        $firstToken = Str::random(64);
+        $room->participants()->create([
+            'user_id' => $student->id,
+            'display_name' => $student->name,
+            'avatar' => '🎓',
+            'session_token' => hash('sha256', $firstToken),
+            'score' => 0,
+            'joined_at' => now(),
+            'last_seen_at' => now(),
+            'exam_started_at' => now()->subMinutes(2),
+            'exam_current_index' => 1,
+            'exam_submitted_at' => now(),
+            'attempt_number' => 1,
+        ]);
+
+        $this->actingAs($student)->withSession([
+            'playlab_participants.' . $room->code => $firstToken,
+        ])->post(route('rooms.join'), [
+            'code' => $room->code,
+            'display_name' => $student->name,
+            'avatar' => '🎓',
+        ])->assertRedirect(route('rooms.show', $room->code));
+
+        $attempts = $room->participants()->where('user_id', $student->id)->orderBy('attempt_number')->get();
+        $this->assertCount(2, $attempts);
+        $this->assertSame(2, (int) $attempts[1]->attempt_number);
+        $this->assertNull($attempts[1]->exam_submitted_at);
+
+        $attempts[1]->forceFill([
+            'exam_current_index' => 1,
+            'exam_submitted_at' => now(),
+        ])->save();
+
+        // The third join displays the previous result but cannot create a third attempt.
+        $this->actingAs($student)->withSession([
+            'playlab_participants.' . $room->code => $firstToken,
+        ])->post(route('rooms.join'), [
+            'code' => $room->code,
+            'display_name' => $student->name,
+            'avatar' => '🎓',
+        ])->assertRedirect(route('rooms.show', $room->code));
+
+        $this->assertSame(2, $room->participants()->where('user_id', $student->id)->count());
+    }
+
+    public function test_exam_act_uses_the_highest_grade_across_a_students_attempts(): void
+    {
+        [$host, $room, $question, $correctOption] = $this->makeExamRoom('finished');
+        $wrongOption = QuestionOption::where('question_id', $question->id)
+            ->where('is_correct', false)
+            ->firstOrFail();
+        $student = User::factory()->create(['name' => 'Alumno con dos intentos']);
+        $attempts = [];
+
+        foreach ([1, 2] as $attemptNumber) {
+            $token = Str::random(64);
+            $attempts[] = $room->participants()->create([
+                'user_id' => $student->id,
+                'display_name' => $student->name,
+                'avatar' => '🎓',
+                'session_token' => hash('sha256', $token),
+                'score' => 0,
+                'joined_at' => now(),
+                'last_seen_at' => now(),
+                'exam_started_at' => now()->subMinutes(5),
+                'exam_current_index' => 1,
+                'exam_submitted_at' => now(),
+                'attempt_number' => $attemptNumber,
+            ]);
+        }
+
+        GameAnswer::create([
+            'game_room_id' => $room->id,
+            'game_participant_id' => $attempts[0]->id,
+            'question_id' => $question->id,
+            'selected_option_ids' => [$correctOption->id],
+            'is_correct' => true,
+            'points_awarded' => 0,
+            'response_time_ms' => 1000,
+            'answered_at' => now(),
+        ]);
+        GameAnswer::create([
+            'game_room_id' => $room->id,
+            'game_participant_id' => $attempts[1]->id,
+            'question_id' => $question->id,
+            'selected_option_ids' => [$wrongOption->id],
+            'is_correct' => false,
+            'points_awarded' => 0,
+            'response_time_ms' => 1000,
+            'answered_at' => now(),
+        ]);
+
+        $this->actingAs($host)
+            ->get(route('exams.results', $room->code))
+            ->assertOk()
+            ->assertSee('Alumno con dos intentos')
+            ->assertSee('20.00 / 20.00')
+            ->assertSee('1')
+            ->assertSee('2 / 2');
+    }
+
     private function makeExamRoom(string $status = 'lobby'): array
     {
         $host = User::factory()->create();
