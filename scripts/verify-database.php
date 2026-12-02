@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 $projectRoot = dirname(__DIR__);
 $envPath = $projectRoot . DIRECTORY_SEPARATOR . '.env';
-$accountsPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'seeders' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'cuentas_senati.local.json';
+$accountsPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'seeders' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'cuentas_senati.json';
 
 function envValue(string $contents, string $key, string $default = ''): string
 {
@@ -40,7 +40,7 @@ if ($contents === false) {
 }
 
 if (! is_file($accountsPath)) {
-    fail('Falta database/seeders/data/cuentas_senati.local.json. No se pueden verificar las cuentas solicitadas.');
+    fail('Falta database/seeders/data/cuentas_senati.json. No se pueden verificar las cuentas solicitadas.');
 }
 
 $accounts = json_decode((string) file_get_contents($accountsPath), true, 512, JSON_THROW_ON_ERROR);
@@ -48,7 +48,7 @@ $adminData = $accounts['admin'] ?? [];
 $students = $accounts['students'] ?? [];
 
 if (! is_array($students) || count($students) !== 20) {
-    fail('El archivo local debe incluir exactamente 20 estudiantes.');
+    fail('El catálogo integrado debe incluir exactamente 20 estudiantes.');
 }
 
 $connection = strtolower(envValue($contents, 'DB_CONNECTION', 'mysql'));
@@ -147,7 +147,7 @@ foreach ($students as $index => $student) {
     $storedId = $studentQuery->fetchColumn();
 
     if ($storedId === false || (string) $storedId !== $studentId) {
-        fail('No se encontro la cuenta ' . ($index + 1) . ' o su ID no coincide con el archivo local.');
+        fail('No se encontro la cuenta ' . ($index + 1) . ' o su ID no coincide con el catálogo integrado.');
     }
 }
 
