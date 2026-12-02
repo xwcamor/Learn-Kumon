@@ -15,15 +15,9 @@ El instalador está corregido para Windows: utiliza `CALL` al ejecutar Composer 
 
 ## Después de instalar
 
-El propio instalador configura MySQL, crea la base de datos `playlab` si no existe, ejecuta las migraciones, importa los datos de la SQLite anterior si existe y carga los datos iniciales. El archivo SQLite original se conserva. En Laragon utiliza por defecto `root` sin contraseña. Si tu MySQL usa otra contraseña, ajusta `DB_PASSWORD` en `.env` y vuelve a ejecutar `INSTALAR.bat`.
+El instalador configura MySQL, crea `playlab` si no existe, ejecuta migraciones, importa SQLite si existe, crea la cuenta docente y las 20 cuentas de estudiantes, y carga seis cuestionarios de 20 preguntas. Cada estudiante inicia sesión con su correo; su clave inicial es el ID tal como fue proporcionado, incluidos los ceros iniciales. El archivo SQLite original se conserva. En Laragon utiliza por defecto `root` sin contraseña. Si tu MySQL usa otra contraseña, ajusta `DB_PASSWORD` en `.env` y vuelve a ejecutar `INSTALAR.bat`.
 
-Para incorporar los tres cuestionarios nuevos de 20 preguntas cada uno en una instalación existente, ejecuta también:
-
-```bat
-php artisan db:seed --class=KahootDemoSeeder
-```
-
-El seeder no reemplaza los cuestionarios que ya tienen preguntas. El banco original queda normalizado a 40 preguntas; una pregunta sobrante de instalaciones anteriores solo se retira si no tiene respuestas ni está referenciada por una sala guardada.
+Los seis cuestionarios son cuatro bancos de curso (Oracle Database, Algoritmos, Sistemas Operativos y Frontend Developer Web), una evaluación final mixta y un examen integral. La evaluación final y el examen reutilizan las mismas 20 preguntas (cinco por curso); el examen se fuerza a modalidad Examen con nota máxima 20. Los bancos anteriores sin salas se eliminan; los que tengan salas se archivan para conservar los intentos históricos.
 
 Al finalizar, solo ejecuta:
 
@@ -42,4 +36,4 @@ php artisan optimize:clear
 
 Para compartir por LAN, abre PlayLab en el PC anfitrión mediante su IP local (no `localhost`) y copia el enlace desde la sala.
 
-Consulta `README.md` para las cuentas iniciales, pruebas y configuración completa.
+Consulta `README.md` para la estructura de bancos y la configuración completa. El archivo privado de cuentas no se publica en el repositorio.
