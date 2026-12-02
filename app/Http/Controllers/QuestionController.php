@@ -59,8 +59,16 @@ class QuestionController
         ]);
         $question->options()->delete();
         foreach ($data['options'] as $index=>$option) {
-            $question->options()->create(['option_text'=>$option['text'],'is_correct'=>in_array((string)$index,$data['correct'] ?? [],true),'position'=>$index+1]);
+            $question->options()->create([
+                'option_text'=>$option['text'],
+                'is_correct'=>in_array((string)$index,$data['correct'] ?? [],true),
+                'position'=>$index+1,
+            ]);
         }
+
+        // Apply image/audio uploads and removals on edits as well as on creation.
+        $this->saveQuestionMedia($request, $question);
+
         return redirect()->route('quizzes.edit',$question->quiz)->with('success','Pregunta actualizada.');
     }
 
@@ -351,8 +359,14 @@ class QuestionController
         if ($data['question_type']==='single_choice' && count($correct)!==1) {
             throw ValidationException::withMessages(['correct'=>'Selecciona exactamente una respuesta correcta.']);
         }
+        if ($data['question_type']==='multiple_choice' && count($correct)<2) {
+            throw ValidationException::withMessages(['correct'=>'Selecciona al menos dos respuestas correctas para una pregunta de selección múltiple.']);
+        }
         if ($data['question_type']==='true_false' && $optionCount!==2) {
             throw ValidationException::withMessages(['options'=>'Verdadero/falso debe tener exactamente dos alternativas.']);
+        }
+        if ($data['question_type']==='true_false' && count($correct)!==1) {
+            throw ValidationException::withMessages(['correct'=>'Verdadero/Falso debe tener exactamente una respuesta correcta.']);
         }
         $data['correct']=$correct;
         $data['youtube_video_id'] = $this->youtubeVideoId($data['youtube_url'] ?? null);
