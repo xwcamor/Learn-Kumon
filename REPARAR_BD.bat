@@ -15,8 +15,9 @@ echo   1. Crea la base MySQL si aun no existe.
 echo   2. Ejecuta las migraciones pendientes.
 echo   3. Importa SQLite anterior si hay una importacion pendiente.
 echo   4. Ejecuta los seeders de forma segura.
-echo   5. Deja seis cuestionarios activos, cada uno con 20 preguntas.
-echo   6. Verifica las 21 cuentas y las preguntas compartidas del examen.
+echo   5. Mantiene seis bancos institucionales compartidos, cada uno con 20 preguntas.
+echo   6. Verifica los perfiles, las dos plantillas base y la configuracion de intentos.
+echo   7. Mantiene horarios de examen con hora interna UTC y horario visible de Lima.
 echo.
 echo No utiliza migrate:fresh ni elimina tablas.
 echo Los cuestionarios antiguos con salas se archivan para conservar sus intentos.
@@ -78,7 +79,7 @@ php artisan db:seed --force
 if errorlevel 1 goto error
 
 echo.
-echo [5/5] Verificando estructura, 21 cuentas y los seis cuestionarios...
+echo [5/5] Verificando estructura, perfiles, bancos, plantillas y examenes...
 if not exist "%ROOT%scripts\verify-database.php" (
   echo ERROR: Falta scripts\verify-database.php.
   goto error
@@ -98,9 +99,11 @@ echo  ============================================
 echo       BASE DE DATOS VERIFICADA CORRECTAMENTE
 echo  ============================================
 echo.
-echo Las 21 cuentas y los seis cuestionarios estan listos.
-echo Los bancos de curso tienen 20 preguntas cada uno.
-echo La evaluacion final y el examen reutilizan las mismas 20 preguntas.
+echo La cuenta administradora y las 20 cuentas SENATI fueron verificadas.
+echo Los seis bancos compartidos conservan sus 20 preguntas.
+echo Las plantillas base QUIZ y EXAMEN estan disponibles.
+echo Los examenes usan fechas UTC y se muestran en hora de Lima.
+echo Los intentos permitidos y la mejor nota se guardan por estudiante.
 echo Puedes iniciar con: php artisan serve
 echo.
 if /i not "%~1"=="/nopause" pause
