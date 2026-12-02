@@ -21,7 +21,7 @@ class RoomController
 {
     public function index(): View
     {
-        $rooms=GameRoom::with(['quiz','host'])->withCount('participants')->where('visibility','public')->where('status','lobby')->latest()->limit(30)->get();
+        $rooms=GameRoom::with(['quiz','host'])->withCount('participants')->where('mode', 'game')->where('visibility','public')->where('status','lobby')->latest()->limit(30)->get();
         return view('rooms.index',compact('rooms'));
     }
 
