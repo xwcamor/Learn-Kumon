@@ -50,10 +50,8 @@ function writeEnvValue(string &$contents, string $key, string $value): void
     }
 }
 
-// Keep Laravel's Eloquent date casts and MySQL TIMESTAMP session aligned in UTC.
+// Keep Laravel date casts in UTC. Exam inputs are separately parsed in America/Lima.
 writeEnvValue($envContents, 'APP_TIMEZONE', 'UTC');
-// The exam UI explicitly captures and displays the institutional Lima timezone.
-writeEnvValue($envContents, 'DB_TIMEZONE', '+00:00');
 
 $connection = strtolower(readEnvValue($envContents, 'DB_CONNECTION', 'sqlite'));
 
