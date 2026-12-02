@@ -64,4 +64,9 @@
         <p class="help-note">El archivo CSV se descarga con codificación compatible con Excel. Los correos se envían a la dirección asociada a la cuenta con la que cada alumno ingresó. Las notas de alumnos que no entregaron antes del cierre se calculan con las respuestas registradas; el resto cuenta como sin responder.</p>
     </section>
 </div>
+@if (! $isFinished)
+    <script>
+        window.setTimeout(() => window.location.reload(), 10000);
+    </script>
+@endif
 @endsection
