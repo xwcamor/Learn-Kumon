@@ -99,37 +99,22 @@ call composer install --no-interaction --prefer-dist
 if errorlevel 1 goto error
 
 echo.
-echo Generando la clave de aplicacion...
-php artisan key:generate --force
-if errorlevel 1 goto error
+echo Verificando la clave de aplicacion...
+findstr /r /c:"^APP_KEY=." "%ROOT%.env" >nul
+if errorlevel 1 (
+  php artisan key:generate --force
+  if errorlevel 1 goto error
+) else (
+  echo Se conserva la APP_KEY existente para no invalidar sesiones anteriores.
+)
 
 echo.
-echo [5/7] Configurando MySQL y creando la base de datos...
-if not exist "%ROOT%scripts\setup-database.php" (
-  echo ERROR: No se encontro scripts\setup-database.php.
+echo [5/7] Creando/verificando MySQL, ejecutando migraciones y seeders...
+if not exist "%ROOT%REPARAR_BD.bat" (
+  echo ERROR: No se encontro REPARAR_BD.bat.
   goto error
 )
-php scripts\setup-database.php
-if errorlevel 1 goto error
-
-echo.
-echo Limpiando configuracion cacheada...
-php artisan config:clear
-if errorlevel 1 goto error
-
-echo.
-echo [6/7] Creando las tablas de MySQL...
-php artisan migrate --force
-if errorlevel 1 goto error
-
-echo.
-echo Importando datos de la SQLite anterior, si existe...
-php scripts\import-sqlite.php
-if errorlevel 1 goto error
-
-echo.
-echo Cargando administrador y cuestionario de demostracion...
-php artisan db:seed --force
+call "%ROOT%REPARAR_BD.bat"
 if errorlevel 1 goto error
 
 echo.
@@ -152,8 +137,8 @@ echo  ============================================
 echo       LEARN FUN QUEDO PREPARADO EN LA RAIZ
 echo  ============================================
 echo.
-echo La base de datos MySQL learnfun fue creada/verificada por codigo.
-echo Las tablas y los datos iniciales ya fueron cargados.
+echo La base de datos MySQL configurada en .env fue creada y verificada.
+echo Las migraciones y los datos iniciales fueron ejecutados y verificados.
 echo.
 echo SIGUIENTE:
 echo Ejecuta: php artisan serve
