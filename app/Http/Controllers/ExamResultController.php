@@ -86,13 +86,19 @@ class ExamResultController
 
             $currentBest = $bestByStudent[$key] ?? null;
             $isBetter = ! $currentBest
-                || $candidate['grade'] > $currentBest['grade']
+                || ($currentBest['disqualified'] && ! $candidate['disqualified'])
                 || (
-                    $candidate['grade'] === $currentBest['grade']
+                    $candidate['disqualified'] === $currentBest['disqualified']
+                    && $candidate['grade'] > $currentBest['grade']
+                )
+                || (
+                    $candidate['disqualified'] === $currentBest['disqualified']
+                    && $candidate['grade'] === $currentBest['grade']
                     && $candidate['correct'] > $currentBest['correct']
                 )
                 || (
-                    $candidate['grade'] === $currentBest['grade']
+                    $candidate['disqualified'] === $currentBest['disqualified']
+                    && $candidate['grade'] === $currentBest['grade']
                     && $candidate['correct'] === $currentBest['correct']
                     && $candidate['submitted']
                     && ! $currentBest['submitted']
