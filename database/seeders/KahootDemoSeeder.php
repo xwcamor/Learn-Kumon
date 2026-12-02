@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\GameRoom;
 use App\Models\Quiz;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -220,6 +221,26 @@ class KahootDemoSeeder extends Seeder
 
             foreach ($quizDefinitions as $definition) {
                 $this->seedQuiz($teacher, $definition);
+            }
+
+            // Recuperar exámenes antiguos creados hoy antes de que existieran los campos de horario.
+            // Solo se asigna el intervalo solicitado (desde ahora hasta las 17:00 de Lima)
+            // cuando ambas fechas están vacías; los horarios ya configurados nunca se sobrescriben.
+            $localNow = now('America/Lima');
+            $todayClose = $localNow->copy()->setTime(17, 0);
+
+            if ($localNow->lessThan($todayClose)) {
+                GameRoom::query()
+                    ->where('host_id', $teacher->id)
+                    ->where('mode', 'exam')
+                    ->where('status', '!=', 'finished')
+                    ->whereNull('exam_opens_at')
+                    ->whereNull('exam_closes_at')
+                    ->whereDate('created_at', $localNow->toDateString())
+                    ->update([
+                        'exam_opens_at' => $localNow,
+                        'exam_closes_at' => $todayClose,
+                    ]);
             }
         });
     }
