@@ -192,15 +192,10 @@ class KahootDemoSeeder extends Seeder
             // Dejar activos solo los seis bancos solicitados. Los cuestionarios antiguos
             // sin salas se eliminan; los que tienen intentos se archivan para conservar resultados.
             $obsoleteQuizzes = Quiz::query()
-                ->where(function ($query) use ($teacher): void {
-                    $query->whereNotIn('title', self::QUIZ_TITLES)
-                        ->orWhere(function ($ownedByAnotherUser) use ($teacher): void {
-                            $ownedByAnotherUser
-                                ->whereIn('title', self::QUIZ_TITLES)
-                                ->where('user_id', '!=', $teacher->id);
-                        });
-                })
+                ->where('user_id', $teacher->id)
                 ->where('is_template', false)
+                ->where('is_shared', false)
+                ->whereNotIn('title', self::QUIZ_TITLES)
                 ->get();
 
             foreach ($obsoleteQuizzes as $obsoleteQuiz) {
