@@ -1,0 +1,262 @@
+[
+  {
+    "c": "Oracle Database",
+    "q": "En el modelo entidad-relación de una institución educativa se representan estudiantes, matrículas y cursos. ¿Cuál de los siguientes nombres identifica una entidad y no un atributo?",
+    "a": [
+      "numero_documento",
+      "fecha_nacimiento",
+      "ESTUDIANTE",
+      "nombre_estudiante",
+      "fecha_registro",
+      "codigo_postal"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Oracle Database",
+    "q": "Una tabla CLIENTES almacena varios números telefónicos separados por comas dentro de una sola celda. ¿Qué regla de normalización se incumple directamente?",
+    "a": [
+      "Primera forma normal (1FN)",
+      "Segunda forma normal (2FN)",
+      "Tercera forma normal (3FN)",
+      "Integridad referencial",
+      "Dependencia transitiva",
+      "Clave primaria compuesta"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Oracle Database",
+    "q": "Cada estudiante puede matricularse en muchos cursos y cada curso puede tener muchos estudiantes. ¿Cómo se representa correctamente esta relación muchos a muchos en el modelo relacional?",
+    "a": [
+      "Guardar todos los cursos en una columna de ESTUDIANTE",
+      "Duplicar una fila de CURSO por cada estudiante",
+      "Eliminar la tabla ESTUDIANTE",
+      "Guardar los nombres separados por comas en CURSO",
+      "Crear una tabla intermedia MATRICULA con las claves de ESTUDIANTE y CURSO",
+      "Crear una tabla sin claves ni relaciones"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Oracle Database",
+    "q": "En Oracle se necesita crear una tabla llamada PRODUCTOS con las columnas id_producto y nombre. ¿Qué sentencia pertenece a DDL y permite definir esa estructura?",
+    "a": [
+      "INSERT INTO PRODUCTOS VALUES (1, 'Teclado')",
+      "UPDATE PRODUCTOS SET nombre = 'Teclado'",
+      "SELECT * FROM PRODUCTOS",
+      "DELETE FROM PRODUCTOS WHERE id_producto = 1",
+      "COMMIT",
+      "CREATE TABLE PRODUCTOS (id_producto NUMBER, nombre VARCHAR2(100))"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Oracle Database",
+    "q": "Se requiere listar alfabéticamente los nombres de clientes que tienen pedidos con estado ACTIVO. ¿Qué consulta relaciona ambas tablas, filtra los pedidos y ordena los nombres?",
+    "a": [
+      "SELECT nombre FROM clientes GROUP BY estado",
+      "SELECT nombre FROM pedidos WHERE estado = 'ACTIVO' ORDER BY nombre",
+      "SELECT c.nombre FROM clientes c INNER JOIN pedidos p ON p.cliente_id = c.id WHERE p.estado = 'ACTIVO' ORDER BY c.nombre ASC",
+      "SELECT nombre FROM clientes DELETE WHERE estado = 'ACTIVO'",
+      "SELECT c.nombre FROM clientes c CROSS JOIN pedidos p ORDER BY p.estado",
+      "SELECT nombre FROM clientes ALTER TABLE pedidos"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Modelo relacional",
+    "q": "¿Qué garantiza una restricción PRIMARY KEY en una tabla de Oracle?",
+    "a": [
+      "Que cada fila tenga un identificador único y no nulo",
+      "Que todas las columnas acepten valores nulos",
+      "Que la tabla se ordene físicamente",
+      "Que cada fila tenga una clave foránea",
+      "Que se creen índices para todas las columnas",
+      "Que se impida ejecutar consultas SELECT"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Consultas SQL",
+    "q": "¿Qué cláusula filtra los grupos después de aplicar GROUP BY y funciones de agregación?",
+    "a": [
+      "ORDER BY",
+      "WHERE",
+      "HAVING",
+      "DISTINCT",
+      "FROM",
+      "CONNECT BY"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Objetos de base de datos",
+    "q": "¿Para qué se utiliza normalmente una SEQUENCE en Oracle?",
+    "a": [
+      "Para almacenar el resultado de una consulta",
+      "Para generar valores numéricos consecutivos, por ejemplo para claves",
+      "Para cifrar columnas automáticamente",
+      "Para agrupar filas por categoría",
+      "Para crear copias de seguridad",
+      "Para validar direcciones de correo"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Objetos de base de datos",
+    "q": "¿Qué es una vista (VIEW) en Oracle?",
+    "a": [
+      "Una copia física e independiente de todos los datos",
+      "Un usuario con permisos de lectura",
+      "Una tabla temporal que siempre se elimina al cerrar sesión",
+      "Una consulta almacenada que se presenta como una tabla lógica",
+      "Un archivo de respaldo del tablespace",
+      "Un índice que reemplaza la clave primaria"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Rendimiento SQL",
+    "q": "¿Cuál es el propósito principal de un índice en una tabla?",
+    "a": [
+      "Acelerar determinadas búsquedas y accesos a filas",
+      "Aumentar el tamaño de cada registro",
+      "Impedir que se actualicen los datos",
+      "Sustituir todas las restricciones",
+      "Convertir columnas numéricas en texto",
+      "Ejecutar automáticamente procedimientos"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Transacciones",
+    "q": "¿Qué instrucción confirma de forma permanente los cambios de una transacción?",
+    "a": [
+      "ROLLBACK",
+      "SAVEPOINT",
+      "DESCRIBE",
+      "COMMIT",
+      "GRANT",
+      "TRUNCATE"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Tipos de datos",
+    "q": "¿Qué tipo de dato de Oracle es adecuado para almacenar cadenas de caracteres de longitud variable?",
+    "a": [
+      "NUMBER",
+      "DATE",
+      "VARCHAR2",
+      "BLOB",
+      "CLOB exclusivamente",
+      "BOOLEAN como tipo de columna SQL"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Integridad referencial",
+    "q": "Una tabla DETALLE contiene id_pedido que referencia a PEDIDOS.id_pedido. ¿Qué restricción representa esa relación?",
+    "a": [
+      "CHECK",
+      "FOREIGN KEY",
+      "NOT NULL",
+      "UNIQUE sin referencia",
+      "DEFAULT",
+      "INDEX únicamente"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Consultas SQL",
+    "q": "¿Qué función de agregación devuelve la cantidad de filas que cumplen una consulta?",
+    "a": [
+      "SUM()",
+      "AVG()",
+      "MAX()",
+      "COUNT()",
+      "ROUND()",
+      "UPPER()"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Consultas SQL",
+    "q": "¿Qué tipo de JOIN devuelve únicamente las filas que tienen coincidencia en ambas tablas?",
+    "a": [
+      "INNER JOIN",
+      "CROSS JOIN",
+      "FULL OUTER JOIN",
+      "LEFT JOIN sin condición",
+      "UNION ALL",
+      "NATURAL ORDER"
+    ],
+    "k": 0
+  },
+  {
+    "c": "PL/SQL",
+    "q": "¿Cuál es la estructura básica de un bloque PL/SQL anónimo?",
+    "a": [
+      "START, QUERY, STOP",
+      "BEGIN, SELECT, CLOSE",
+      "DECLARE opcional, BEGIN obligatorio y EXCEPTION opcional, END",
+      "CREATE, ALTER, DROP, END",
+      "OPEN, FETCH, COMMIT, EXIT",
+      "IF, ELSE, TABLE, END"
+    ],
+    "k": 2
+  },
+  {
+    "c": "PL/SQL",
+    "q": "¿Qué permite hacer un cursor explícito en PL/SQL?",
+    "a": [
+      "Cambiar el tipo de dato de una tabla",
+      "Procesar fila por fila el resultado de una consulta",
+      "Crear automáticamente una clave primaria",
+      "Eliminar todos los registros duplicados",
+      "Crear un usuario de base de datos",
+      "Convertir una vista en procedimiento"
+    ],
+    "k": 1
+  },
+  {
+    "c": "PL/SQL",
+    "q": "¿Qué objeto almacena un conjunto de instrucciones PL/SQL que puede invocarse con parámetros?",
+    "a": [
+      "Un tablespace",
+      "Una secuencia",
+      "Una restricción CHECK",
+      "Un procedimiento almacenado",
+      "Un sinónimo público exclusivamente",
+      "Un índice bitmap"
+    ],
+    "k": 3
+  },
+  {
+    "c": "PL/SQL",
+    "q": "¿Qué es un trigger en Oracle?",
+    "a": [
+      "Una consulta que solo se ejecuta manualmente",
+      "Un tipo de índice para columnas de texto",
+      "Un respaldo incremental",
+      "Una tabla temporal de sesión",
+      "Un bloque que se ejecuta automáticamente ante un evento definido",
+      "Un usuario que administra esquemas"
+    ],
+    "k": 4
+  },
+  {
+    "c": "PL/SQL",
+    "q": "¿Qué excepción predefinida puede producirse cuando un SELECT INTO no encuentra ninguna fila?",
+    "a": [
+      "TOO_MANY_ROWS",
+      "ZERO_DIVIDE",
+      "NO_DATA_FOUND",
+      "INVALID_NUMBER",
+      "VALUE_ERROR",
+      "LOGIN_DENIED"
+    ],
+    "k": 2
+  }
+]
