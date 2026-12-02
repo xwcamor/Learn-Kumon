@@ -1,0 +1,262 @@
+[
+  {
+    "c": "Algoritmos",
+    "q": "En Python se ejecuta edad = input('Ingrese su edad:') y el usuario escribe 20. ¿Qué tipo de dato devuelve inicialmente input()?",
+    "a": [
+      "str",
+      "int",
+      "float",
+      "bool",
+      "list",
+      "dict"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Algoritmos",
+    "q": "¿Qué valor muestra este código al finalizar? total = 0; for i in range(1, 5): total += i; print(total)",
+    "a": [
+      "0",
+      "4",
+      "10",
+      "15",
+      "5",
+      "1"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Algoritmos",
+    "q": "Considera la función def calcular_igv(precio, tasa=0.18): return precio * tasa. ¿Qué valor se obtiene al ejecutar calcular_igv(100)?",
+    "a": [
+      "100.0",
+      "118.0",
+      "82.0",
+      "0.18",
+      "18.0",
+      "18.18"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Algoritmos",
+    "q": "Dado el diccionario alumno = {'nombre': 'Carlos', 'edad': 25, 'carrera': 'Software'}, ¿qué expresión devuelve el valor asociado a la clave carrera?",
+    "a": [
+      "alumno.carrera()",
+      "alumno[25]",
+      "alumno('carrera')",
+      "alumno.get(25)",
+      "alumno['carrera']",
+      "alumno.get['nombre']"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Algoritmos",
+    "q": "En Python se necesita leer un archivo y garantizar que se cierre automáticamente al terminar el bloque, incluso si ocurre una excepción. ¿Qué mecanismo se debe utilizar?",
+    "a": [
+      "print()",
+      "with open()",
+      "input()",
+      "break",
+      "continue",
+      "range()"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Diagramas de flujo",
+    "q": "En un diagrama de flujo, ¿qué figura representa normalmente una decisión con alternativas como Sí y No?",
+    "a": [
+      "Óvalo",
+      "Rombo",
+      "Rectángulo",
+      "Paralelogramo",
+      "Flecha",
+      "Círculo de conexión"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Variables y operadores",
+    "q": "En pseudocódigo, ¿qué diferencia existe entre = y == en lenguajes que distinguen asignación y comparación?",
+    "a": [
+      "Ambos siempre significan multiplicación",
+      "= compara y == asigna",
+      "= asigna un valor y == compara igualdad",
+      "== concatena cadenas y = divide",
+      "= declara arreglos y == los ordena",
+      "No existe ninguna diferencia en ningún lenguaje"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Estructuras condicionales",
+    "q": "¿Qué estructura permite evaluar varias condiciones en orden y ejecutar solo el primer bloque verdadero?",
+    "a": [
+      "if / else if / else",
+      "for / next",
+      "while / do",
+      "try / catch",
+      "switch de archivos",
+      "return / break"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Bucles",
+    "q": "¿Cuándo conviene utilizar un bucle while?",
+    "a": [
+      "Cuando se conoce obligatoriamente el número exacto de repeticiones",
+      "Solo para recorrer matrices bidimensionales",
+      "Cuando la repetición depende de una condición que se evalúa antes de cada iteración",
+      "Únicamente para declarar funciones",
+      "Cuando se necesita ordenar datos automáticamente",
+      "Para reemplazar una variable por una constante"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Arreglos",
+    "q": "En muchos lenguajes, si un arreglo tiene 5 elementos y su índice comienza en cero, ¿cuál es el índice del último elemento?",
+    "a": [
+      "5",
+      "4",
+      "3",
+      "1",
+      "0",
+      "6"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Búsqueda",
+    "q": "¿Qué condición necesita la búsqueda binaria para funcionar correctamente?",
+    "a": [
+      "Que los datos estén ordenados según el criterio de búsqueda",
+      "Que todos los elementos sean cadenas",
+      "Que el arreglo tenga exactamente diez elementos",
+      "Que no existan números negativos",
+      "Que el arreglo esté duplicado",
+      "Que los datos estén almacenados en una pila"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Complejidad",
+    "q": "En el peor caso, ¿cuál es la complejidad temporal de una búsqueda lineal en una lista de n elementos?",
+    "a": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(2ⁿ)"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Ordenamiento",
+    "q": "¿Qué hace el algoritmo Bubble Sort en cada pasada típica?",
+    "a": [
+      "Selecciona siempre el elemento central",
+      "Compara elementos adyacentes e intercambia los que están en orden incorrecto",
+      "Divide la lista en dos mitades recursivas",
+      "Construye un árbol binario balanceado",
+      "Busca el elemento con una tabla hash",
+      "Elimina valores repetidos sin comparar"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Funciones",
+    "q": "¿Qué propósito cumple la instrucción return dentro de una función?",
+    "a": [
+      "Reiniciar el programa completo",
+      "Declarar una variable global",
+      "Finalizar la función y devolver un resultado al lugar de llamada",
+      "Repetir el último bucle",
+      "Imprimir todos los parámetros",
+      "Crear una nueva clase"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Recursividad",
+    "q": "¿Por qué una función recursiva necesita un caso base?",
+    "a": [
+      "Para convertir parámetros en variables globales",
+      "Para detener las llamadas recursivas cuando se alcanza una condición de terminación",
+      "Para ordenar los resultados automáticamente",
+      "Para evitar que la función reciba argumentos",
+      "Para ejecutar siempre dos llamadas",
+      "Para transformar la función en un bucle infinito"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Estructuras de datos",
+    "q": "¿Qué principio sigue una pila (stack)?",
+    "a": [
+      "FIFO: primero en entrar, primero en salir",
+      "LIFO: último en entrar, primero en salir",
+      "Acceso aleatorio obligatorio",
+      "Prioridad al elemento más pequeño",
+      "Orden alfabético",
+      "Inserción únicamente al final y eliminación al inicio"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Estructuras de datos",
+    "q": "¿Qué principio sigue una cola (queue) tradicional?",
+    "a": [
+      "LIFO",
+      "Orden inverso por defecto",
+      "FIFO: primero en entrar, primero en salir",
+      "Acceso exclusivo por índice",
+      "Eliminación aleatoria",
+      "Ordenamiento por prioridad siempre"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Complejidad",
+    "q": "¿Cuál suele ser la complejidad de dos bucles anidados que recorren cada uno n elementos?",
+    "a": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n²)",
+      "O(n log n)",
+      "O(2ⁿ)"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Lógica",
+    "q": "¿Cuándo es verdadera la expresión lógica A AND B?",
+    "a": [
+      "Cuando A es verdadera o B es verdadera",
+      "Cuando ambas condiciones son verdaderas",
+      "Cuando ambas condiciones son falsas",
+      "Cuando A es falsa y B verdadera",
+      "Siempre que A sea verdadera",
+      "Nunca"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Diseño de algoritmos",
+    "q": "¿Qué ventaja ofrece dividir un problema en funciones o módulos pequeños?",
+    "a": [
+      "Hace imposible reutilizar código",
+      "Elimina la necesidad de probar el programa",
+      "Facilita comprender, probar, mantener y reutilizar las partes del programa",
+      "Garantiza que el algoritmo tenga complejidad O(1)",
+      "Evita utilizar parámetros",
+      "Convierte automáticamente cualquier algoritmo en recursivo"
+    ],
+    "k": 2
+  }
+]
