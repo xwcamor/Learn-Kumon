@@ -1071,6 +1071,7 @@ class RoomController
                 ]),
                 'exam_attempts' => $attempts,
                 'participant_count' => $room->participants->pluck('user_id')->filter()->unique()->count(),
+                'submitted_participant_count' => $room->participants->whereNotNull('exam_submitted_at')->pluck('user_id')->filter()->unique()->count(),
                 'attempt_count' => $attempts->count(),
                 'active_participant_count' => $attempts->where('disqualified', false)->count(),
                 'leaderboard' => [],
