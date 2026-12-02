@@ -175,7 +175,7 @@ class ExamResultController
                 ? 'Tu intento fue anulado y no se asignó una nota.'
                 : 'Nota: ' . number_format($result['grade'], 2) . ' / ' . number_format($result['grade_max'], 2)
                     . "\nPorcentaje: " . number_format($result['percentage'], 2) . '%'
-                    . "\nEstado: ' . $result['status'];
+                    . "\nEstado: " . $result['status'];
 
             try {
                 Mail::raw(
