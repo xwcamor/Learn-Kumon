@@ -102,9 +102,9 @@ class ExamResultController
         $rooms->getCollection()->transform(function (GameRoom $room): GameRoom {
             if ($room->status === 'finished') {
                 $room->setAttribute('exam_status_label', 'Cerrado');
-            } elseif ($room->exam_opens_at && now()->lt($room->exam_opens_at)) {
+            } elseif ($room->exam_opens_at && now('UTC')->lt($room->exam_opens_at)) {
                 $room->setAttribute('exam_status_label', 'Programado');
-            } elseif ($room->exam_closes_at && now()->lt($room->exam_closes_at)) {
+            } elseif ($room->exam_closes_at && now('UTC')->lt($room->exam_closes_at)) {
                 $room->setAttribute('exam_status_label', 'Disponible');
             } else {
                 $room->setAttribute('exam_status_label', 'Sin horario');
@@ -128,7 +128,6 @@ class ExamResultController
     public function updateSchedule(Request $request, string $code): \Illuminate\Http\JsonResponse
     {
         $room = $this->room($code);
-        abort_if($room->status === 'finished', 409, 'Este examen ya está cerrado y no se puede reprogramar.');
 
         $data = $request->validate([
             'exam_opens_at' => ['required', 'date'],
@@ -147,6 +146,16 @@ class ExamResultController
             'exam_opens_at' => $opensAt,
             'exam_closes_at' => $closesAt,
         ])->save();
+
+        // Reprogramar con una fecha de cierre futura permite recuperar una sala
+        // que se cerró anticipadamente por el desfase de zona horaria.
+        if ($closesAt->greaterThan(now('UTC')) && $room->status === 'finished') {
+            $room->forceFill([
+                'status' => 'running',
+                'question_phase' => 'question',
+                'question_closed_at' => null,
+            ])->save();
+        }
 
         // Una sala antigua puede tener alumnos inscritos y seguir en lobby.
         // Al asignarle el horario, se activa el flujo individual de examen sin perder intentos.
