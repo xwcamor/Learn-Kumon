@@ -6,6 +6,7 @@
     <div id="game-app"
         class="game-shell"
         data-room-code="{{ $room->code }}"
+        data-mode="{{ $room->mode }}"
         data-background-url="{{ $room->quiz->background_path ? asset($room->quiz->background_path) : '' }}"
         data-exam-results-url="{{ route('exams.results', $room->code) }}"
         data-is-host="{{ $isHost ? '1' : '0' }}"
