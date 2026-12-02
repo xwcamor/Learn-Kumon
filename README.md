@@ -197,7 +197,7 @@ Si dos participantes terminan con el mismo puntaje, el ranking desempata primero
 
 ### Exámenes programados y calificaciones
 
-Al crear una sala en modo **Examen**, configura los campos **Disponible desde** y **Disponible hasta**. El horario se interpreta en `America/Lima`. Antes de la apertura, el alumno no puede iniciar; dentro del intervalo puede ingresar con su cuenta y comenzar su intento individual. No tiene que esperar a otros participantes ni al docente.
+Al crear una sala en modo **Examen**, configura los campos **Disponible desde** y **Disponible hasta**. El horario se interpreta en `America/Lima`. Al crear desde una plantilla, la aplicación genera una copia publicada, propiedad de la cuenta que programa el examen y marcada como no plantilla; la plantilla original no se modifica. El acceso rápido **Programar examen integral** preselecciona el banco integral de 20 preguntas y propone abrirlo de inmediato y cerrarlo hoy a las 17:00 (hora de Lima). Antes de la apertura, el alumno no puede iniciar; dentro del intervalo puede ingresar con su cuenta y comenzar su intento individual. No tiene que esperar a otros participantes ni al docente.
 
 Cada respuesta se guarda en el servidor y el siguiente enunciado aparece automáticamente. No se muestran claves correctas durante el intento y no se aplica bonificación por rapidez. Si el alumno completa todas las preguntas, su intento se entrega; si llega la hora de cierre, el examen deja de aceptar respuestas y las no contestadas se consideran pendientes.
 
