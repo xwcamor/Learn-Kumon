@@ -421,6 +421,19 @@ class ExamModeTest extends TestCase
             'exam_closes_at' => null,
         ]);
 
+        $student = User::factory()->create();
+        $room->participants()->create([
+            'user_id' => $student->id,
+            'display_name' => $student->name,
+            'avatar' => '🎓',
+            'session_token' => hash('sha256', Str::random(64)),
+            'score' => 0,
+            'joined_at' => now(),
+            'last_seen_at' => now(),
+            'exam_started_at' => now(),
+            'exam_current_index' => 0,
+        ]);
+
         $opensAt = now()->addMinutes(15)->format('Y-m-d\\TH:i');
         $closesAt = now()->addHours(5)->format('Y-m-d\\TH:i');
 
@@ -436,6 +449,8 @@ class ExamModeTest extends TestCase
 
         $this->assertSame($room->id, $updatedRoom->id);
         $this->assertSame($room->code, $updatedRoom->code);
+        $this->assertSame('running', $updatedRoom->status);
+        $this->assertSame(1, $updatedRoom->participants()->count());
         $this->assertSame(str_replace('T', ' ', $opensAt), $updatedRoom->exam_opens_at->format('Y-m-d H:i'));
         $this->assertSame(str_replace('T', ' ', $closesAt), $updatedRoom->exam_closes_at->format('Y-m-d H:i'));
     }
