@@ -384,11 +384,13 @@
     const finished = state.status === 'finished';
     const canEditQuiz = cfg.canEditQuiz === '1';
     const table = attempts.length
-      ? '<div class="exam-results-table-wrap"><table class="exam-results-table"><thead><tr><th>Alumno</th><th>Avance</th><th>Correctas</th><th>Nota provisional</th><th>Estado</th></tr></thead><tbody>' +
+      ? '<div class="exam-results-table-wrap"><table class="exam-results-table"><thead><tr><th>Alumno</th><th>Intento</th><th>Avance</th><th>Correctas</th><th>Nota del intento</th><th>Mejor nota</th><th>Estado</th></tr></thead><tbody>' +
         attempts.map(item => '<tr><td><strong>' + esc(item.name) + '</strong><br><small>' + esc(item.email || '') + '</small></td>' +
+          '<td>#' + Number(item.attempt_number || 1) + ' / ' + Number(item.attempt_limit || 1) + '<br><small>' + Number(item.attempts_used || 1) + ' usados</small></td>' +
           '<td>' + Number(item.progress || 0) + ' / ' + Number(state.total_questions || 0) + '</td>' +
           '<td>' + Number(item.correct_count || 0) + '</td>' +
-          '<td><strong>' + Number(item.grade || 0).toFixed(2) + ' / ' + Number(state.grade_max || 20).toFixed(2) + '</strong></td>' +
+          '<td>' + Number(item.grade || 0).toFixed(2) + ' / ' + Number(state.grade_max || 20).toFixed(2) + '</td>' +
+          '<td><strong>' + Number(item.best_grade || item.grade || 0).toFixed(2) + ' / ' + Number(state.grade_max || 20).toFixed(2) + '</strong></td>' +
           '<td>' + (item.disqualified ? 'Anulado' : (item.submitted ? 'Entregado' : (finished ? 'Cerrado por horario' : 'En curso'))) + '</td></tr>'
         ).join('') + '</tbody></table></div>'
       : '<p class="muted">Todavía no hay alumnos inscritos. Los estudiantes podrán comenzar cuando se abra el horario.</p>';
