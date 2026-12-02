@@ -14,6 +14,7 @@
   }
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
   const host = cfg.isHost === '1';
+  const isExam = cfg.mode === 'exam';
   const lockKeyboard = cfg.lockKeyboard === '1';
   const requireFullscreen = cfg.requireFullscreen === '1';
 
@@ -107,10 +108,7 @@
       '<p>' + esc(message || 'Tu intento fue anulado por salir de la pantalla completa demasiadas veces.') + '</p>' +
       '<div class="room-exit-counter">Salidas registradas: <strong>' +
       fullscreenExitCount + ' / ' + fullscreenExitLimit + '</strong></div>' +
-      (isExam && host ? '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver acta y enviar notas</a>' : '') +
-      (isExam && host ? '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver acta y enviar notas</a>' : '') +
-      (isExam && host ? '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver acta y enviar notas</a>' : '') +
-      (isExam && host ? '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver acta y enviar notas</a>' : '') +
+      (isExam && host ? '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver notas y resultados</a>' : '') +
       '<a class="btn btn-outline" href="/">Volver al inicio</a></section>';
   }
 
@@ -298,6 +296,11 @@
   }
 
   function renderLobby() {
+    if (isExam && host) {
+      renderExamHost();
+      return;
+    }
+
     stage.innerHTML = '<div class="lobby-grid"><section class="game-panel">' +
       '<div class="room-hero"><span>✦ SALA ABIERTA</span><h2>¡Que comience la diversión!</h2>' +
       '<p>Comparte el código o envía el enlace directo para que ingresen desde cualquier dispositivo.</p><div class="big-code">' + esc(state.code) +
@@ -361,6 +364,87 @@
     await refresh();
   }
 
+  function renderExamHost() {
+    const attempts = state.exam_attempts || [];
+    const opens = state.exam_opens_at ? new Date(state.exam_opens_at).toLocaleString('es-PE') : 'Sin configurar';
+    const closes = state.exam_closes_at ? new Date(state.exam_closes_at).toLocaleString('es-PE') : 'Sin configurar';
+    const available = Boolean(state.exam_available);
+    const finished = state.status === 'finished';
+    const table = attempts.length
+      ? '<div class="exam-results-table-wrap"><table class="exam-results-table"><thead><tr><th>Alumno</th><th>Avance</th><th>Correctas</th><th>Nota provisional</th><th>Estado</th></tr></thead><tbody>' +
+        attempts.map(item => '<tr><td><strong>' + esc(item.name) + '</strong><br><small>' + esc(item.email || '') + '</small></td>' +
+          '<td>' + Number(item.progress || 0) + ' / ' + Number(state.total_questions || 0) + '</td>' +
+          '<td>' + Number(item.correct_count || 0) + '</td>' +
+          '<td><strong>' + Number(item.grade || 0).toFixed(2) + ' / ' + Number(state.grade_max || 20).toFixed(2) + '</strong></td>' +
+          '<td>' + (item.disqualified ? 'Anulado' : (item.submitted ? 'Entregado' : (finished ? 'Cerrado por horario' : 'En curso'))) + '</td></tr>'
+        ).join('') + '</tbody></table></div>'
+      : '<p class="muted">Todavía no hay alumnos inscritos. Los estudiantes podrán comenzar cuando se abra el horario.</p>';
+
+    stage.innerHTML = '<div class="game-grid"><section class="game-panel">' +
+      '<span class="pill pill-purple">EXAMEN PROGRAMADO</span>' +
+      '<h1 class="question-title">Panel de supervisión</h1>' +
+      '<p class="muted">Cada alumno responde de manera independiente. Al guardar una respuesta, el sistema le muestra automáticamente la siguiente pregunta.</p>' +
+      '<div class="workspace-metrics">' +
+      '<div class="workspace-metric"><div><strong>' + Number(state.participant_count || 0) + '</strong><small>Inscritos</small></div></div>' +
+      '<div class="workspace-metric"><div><strong>' + attempts.filter(item => item.submitted).length + '</strong><small>Entregados</small></div></div>' +
+      '<div class="workspace-metric"><div><strong>' + Number(state.total_questions || 0) + '</strong><small>Preguntas</small></div></div></div>' +
+      '<div class="room-summary-line"><span>Disponible desde</span><strong>' + esc(opens) + '</strong></div>' +
+      '<div class="room-summary-line"><span>Disponible hasta</span><strong>' + esc(closes) + '</strong></div>' +
+      '<p class="notice ' + (finished ? 'notice-warning' : (available ? 'notice-info' : 'notice-warning')) + '">' +
+      (finished ? 'El examen está cerrado. Ya puedes revisar y exportar las calificaciones.' :
+        (available ? 'El examen está abierto. Los alumnos pueden ingresar con su cuenta.' :
+          (state.exam_opens_at && Date.now() < new Date(state.exam_opens_at).getTime()
+            ? 'El examen todavía no está disponible. Se abrirá en la fecha y hora indicadas.'
+            : 'El examen aún no está abierto. Revisa el horario configurado.'))) +
+      '</p>' +
+      '<div class="room-share-actions"><button class="btn btn-outline" type="button" data-copy-room-link>Copiar enlace para alumnos</button>' +
+      '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver notas y resultados</a></div>' +
+      (finished ? '' : '<div class="form-actions" style="margin-top:18px">' + postForm(cfg.finishUrl, 'Cerrar examen ahora', 'btn btn-danger-ghost') + '</div>') +
+      '<hr><h2>Seguimiento de alumnos</h2>' + table +
+      '</section><aside class="game-panel game-side"><h3>Acceso al examen</h3>' +
+      '<div class="big-code">' + esc(state.code) + '</div>' +
+      '<p class="muted">Comparte este código o el enlace. Cada alumno necesita iniciar sesión con su cuenta.</p>' +
+      '<p class="muted">La nota es proporcional a las respuestas correctas y se calcula sobre ' + Number(state.grade_max || 20).toFixed(2) + ' puntos.</p></aside></div>';
+  }
+
+  function renderExamQuestion() {
+    const question = state.question;
+    if (!question) return renderLobby();
+
+    const total = Number(state.total_questions || 0);
+    const current = Number(state.current_index || 0) + 1;
+    const isMultiple = question.type === 'multiple_choice';
+    const progress = total > 0 ? Math.min(100, ((current - 1) / total) * 100) : 0;
+    const closes = state.exam_closes_at
+      ? new Date(state.exam_closes_at).toLocaleString('es-PE')
+      : 'el cierre del examen';
+
+    const choices = (question.options || []).map((option, index) => {
+      const selected = selectedMultiple.has(Number(option.id));
+      return '<button class="game-answer ' + (selected ? 'selected' : '') + '" data-option="' + option.id +
+        '" aria-pressed="' + selected + '"><span class="answer-letter">' +
+        String.fromCharCode(65 + index) + '</span>' + esc(option.text) + '</button>';
+    }).join('');
+
+    stage.innerHTML = '<div class="game-grid"><section class="game-panel exam-paper">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">' +
+      '<span class="pill pill-purple">EXAMEN INDIVIDUAL</span>' +
+      '<span class="muted">Pregunta ' + current + ' de ' + total + '</span></div>' +
+      '<div class="performance-bar" style="margin:16px 0"><span class="performance-correct" style="width:' + progress + '%"></span></div>' +
+      '<h2 class="question-title">' + esc(question.text) + '</h2>' +
+      questionMedia(question) +
+      (isMultiple ? '<p class="helper-text">Selecciona todas las alternativas que consideres correctas y pulsa Registrar respuesta.</p>' : '<p class="helper-text">Selecciona una alternativa. La siguiente pregunta aparecerá automáticamente.</p>') +
+      '<div class="answer-grid">' + choices + '</div>' +
+      (isMultiple ? '<button class="btn btn-primary btn-block" type="button" data-submit-multiple style="margin-top:16px">Registrar respuesta y continuar</button>' : '') +
+      '<p id="answer-feedback" class="notice notice-info" style="margin-top:16px">' +
+      (feedbackText || ('Al registrar tu respuesta, avanzarás automáticamente. El examen cierra el ' + esc(closes) + '.')) + '</p>' +
+      '</section><aside class="game-panel game-side"><h3>Tu examen</h3>' +
+      '<div class="room-summary-line"><span>Progreso</span><strong>' + current + ' / ' + total + '</strong></div>' +
+      '<div class="room-summary-line"><span>Respuestas registradas</span><strong>' + Number(state.current_index || 0) + '</strong></div>' +
+      '<div class="room-summary-line"><span>Cierre del examen</span><strong>' + esc(closes) + '</strong></div>' +
+      '<p class="muted">No se mostrarán las respuestas correctas durante la evaluación. Tu calificación aparecerá cuando entregues el examen o termine el horario.</p></aside></div>';
+  }
+
   function questionMedia(question) {
     let media = '';
     if (question.image_url) {
@@ -382,6 +466,11 @@
   }
 
   function renderQuestion() {
+    if (isExam && !host) {
+      renderExamQuestion();
+      return;
+    }
+
     const question = state.question;
     if (!question) return renderLobby();
 
@@ -638,6 +727,7 @@
       const rosterKey = JSON.stringify({
         participants: next.participants || [],
         leaderboard: next.leaderboard || [],
+        examAttempts: next.exam_attempts || [],
       });
       const previousPhaseKey = lastStateKey.split(':').slice(0, 3).join(':');
       const screenChanged = screenKey !== lastStateKey;
@@ -682,13 +772,14 @@
       fullscreenGateVisible = false;
 
       if (screenChanged || leftFullscreenGate || (next.status === 'lobby' && rosterChanged)) {
-        if (next.status === 'finished' || next.phase === 'finished') renderFinished();
+        if (next.mode === 'exam' && host) renderExamHost();
+        else if (next.status === 'finished' || next.phase === 'finished' || next.participant_completed) renderFinished();
         else if (next.status === 'lobby') renderLobby();
         else if (next.phase === 'reveal') renderReveal();
         else renderQuestion();
       } else if (rosterChanged) {
-        // Actualiza clasificación y participantes sin reconstruir las respuestas.
-        updateSidePanel();
+        if (next.mode === 'exam' && host) renderExamHost();
+        else updateSidePanel();
       }
 
       lastStateKey = screenKey;
