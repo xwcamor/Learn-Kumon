@@ -180,6 +180,55 @@ class ExamModeTest extends TestCase
         $this->assertAuthenticated();
     }
 
+    public function test_scheduled_exam_uses_a_teacher_owned_non_template_copy(): void
+    {
+        [$host, $sourceRoom, $question] = $this->makeExamRoom('lobby');
+        $sourceQuiz = $sourceRoom->quiz()->firstOrFail();
+        $sourceQuiz->update([
+            'title' => 'EXAMEN INTEGRAL — 4 CURSOS (20 PREGUNTAS, NOTA 0 A 20)',
+            'is_template' => true,
+        ]);
+
+        $opensAt = now()->format('Y-m-d\\TH:i');
+        $closesAt = now()->addHours(4)->format('Y-m-d\\TH:i');
+
+        $this->actingAs($host)->post(route('rooms.store'), [
+            'quiz_id' => $sourceQuiz->id,
+            'title' => 'Examen integral de 4 cursos',
+            'visibility' => 'private',
+            'max_players' => 50,
+            'fullscreen_exit_limit' => 3,
+            'mode' => 'exam',
+            'grade_max' => 20,
+            'exam_opens_at' => $opensAt,
+            'exam_closes_at' => $closesAt,
+        ])->assertSessionHasNoErrors();
+
+        $scheduledRoom = GameRoom::query()
+            ->where('host_id', $host->id)
+            ->where('title', 'Examen integral de 4 cursos')
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertNotSame($sourceQuiz->id, $scheduledRoom->quiz_id);
+        $this->assertDatabaseHas('quizzes', [
+            'id' => $scheduledRoom->quiz_id,
+            'user_id' => $host->id,
+            'is_template' => false,
+            'is_published' => true,
+        ]);
+        $this->assertSame(
+            $sourceQuiz->questions()->count(),
+            Quiz::findOrFail($scheduledRoom->quiz_id)->questions()->count()
+        );
+        $this->assertDatabaseHas('quizzes', [
+            'id' => $sourceQuiz->id,
+            'is_template' => true,
+        ]);
+        $this->assertSame('exam', $scheduledRoom->mode);
+        $this->assertSame(20.0, (float) $scheduledRoom->grade_max);
+    }
+
     public function test_exam_answers_advance_only_the_submitting_students_question_index(): void
     {
         [$host, $room, $firstQuestion, $firstCorrect] = $this->makeExamRoom('running');
