@@ -15,11 +15,35 @@ class QuizController
 {
     public function index(): View
     {
-        $user=Auth::user();
-        $quizzes=Quiz::withCount('questions')
-            ->when(($user->role ?? '') !== 'admin', fn($q)=>$q->where(fn($s)=>$s->where('user_id',$user->id)->orWhere('is_template',true)))
-            ->latest()->paginate(12);
-        return view('quizzes.index',compact('quizzes'));
+        $user = Auth::user();
+        $isManager = in_array($user->role ?? '', ['admin', 'teacher'], true);
+
+        $quizzes = Quiz::query()
+            ->with(['user'])
+            ->withCount('questions')
+            ->where('is_template', false)
+            ->where(function ($query) use ($user, $isManager): void {
+                $query->where('user_id', $user->id);
+                if ($isManager) {
+                    $query->orWhere('is_shared', true);
+                }
+            })
+            ->latest()
+            ->paginate(12);
+
+        $templates = Quiz::query()
+            ->withCount('questions')
+            ->where('is_template', true)
+            ->where(function ($query) use ($isManager): void {
+                $query->where('purpose', 'quiz');
+                if ($isManager) {
+                    $query->orWhere('purpose', 'exam');
+                }
+            })
+            ->orderBy('purpose')
+            ->get();
+
+        return view('quizzes.index', compact('quizzes', 'templates', 'isManager'));
     }
 
     public function create(): View { return view('quizzes.create'); }
@@ -34,6 +58,9 @@ class QuizController
         ]);
         unset($data['background']);
         $data['user_id']=Auth::id();
+        $data['purpose']='quiz';
+        $data['is_shared']=false;
+        $data['is_template']=false;
         $data['randomize_questions']=$request->boolean('randomize_questions');
         $data['randomize_answers']=$request->boolean('randomize_answers');
         $data['is_published']=false;
@@ -75,10 +102,14 @@ class QuizController
 
     public function duplicate(Quiz $quiz): RedirectResponse
     {
+        $role = Auth::user()->role ?? '';
+        $isManager = in_array($role, ['admin', 'teacher'], true);
+        $canUseTemplate = $quiz->is_template
+            && ($quiz->purpose !== 'exam' || $isManager);
+        $canUseSharedBank = $quiz->is_shared && $isManager;
+
         abort_unless(
-            $quiz->user_id === Auth::id() ||
-            $quiz->is_template ||
-            (Auth::user()->role ?? '') === 'admin',
+            $quiz->user_id === Auth::id() || $canUseTemplate || $canUseSharedBank || $role === 'admin',
             403
         );
 
@@ -94,6 +125,8 @@ class QuizController
                 'randomize_answers' => $quiz->randomize_answers,
                 'is_published' => false,
                 'is_template' => false,
+                'purpose' => $quiz->purpose === 'exam' ? 'exam' : 'quiz',
+                'is_shared' => false,
                 'background_path' => $this->duplicateMediaPath($quiz->background_path, 'media/backgrounds'),
             ]);
 
@@ -126,7 +159,7 @@ class QuizController
         });
 
         return redirect()->route('quizzes.edit', $copy)
-            ->with('success', 'Se creó una copia editable. El cuestionario original no fue modificado.');
+            ->with('success', 'Se creó una copia editable. El original compartido o la plantilla permanecen intactos.');
     }
 
     private function duplicateMediaPath(?string $path, string $directory): ?string
@@ -172,7 +205,7 @@ class QuizController
     public function destroy(Quiz $quiz): RedirectResponse
     {
         abort_unless($quiz->user_id===Auth::id() || (Auth::user()->role ?? '')==='admin',403);
-        abort_if($quiz->is_template,403,'La plantilla de demostración está protegida.');
+        abort_if($quiz->is_template || $quiz->is_shared,403,'Los bancos compartidos y las plantillas institucionales están protegidos.');
         $quiz->delete();
         return back()->with('success','Cuestionario eliminado.');
     }
