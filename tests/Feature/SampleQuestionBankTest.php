@@ -23,6 +23,7 @@ class SampleQuestionBankTest extends TestCase
     public function test_integrated_four_course_quiz_has_twenty_questions_and_six_options_each(): void
     {
         $this->seed();
+        $this->seed(\Database\Seeders\KahootDemoSeeder::class);
 
         $quiz = \\App\\Models\\Quiz::where(
             'title',
