@@ -20,10 +20,12 @@ Learn Fun permite crear cuestionarios, diseñar preguntas, abrir salas públicas
 - Cuatro bancos por curso: Oracle Database, Algoritmos, Sistemas Operativos y Frontend Developer Web, cada uno con 20 preguntas y seis alternativas.
 - Una evaluación final mixta de 20 preguntas, con cinco preguntas tomadas de cada banco de curso.
 - Un banco para examen formal de 20 preguntas que reutiliza exactamente las mismas preguntas de la evaluación final; no agrega preguntas nuevas.
-- Los cuestionarios propios siguen siendo editables después de publicarse; la plantilla compartida se puede duplicar para personalizarla sin afectar el original.
+- Tres perfiles: **Administrador**, **Profesor** y **Estudiante**. El administrador asigna profesores desde **Usuarios**; el estudiante puede crear y editar cuestionarios, pero no crear salas ni programar exámenes.
+- Dos plantillas base reales y vacías: **QUIZ** (turquesa) y **EXAMEN** (violeta). Los bancos de `camorales@senati.pe` se muestran aparte como **recursos institucionales compartidos**, no como plantillas.
+- Los profesores crean salas y programan exámenes con bancos propios o copias de bancos institucionales. La plantilla original compartida no se modifica.
 - Salas públicas y privadas con interfaz de invitación y enlace directo para compartir.
-- Modo examen programable con fecha y hora de apertura y cierre (zona horaria Lima), ingreso con cuenta y avance independiente por estudiante; cada respuesta registrada abre automáticamente su siguiente pregunta.
-- En el modo examen no hay temporizador ni revelación de respuestas al estilo Kahoot. El intento se cierra al entregar todas las preguntas o al alcanzar la hora de cierre; las preguntas sin responder cuentan como pendientes.
+- Modo examen programable con fecha y hora de apertura y cierre (zona horaria Lima), ingreso con cuenta y avance independiente por estudiante; cada respuesta registrada abre automáticamente su siguiente pregunta. Laravel y MySQL almacenan los instantes en UTC y la interfaz captura/muestra la hora de Lima.
+- En el modo examen no hay temporizador ni revelación de respuestas al estilo Kahoot. El profesor permite de 1 a 5 intentos por alumno; cada intento queda separado y el acta, la exportación y el correo conservan automáticamente la **nota más alta**. Al llegar la hora de cierre se bloquean nuevas respuestas; las preguntas sin responder cuentan como pendientes.
 - Panel **Exámenes y calificaciones** para monitorear avances, notas provisionales, entregas y resultados finales; exportación CSV y envío de calificaciones por correo al cerrar el examen.
 - Modo evaluación configurable por sala: bloqueo de teclado dentro de la página, pantalla completa obligatoria y límite de salidas por participante (1, 2, 3 o 5).
 - Registro de salidas y anulación del intento al alcanzar el límite configurado.
@@ -103,10 +105,10 @@ El catálogo público `database/seeders/data/cuentas_senati.json` crea una cuent
 
 | Perfil | Usuario | Clave inicial |
 |---|---|---|
-| Docente | `camorales@senati.pe` | `1234567891` |
+| Administrador | `camorales@senati.pe` | `1234567891` |
 | Estudiante | Su correo SENATI | Su ID de estudiante, incluidos los ceros iniciales |
 
-Los IDs se almacenan como texto en `users.student_id`; no se rellenan ni se fuerzan a diez dígitos. **El repositorio es público, por lo que los nombres, correos, IDs y claves iniciales del catálogo también son públicos.** El seeder vuelve a establecer esas claves cuando se ejecuta `db:seed`; cambia este mecanismo antes de usar el sistema con información o resultados que deban permanecer privados.
+Los IDs se almacenan como texto en `users.student_id`; no se rellenan ni se fuerzan a diez dígitos. Las 20 cuentas SENATI comienzan como **Estudiante**. El administrador puede promover cualquiera a **Profesor** desde **Panel → Usuarios**; esa promoción se conserva al volver a ejecutar `INSTALAR.bat`. **El repositorio es público, por lo que los nombres, correos, IDs y claves iniciales del catálogo también son públicos.** El seeder vuelve a establecer esas claves cuando se ejecuta `db:seed`; cambia este mecanismo antes de usar el sistema con información o resultados que deban permanecer privados.
 
 ## Reparar o actualizar la base de datos
 
@@ -129,7 +131,7 @@ php artisan db:seed --force
 php scripts\verify-database.php
 ```
 
-Quedan publicadas seis plantillas: cuatro bancos de 20 preguntas por curso, una evaluación final mixta y un examen formal. La evaluación y el examen contienen las mismas 20 preguntas (cinco por curso), con seis alternativas por pregunta. Para programar el último como examen, crea una sala con el modo **Examen**, deja la nota máxima en **20** y define la fecha/hora de apertura y cierre. Los alumnos ingresan con su cuenta y cada uno avanza de forma independiente al registrar sus respuestas. El modo **Partida** conserva el flujo Kahoot.
+Quedan publicados seis **bancos institucionales compartidos**: cuatro bancos de 20 preguntas por curso, una evaluación final mixta y un examen formal. No son plantillas: pertenecen a `camorales@senati.pe`. Además, existen dos plantillas base vacías, una **QUIZ** y otra **EXAMEN**. La evaluación final y el examen institucional contienen las mismas 20 preguntas (cinco por curso), con seis alternativas por pregunta. El profesor crea una copia propia del banco institucional antes de programar el examen, establece la nota máxima en **20**, configura la disponibilidad y el número de intentos. Los alumnos ingresan con su cuenta y cada uno avanza de forma independiente al registrar sus respuestas. El modo **Partida** conserva el flujo Kahoot.
 
 ## Actualizar una instalación existente
 
@@ -197,7 +199,7 @@ Si dos participantes terminan con el mismo puntaje, el ranking desempata primero
 
 ### Exámenes programados y calificaciones
 
-Al crear una sala en modo **Examen**, configura los campos **Disponible desde** y **Disponible hasta**. El horario se interpreta en `America/Lima`. Al crear desde una plantilla, la aplicación genera una copia publicada, propiedad de la cuenta que programa el examen y marcada como no plantilla; la plantilla original no se modifica. El acceso rápido **Programar examen integral** preselecciona el banco integral de 20 preguntas y propone abrirlo de inmediato y cerrarlo hoy a las 17:00 (hora de Lima). Antes de la apertura, el alumno no puede iniciar; dentro del intervalo puede ingresar con su cuenta y comenzar su intento individual. No tiene que esperar a otros participantes ni al docente. Si una sala antigua creada hoy por la cuenta docente aún tiene ambas fechas vacías, el instalador le asigna el horario desde el momento de la reparación hasta las 17:00; otros horarios se pueden corregir desde el **Panel de supervisión**, en **Guardar horario**. Desde ese panel también se abre el cuestionario asociado para editar sus preguntas. El banco se bloquea después de la primera respuesta registrada para proteger los intentos; antes de eso, los cambios actualizan el orden de preguntas y alternativas de la sala.
+Al crear una sala en modo **Examen**, configura **Disponible desde**, **Disponible hasta** y **Cantidad de intentos permitidos** (1 a 5). El horario se captura e interpreta en `America/Lima`; la aplicación almacena y compara internamente los instantes en UTC. No se necesita una zona horaria por usuario. Al crear desde una plantilla, la aplicación genera una copia publicada, propiedad de la cuenta que programa el examen y marcada como no plantilla; la plantilla original no se modifica. El acceso rápido **Programar examen integral** preselecciona el banco integral de 20 preguntas y propone abrirlo de inmediato y cerrarlo hoy a las 17:00 (hora de Lima). Antes de la apertura, el alumno no puede iniciar; dentro del intervalo puede ingresar con su cuenta y comenzar su intento individual. No tiene que esperar a otros participantes ni al docente. Si una sala antigua creada hoy por la cuenta docente aún tiene ambas fechas vacías, el instalador le asigna el horario desde el momento de la reparación hasta las 17:00; otros horarios se pueden corregir desde el **Panel de supervisión**, en **Guardar horario**. Desde ese panel también se abre el cuestionario asociado para editar sus preguntas. El banco se bloquea después de la primera respuesta registrada para proteger los intentos; antes de eso, los cambios actualizan el orden de preguntas y alternativas de la sala. Si el horario antiguo quedó mal convertido, el instalador repara automáticamente los exámenes de hoy afectados por el cierre de las 17:00 interpretado como UTC; el docente también puede corregir el horario y reabrir la misma sala desde el panel.
 
 Cada respuesta se guarda en el servidor y el siguiente enunciado aparece automáticamente. No se muestran claves correctas durante el intento y no se aplica bonificación por rapidez. Si el alumno completa todas las preguntas, su intento se entrega; si llega la hora de cierre, el examen deja de aceptar respuestas y las no contestadas se consideran pendientes.
 
