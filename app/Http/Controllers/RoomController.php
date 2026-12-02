@@ -54,6 +54,11 @@ class RoomController
             'grade_max'=>['required','numeric','min:1','max:1000'],
         ]);
         $quiz=Quiz::with('questions.options')->findOrFail($data['quiz_id']);
+        $isOfficialExam = $quiz->title === 'EXAMEN INTEGRAL — 4 CURSOS (20 PREGUNTAS, NOTA 0 A 20)';
+        if ($isOfficialExam) {
+            $data['mode'] = 'exam';
+            $data['grade_max'] = 20;
+        }
         abort_unless($quiz->is_published,403);
         abort_unless($quiz->user_id===Auth::id() || $quiz->is_template || (Auth::user()->role ?? '')==='admin',403);
         abort_if($quiz->questions->isEmpty(),422,'Agrega preguntas antes de crear una sala.');
@@ -74,7 +79,7 @@ class RoomController
             'require_fullscreen'=>$request->boolean('require_fullscreen'),
             'fullscreen_exit_limit'=>$request->boolean('require_fullscreen') ? (int)$data['fullscreen_exit_limit'] : 3,
             'mode'=>$data['mode'],
-            'grade_max'=>$data['mode']==='exam' ? $data['grade_max'] : 20,
+            'grade_max'=>$data['mode']==='exam' ? ($isOfficialExam ? 20 : $data['grade_max']) : 20,
             'status'=>'lobby','question_phase'=>'question',
             'current_question_index'=>0,'question_order'=>$questionIds,'option_orders'=>$optionOrders,
         ]);
