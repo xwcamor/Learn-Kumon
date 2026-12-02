@@ -530,8 +530,9 @@ class RoomController
         abort_if($participant->is_disqualified, 403, 'Tu intento fue anulado por superar el limite de salidas de pantalla completa.');
 
         $data = $request->validate([
-            // question_id is optional for compatibility with already-open tabs using an older JS bundle.
-            'question_id' => ['sometimes', 'nullable', 'integer', 'exists:questions,id'],
+            'question_id' => $room->mode === 'exam'
+                ? ['required', 'integer', 'exists:questions,id']
+                : ['sometimes', 'nullable', 'integer', 'exists:questions,id'],
             'option_ids' => ['required', 'array', 'min:1', 'max:6'],
             'option_ids.*' => ['required', 'integer', 'distinct', 'exists:question_options,id'],
         ]);
@@ -541,6 +542,10 @@ class RoomController
             ->sort()
             ->values();
         $requestedQuestionId = isset($data['question_id']) ? (int) $data['question_id'] : null;
+
+        if ($room->mode === 'exam') {
+            return $this->answerExam($room, $participant, (int) $requestedQuestionId, $selected);
+        }
 
         $result = DB::transaction(function () use ($room, $participant, $requestedQuestionId, $selected) {
             // Shared room lock allows different students to answer concurrently, while
@@ -649,6 +654,89 @@ class RoomController
         }
 
         return response()->json($result);
+    }
+
+    private function answerExam(GameRoom $room, GameParticipant $participant, int $questionId, $selected): JsonResponse
+    {
+        $result = DB::transaction(function () use ($room, $participant, $questionId, $selected): array {
+            $lockedRoom = GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+            $lockedParticipant = GameParticipant::whereKey($participant->id)->lockForUpdate()->firstOrFail();
+
+            abort_if($lockedParticipant->is_disqualified, 403, 'Tu intento fue anulado por superar el limite de salidas de pantalla completa.');
+
+            $existing = GameAnswer::where('game_room_id', $lockedRoom->id)
+                ->where('game_participant_id', $lockedParticipant->id)
+                ->where('question_id', $questionId)
+                ->first();
+
+            if ($existing) {
+                return [
+                    'saved' => true,
+                    'already_saved' => true,
+                    'completed' => (bool) $lockedParticipant->exam_submitted_at,
+                    'next_index' => (int) $lockedParticipant->exam_current_index,
+                ];
+            }
+
+            abort_unless($lockedRoom->status === 'running', 409, 'El examen no está abierto para recibir respuestas.');
+            abort_if(
+                $lockedRoom->exam_closes_at && now()->greaterThanOrEqualTo($lockedRoom->exam_closes_at),
+                409,
+                'El horario disponible para este examen terminó.'
+            );
+            abort_if($lockedParticipant->exam_submitted_at, 409, 'Ya entregaste este examen.');
+
+            $activeQuestionId = (int) ($lockedRoom->question_order[$lockedParticipant->exam_current_index] ?? 0);
+            abort_unless($activeQuestionId > 0, 409, 'No quedan preguntas pendientes.');
+            abort_unless($activeQuestionId === $questionId, 409, 'La pregunta cambió. Espera la sincronización del examen.');
+
+            $question = Question::with('options')->findOrFail($questionId);
+            $validIds = $question->options->pluck('id')->map(fn ($value) => (int) $value)->sort()->values();
+            abort_unless($selected->diff($validIds)->isEmpty(), 422, 'Alternativa no válida para esta pregunta.');
+
+            $correct = $question->options
+                ->where('is_correct', true)
+                ->pluck('id')
+                ->map(fn ($value) => (int) $value)
+                ->sort()
+                ->values();
+            $isCorrect = $selected->values()->all() === $correct->values()->all();
+
+            GameAnswer::create([
+                'game_room_id' => $lockedRoom->id,
+                'game_participant_id' => $lockedParticipant->id,
+                'question_id' => $questionId,
+                'selected_option_ids' => $selected->all(),
+                'is_correct' => $isCorrect,
+                'points_awarded' => 0,
+                'response_time_ms' => $lockedParticipant->exam_started_at
+                    ? (int) $lockedParticipant->exam_started_at->diffInMilliseconds(now())
+                    : 0,
+                'answered_at' => now(),
+            ]);
+
+            $nextIndex = (int) $lockedParticipant->exam_current_index + 1;
+            $completed = $nextIndex >= count($lockedRoom->question_order ?? []);
+
+            $lockedParticipant->forceFill([
+                'exam_current_index' => $nextIndex,
+                'exam_submitted_at' => $completed ? now() : null,
+            ])->save();
+
+            return [
+                'saved' => true,
+                'already_saved' => false,
+                'is_correct' => null,
+                'points_awarded' => 0,
+                'completed' => $completed,
+                'next_index' => $nextIndex,
+            ];
+        });
+
+        return response()->json($result + [
+            'is_correct' => null,
+            'points_awarded' => 0,
+        ]);
     }
 
     public function start(string $code): RedirectResponse
