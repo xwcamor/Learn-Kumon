@@ -769,7 +769,7 @@
         examOpensAt: next.exam_opens_at,
         examClosesAt: next.exam_closes_at,
       });
-      const previousPhaseKey = lastStateKey.split(':').slice(0, 3).join(':');
+      const previousPhaseKey = lastStateKey.split(':').slice(0, 4).join(':');
       const screenChanged = screenKey !== lastStateKey;
       const rosterChanged = rosterKey !== lastRosterKey;
 
@@ -814,11 +814,13 @@
       if (screenChanged || leftFullscreenGate || (next.status === 'lobby' && rosterChanged)) {
         if (next.mode === 'exam' && host) renderExamHost();
         else if (next.status === 'finished' || next.phase === 'finished' || next.participant_completed) renderFinished();
+        else if (next.mode === 'exam' && !host) renderQuestion();
         else if (next.status === 'lobby') renderLobby();
         else if (next.phase === 'reveal') renderReveal();
         else renderQuestion();
       } else if (rosterChanged) {
         if (next.mode === 'exam' && host) renderExamHost();
+        else if (next.mode === 'exam' && !host) renderQuestion();
         else updateSidePanel();
       }
 
