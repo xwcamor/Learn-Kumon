@@ -6,8 +6,12 @@ use Illuminate\Support\Facades\DB;
 return new class extends Migration {
     public function up(): void
     {
-        // Normalize MySQL TIMESTAMP values before converting them to DATETIME.
-        // The displayed schedule is Lima local time, but all persisted values are UTC.
+        // SQLite already stores these values as plain date strings; MySQL TIMESTAMP
+        // needs an explicit UTC session before converting to timezone-neutral DATETIME.
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
         DB::statement("SET time_zone = '+00:00'");
         DB::statement(
             'ALTER TABLE game_rooms ' .
@@ -18,6 +22,10 @@ return new class extends Migration {
 
     public function down(): void
     {
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
         DB::statement("SET time_zone = '+00:00'");
         DB::statement(
             'ALTER TABLE game_rooms ' .
