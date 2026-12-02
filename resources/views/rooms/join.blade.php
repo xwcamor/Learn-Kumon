@@ -28,15 +28,15 @@
             @if ($room->mode === 'exam')
                 <div class="room-join-status" style="display:block;text-align:left">
                     <strong>Horario del examen</strong>
-                    <small style="display:block;margin-top:8px">Desde: {{ $room->exam_opens_at?->format('d/m/Y H:i') ?? 'No configurado' }}</small>
-                    <small style="display:block">Hasta: {{ $room->exam_closes_at?->format('d/m/Y H:i') ?? 'No configurado' }}</small>
+                    <small style="display:block;margin-top:8px">Desde: {{ $room->exam_opens_at?->copy()->timezone('America/Lima')->format('d/m/Y H:i') ?? 'No configurado' }}</small>
+                    <small style="display:block">Hasta: {{ $room->exam_closes_at?->copy()->timezone('America/Lima')->format('d/m/Y H:i') ?? 'No configurado' }}</small>
                     <small style="display:block;margin-top:8px">Zona horaria: Lima, Perú</small>
                 </div>
                 @unless ($examAvailable)
                     <p class="notice notice-warning">
-                        @if ($room->status === 'finished' || ($room->exam_closes_at && now()->greaterThanOrEqualTo($room->exam_closes_at)))
+                        @if ($room->status === 'finished' || ($room->exam_closes_at && now('UTC')->greaterThanOrEqualTo($room->exam_closes_at)))
                             El plazo para rendir este examen ya terminó.
-                        @elseif ($room->exam_opens_at && now()->lt($room->exam_opens_at))
+                        @elseif ($room->exam_opens_at && now('UTC')->lt($room->exam_opens_at))
                             El examen todavía no está disponible. Podrás ingresar desde la fecha y hora indicadas.
                         @else
                             El examen no está disponible en este momento.
