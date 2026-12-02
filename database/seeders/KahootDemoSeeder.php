@@ -175,7 +175,8 @@ class KahootDemoSeeder extends Seeder
 
                 $user->forceFill([
                     'name' => $fullName,
-                    'role' => 'student',
+                    // Preserve a teacher promotion made by the administrator.
+                    'role' => in_array($user->role, ['admin', 'teacher'], true) ? $user->role : 'student',
                     'student_id' => $studentId,
                 ])->save();
             }
