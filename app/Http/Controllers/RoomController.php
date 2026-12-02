@@ -28,10 +28,18 @@ class RoomController
 
     public function create(): View
     {
-        $user=Auth::user();
-        $quizzes=Quiz::query()->where('is_published',true)
-            ->when(($user->role ?? '')!=='admin',fn($q)=>$q->where(fn($s)=>$s->where('user_id',$user->id)->orWhere('is_template',true)))
-            ->withCount('questions')->having('questions_count','>',0)->orderBy('title')->get();
+        $user = Auth::user();
+        abort_unless(in_array($user->role ?? '', ['admin', 'teacher'], true), 403);
+
+        $quizzes = Quiz::query()
+            ->where('is_published', true)
+            ->where('is_template', false)
+            ->where(fn ($query) => $query->where('user_id', $user->id)->orWhere('is_shared', true))
+            ->withCount('questions')
+            ->having('questions_count', '>', 0)
+            ->orderBy('purpose')
+            ->orderBy('title')
+            ->get();
 
         $quizzes->each(function ($quiz) use ($user) {
             $quiz->setAttribute(
@@ -45,6 +53,8 @@ class RoomController
 
     public function store(Request $request): RedirectResponse
     {
+        abort_unless(in_array(Auth::user()->role ?? '', ['admin', 'teacher'], true), 403);
+
         $data=$request->validate([
             'quiz_id'=>['required','integer','exists:quizzes,id'],'title'=>['required','string','max:120'],
             'visibility'=>['required','in:public,private'],'password'=>['nullable','string','min:4','max:64'],
@@ -54,19 +64,23 @@ class RoomController
             'fullscreen_exit_limit'=>['required','integer','in:1,2,3,5'],
             'mode'=>['required','in:game,exam'],
             'grade_max'=>['required','numeric','min:1','max:1000'],
+            'exam_attempt_limit'=>['required_if:mode,exam','nullable','integer','min:1','max:5'],
             'exam_opens_at'=>['required_if:mode,exam','nullable','date'],
             'exam_closes_at'=>['required_if:mode,exam','nullable','date','after:exam_opens_at'],
         ]);
         $quiz=Quiz::with('questions.options')->findOrFail($data['quiz_id']);
-        $isOfficialExam = $quiz->title === 'EXAMEN INTEGRAL — 4 CURSOS (20 PREGUNTAS, NOTA 0 A 20)';
+        $isOfficialExam = $quiz->purpose === 'exam'
+            || $quiz->title === 'EXAMEN INTEGRAL — 4 CURSOS (20 PREGUNTAS, NOTA 0 A 20)';
         if ($isOfficialExam) {
             $data['mode'] = 'exam';
             $data['grade_max'] = 20;
         }
 
-        abort_unless($quiz->is_published, 403);
+        abort_unless($quiz->is_published && ! $quiz->is_template, 403);
         abort_unless(
-            $quiz->user_id === Auth::id() || $quiz->is_template || (Auth::user()->role ?? '') === 'admin',
+            $quiz->user_id === Auth::id()
+                || ($quiz->is_shared && in_array(Auth::user()->role ?? '', ['admin', 'teacher'], true))
+                || (Auth::user()->role ?? '') === 'admin',
             403
         );
         abort_if($quiz->questions->isEmpty(), 422, 'Agrega preguntas antes de crear una sala.');
@@ -154,6 +168,7 @@ class RoomController
             'fullscreen_exit_limit'=>$request->boolean('require_fullscreen') ? (int)$data['fullscreen_exit_limit'] : 3,
             'mode'=>$data['mode'],
             'grade_max'=>$data['mode']==='exam' ? ($isOfficialExam ? 20 : $data['grade_max']) : 20,
+            'exam_attempt_limit'=>$data['mode']==='exam' ? (int) ($data['exam_attempt_limit'] ?? 1) : 1,
             'exam_opens_at'=>$examOpensAt,
             'exam_closes_at'=>$examClosesAt,
             'status'=>'lobby','question_phase'=>'question',
