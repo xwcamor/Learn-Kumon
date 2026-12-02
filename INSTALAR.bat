@@ -4,6 +4,42 @@ title Learn Fun - Preparar Laravel 13 en la carpeta principal
 
 set "ROOT=%~dp0"
 set "TEMP_PROJECT="
+set "ACCOUNT_FILE=%ROOT%database\seeders\data\cuentas_senati.local.json"
+set "ACCOUNT_ROOT_FILE=%ROOT%cuentas_senati.local.json"
+
+REM Aceptar el JSON descargado junto a INSTALAR.bat y moverlo a su ubicacion privada.
+if not exist "%ACCOUNT_FILE%" if exist "%ACCOUNT_ROOT_FILE%" (
+  if not exist "%ROOT%database\seeders\data" mkdir "%ROOT%database\seeders\data"
+  move /Y "%ACCOUNT_ROOT_FILE%" "%ACCOUNT_FILE%" >nul
+  if errorlevel 1 (
+    echo ERROR: No se pudo colocar el archivo privado de cuentas.
+    pause
+    exit /b 1
+  )
+)
+
+REM Comprobar las cuentas antes de descargar/copiar Laravel.
+if not exist "%ACCOUNT_FILE%" (
+  echo.
+  echo  ============================================
+  echo       FALTA EL ARCHIVO PRIVADO DE CUENTAS
+  echo  ============================================
+  echo.
+  echo Descarga cuentas_senati.local.json y guardalo en:
+  echo %ROOT%database\seeders\data\
+  echo.
+  echo Tambien puedes guardarlo junto a INSTALAR.bat:
+  echo el instalador lo movera automaticamente.
+  echo No ejecutes php artisan serve hasta que INSTALAR.bat termine correctamente.
+  pause
+  exit /b 1
+)
+
+REM Excluir las credenciales locales de Git.
+if exist "%ROOT%.git\info\exclude" (
+  findstr /x /c:"/database/seeders/data/cuentas_senati.local.json" "%ROOT%.git\info\exclude" >nul
+  if errorlevel 1 echo /database/seeders/data/cuentas_senati.local.json>>"%ROOT%.git\info\exclude"
+)
 
 echo.
 echo  ============================================
@@ -81,19 +117,6 @@ if not exist "%ROOT%package.json" (
 
 :finish_setup
 cd /d "%ROOT%"
-
-REM Excluir el archivo local de cuentas del repositorio sin tocar el .gitignore de Laravel.
-if exist "%ROOT%.git\info\exclude" (
-  findstr /x /c:"/database/seeders/data/cuentas_senati.local.json" "%ROOT%.git\info\exclude" >nul
-  if errorlevel 1 echo /database/seeders/data/cuentas_senati.local.json>>"%ROOT%.git\info\exclude"
-)
-
-if not exist "%ROOT%database\seeders\data\cuentas_senati.local.json" (
-  echo ERROR: Falta el archivo privado de cuentas SENATI.
-  echo Copia cuentas_senati.local.json en database\seeders\data\
-  echo El archivo se entrega por separado y esta excluido de Git por seguridad.
-  goto error
-)
 
 echo.
 echo [3/7] Preparando el archivo .env...
