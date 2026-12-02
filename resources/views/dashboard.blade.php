@@ -24,6 +24,7 @@
         <a class="action-card" href="{{ route('rooms.create') }}"><span>🎮</span><strong>Crear una sala</strong><small>Elige un cuestionario y comparte su código</small><b>Crear partida →</b></a>
         <a class="action-card" href="{{ route('rooms.index') }}"><span>🌎</span><strong>Salas públicas</strong><small>Descubre partidas abiertas</small><b>Explorar →</b></a>
         <a class="action-card" href="{{ route('exams.index') }}"><span>📝</span><strong>Exámenes y calificaciones</strong><small>Programar evaluaciones y revisar notas</small><b>Ver exámenes →</b></a>
+        <a class="action-card" href="{{ route('rooms.create', ['mode' => 'exam']) }}"><span>📅</span><strong>Programar examen integral</strong><small>20 preguntas · Disponible hoy hasta las 5:00 p. m.</small><b>Preparar examen →</b></a>
     </div>
 </div>
 @endsection
