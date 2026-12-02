@@ -48,8 +48,8 @@
                                 <small style="display:block">Código {{ $room->code }}</small>
                             </td>
                             <td>{{ $room->quiz?->title ?? 'Cuestionario eliminado' }}</td>
-                            <td>{{ $room->exam_opens_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                            <td>{{ $room->exam_closes_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                            <td>{{ $room->exam_opens_at?->copy()->timezone('America/Lima')->format('d/m/Y H:i') ?? '—' }}</td>
+                            <td>{{ $room->exam_closes_at?->copy()->timezone('America/Lima')->format('d/m/Y H:i') ?? '—' }}</td>
                             <td>{{ $room->participants_count }}</td>
                             <td>{{ number_format((float) $room->grade_max, 2) }}</td>
                             <td>
