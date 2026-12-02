@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RoomController
@@ -64,7 +65,10 @@ class RoomController
         }
 
         if ($data['mode'] === 'exam' && (empty($data['exam_opens_at']) || empty($data['exam_closes_at']))) {
-            abort(422, 'Define la fecha y hora de apertura y cierre del examen.');
+            throw ValidationException::withMessages([
+                'exam_opens_at' => 'Define la fecha y hora de apertura del examen.',
+                'exam_closes_at' => 'Define la fecha y hora de cierre del examen.',
+            ]);
         }
 
         $examOpensAt = $data['mode'] === 'exam'
