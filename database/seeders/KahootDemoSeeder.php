@@ -87,7 +87,7 @@ class KahootDemoSeeder extends Seeder
 
             // No se reemplazan preguntas que un administrador ya haya editado.
             // Este control es por cuestionario, para que un banco existente no
-            // impida cargar los tres nuevos.
+            // impida cargar los demas bancos.
             if ($quiz->questions()->exists()) {
                 continue;
             }
