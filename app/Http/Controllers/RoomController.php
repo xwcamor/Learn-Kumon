@@ -92,11 +92,12 @@ class RoomController
             ]);
         }
 
+        // datetime-local is always interpreted as Lima wall-clock time, then stored as UTC.
         $examOpensAt = $data['mode'] === 'exam'
-            ? Carbon::parse($data['exam_opens_at'], config('app.timezone', 'America/Lima'))
+            ? Carbon::parse($data['exam_opens_at'], 'America/Lima')->utc()
             : null;
         $examClosesAt = $data['mode'] === 'exam'
-            ? Carbon::parse($data['exam_closes_at'], config('app.timezone', 'America/Lima'))
+            ? Carbon::parse($data['exam_closes_at'], 'America/Lima')->utc()
             : null;
 
         if ($examOpensAt && $examClosesAt && $examClosesAt->lessThanOrEqualTo($examOpensAt)) {
@@ -112,7 +113,7 @@ class RoomController
             $quiz = DB::transaction(function () use ($sourceQuiz): Quiz {
                 $copy = Quiz::create([
                     'user_id' => Auth::id(),
-                    'title' => str($sourceQuiz->title)->limit(140)->append(' · Examen ' . now()->format('d-m-Y H-i'))->toString(),
+                    'title' => str($sourceQuiz->title)->limit(140)->append(' · Examen ' . now('America/Lima')->format('d-m-Y H-i'))->toString(),
                     'description' => trim(($sourceQuiz->description ?? '') . "\n\nCopia individual creada para una evaluación programada."),
                     'time_limit_seconds' => $sourceQuiz->time_limit_seconds,
                     'randomize_questions' => $sourceQuiz->randomize_questions,
@@ -192,12 +193,13 @@ class RoomController
             && ($room->quiz?->user_id === Auth::id() || (Auth::user()->role ?? '') === 'admin')
             && ! $room->answers()->exists();
         if(!$isHost && !$participant) {
+            $nowUtc = now('UTC');
             $examAvailable = $room->mode !== 'exam' || (
                 $room->status !== 'finished'
                 && $room->exam_opens_at
                 && $room->exam_closes_at
-                && now()->greaterThanOrEqualTo($room->exam_opens_at)
-                && now()->lessThan($room->exam_closes_at)
+                && $nowUtc->greaterThanOrEqualTo($room->exam_opens_at)
+                && $nowUtc->lessThan($room->exam_closes_at)
             );
             return view('rooms.join',compact('room','examAvailable'));
         }
@@ -260,10 +262,10 @@ class RoomController
                 if (! $lockedRoom->exam_opens_at || ! $lockedRoom->exam_closes_at) {
                     return ['error' => 'code', 'message' => 'Este examen todavía no tiene un horario de disponibilidad configurado.'];
                 }
-                if (now()->lt($lockedRoom->exam_opens_at)) {
+                if (now('UTC')->lt($lockedRoom->exam_opens_at)) {
                     return ['error' => 'code', 'message' => 'El examen estará disponible desde el ' . $lockedRoom->exam_opens_at->format('d/m/Y H:i') . '.'];
                 }
-                if ($lockedRoom->status === 'finished' || now()->greaterThanOrEqualTo($lockedRoom->exam_closes_at)) {
+                if ($lockedRoom->status === 'finished' || now('UTC')->greaterThanOrEqualTo($lockedRoom->exam_closes_at)) {
                     return ['error' => 'code', 'message' => 'El plazo para ingresar a este examen ya terminó.'];
                 }
             } elseif ($lockedRoom->status !== 'lobby') {
@@ -920,7 +922,7 @@ class RoomController
             $room->mode === 'exam'
             && $room->status !== 'finished'
             && $room->exam_closes_at
-            && now()->greaterThanOrEqualTo($room->exam_closes_at)
+            && now('UTC')->greaterThanOrEqualTo($room->exam_closes_at)
         ) {
             DB::transaction(function () use ($room): void {
                 $locked = GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
@@ -929,7 +931,7 @@ class RoomController
                     $locked->mode === 'exam'
                     && $locked->status !== 'finished'
                     && $locked->exam_closes_at
-                    && now()->greaterThanOrEqualTo($locked->exam_closes_at)
+                    && now('UTC')->greaterThanOrEqualTo($locked->exam_closes_at)
                 ) {
                     $locked->update([
                         'status' => 'finished',
@@ -949,13 +951,13 @@ class RoomController
     private function examState(GameRoom $room, bool $isHost, ?GameParticipant $participant): JsonResponse
     {
         $total = count($room->question_order ?? []);
-        $now = now();
+        $now = now('UTC');
         $available = (bool) ($room->status !== 'finished'
             && $room->exam_opens_at
             && $room->exam_closes_at
             && $now->greaterThanOrEqualTo($room->exam_opens_at)
             && $now->lessThan($room->exam_closes_at));
-        $timezone = config('app.timezone', 'America/Lima');
+        $timezone = 'America/Lima';
         $defaultOpensAt = now($timezone);
         $defaultClosesAt = now($timezone)->setTime(17, 0);
         if ($defaultClosesAt->lessThanOrEqualTo($defaultOpensAt)) {
