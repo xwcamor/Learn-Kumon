@@ -50,9 +50,9 @@ function writeEnvValue(string &$contents, string $key, string $value): void
     }
 }
 
-// The application uses Lima as its single institutional wall-clock timezone.
-writeEnvValue($envContents, 'APP_TIMEZONE', 'America/Lima');
-// Persist TIMESTAMP values in UTC; exam inputs are converted from Lima to UTC before writing.
+// Keep Laravel's Eloquent date casts and MySQL TIMESTAMP session aligned in UTC.
+writeEnvValue($envContents, 'APP_TIMEZONE', 'UTC');
+// The exam UI explicitly captures and displays the institutional Lima timezone.
 writeEnvValue($envContents, 'DB_TIMEZONE', '+00:00');
 
 $connection = strtolower(readEnvValue($envContents, 'DB_CONNECTION', 'sqlite'));
