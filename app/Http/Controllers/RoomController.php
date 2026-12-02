@@ -799,7 +799,12 @@ class RoomController
 
             abort_unless($lockedRoom->status === 'running', 409, 'El examen no está abierto para recibir respuestas.');
             abort_if(
-                $lockedRoom->exam_closes_at && now('UTC')->greaterThanOrEqualTo($lockedRoom->exam_closes_at),
+                ! $lockedRoom->exam_opens_at || now('UTC')->lt($lockedRoom->exam_opens_at),
+                409,
+                'El examen todavía no ha llegado a su hora de apertura.'
+            );
+            abort_if(
+                ! $lockedRoom->exam_closes_at || now('UTC')->greaterThanOrEqualTo($lockedRoom->exam_closes_at),
                 409,
                 'El horario disponible para este examen terminó.'
             );
