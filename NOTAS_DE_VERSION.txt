@@ -1,7 +1,7 @@
 PlayLab - paquete de aplicación para Laravel 13
 Generado: 25/11/2026
 
-Incluye fuentes PHP, Blade, CSS, JavaScript, migraciones, seeders, instalador y las 40 preguntas de demostración con seis alternativas.
+Incluye fuentes PHP, Blade, CSS, JavaScript, migraciones, seeders, instalador y cuatro bancos de 20 preguntas (Oracle Database, Algoritmos, Sistemas Operativos y Frontend Developer Web). La evaluación final y el examen reutilizan la misma selección de 20 preguntas, con seis alternativas por pregunta. Las cuentas SENATI se cargan desde un archivo local privado excluido de Git.
 
 Modo multijugador de esta entrega: sincronización por polling HTTP cada ~1.1 s. El servidor decide inicio, vencimiento del tiempo, validación de respuesta, puntos y cambio de pregunta. No se incluye aún infraestructura WebSocket/Reverb.
 
