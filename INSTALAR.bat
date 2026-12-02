@@ -82,6 +82,13 @@ if not exist "%ROOT%package.json" (
 :finish_setup
 cd /d "%ROOT%"
 
+if not exist "%ROOT%database\\seeders\\data\\cuentas_senati.local.json" (
+  echo ERROR: Falta el archivo privado de cuentas SENATI.
+  echo Copia cuentas_senati.local.json en database\\seeders\\data\\
+  echo El archivo se entrega por separado y esta excluido de Git por seguridad.
+  goto error
+)
+
 echo.
 echo [3/7] Preparando el archivo .env...
 if not exist "%ROOT%.env" (
@@ -138,13 +145,14 @@ echo       LEARN FUN QUEDO PREPARADO EN LA RAIZ
 echo  ============================================
 echo.
 echo La base de datos MySQL configurada en .env fue creada y verificada.
-echo Las migraciones y los datos iniciales fueron ejecutados y verificados.
+echo Las migraciones, 21 cuentas y los seis cuestionarios fueron verificados.
 echo.
 echo SIGUIENTE:
 echo Ejecuta: php artisan serve
 echo.
 echo Configuracion predeterminada: MySQL de Laragon (root sin contrasena).
 echo Si tu MySQL usa otra clave, ajusta DB_PASSWORD en .env y vuelve a ejecutar INSTALAR.bat.
+echo La clave de cada estudiante es su ID, conservando los ceros iniciales.
 echo La carpeta old y tus archivos personalizados se conservaron.
 pause
 exit /b 0
