@@ -4,25 +4,6 @@ title Learn Fun - Reparar base de datos
 
 set "ROOT=%~dp0"
 cd /d "%ROOT%"
-set "ACCOUNT_FILE=%ROOT%database\seeders\data\cuentas_senati.local.json"
-set "ACCOUNT_ROOT_FILE=%ROOT%cuentas_senati.local.json"
-
-REM Aceptar el JSON descargado junto a los BAT y moverlo a su ubicacion privada.
-if not exist "%ACCOUNT_FILE%" if exist "%ACCOUNT_ROOT_FILE%" (
-  if not exist "%ROOT%database\seeders\data" mkdir "%ROOT%database\seeders\data"
-  move /Y "%ACCOUNT_ROOT_FILE%" "%ACCOUNT_FILE%" >nul
-  if errorlevel 1 (
-    echo ERROR: No se pudo colocar el archivo privado de cuentas.
-    pause
-    exit /b 1
-  )
-)
-
-REM Excluir el archivo local de cuentas del repositorio sin tocar el .gitignore de Laravel.
-if exist "%ROOT%.git\info\exclude" (
-  findstr /x /c:"/database/seeders/data/cuentas_senati.local.json" "%ROOT%.git\info\exclude" >nul
-  if errorlevel 1 echo /database/seeders/data/cuentas_senati.local.json>>"%ROOT%.git\info\exclude"
-)
 
 echo.
 echo  ============================================
@@ -50,11 +31,6 @@ if not exist "%ROOT%.env" (
   goto error
 )
 
-if not exist "%ROOT%database\seeders\data\cuentas_senati.local.json" (
-  echo ERROR: Falta database\seeders\data\cuentas_senati.local.json.
-  echo Descarga el archivo privado de cuentas y colocalo en esa ruta.
-  goto error
-)
 where php >nul 2>nul
 if errorlevel 1 (
   echo ERROR: PHP no aparece en PATH. Abre la terminal de Laragon.
