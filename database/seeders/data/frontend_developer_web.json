@@ -1,0 +1,262 @@
+[
+  {
+    "c": "Frontend Developer Web",
+    "q": "En un documento HTML5, ¿qué etiqueta semántica identifica el contenido principal y dominante de la página?",
+    "a": [
+      "<footer>",
+      "<main>",
+      "<nav>",
+      "<aside>",
+      "<header>",
+      "<span>"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Frontend Developer Web",
+    "q": "En el modelo de caja de CSS (Box Model), ¿cuál es el orden correcto desde el interior del elemento hacia el exterior?",
+    "a": [
+      "margin, border, padding, content",
+      "padding, content, margin, border",
+      "border, content, margin, padding",
+      "content, margin, border, padding",
+      "margin, content, border, padding",
+      "content, padding, border, margin"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Frontend Developer Web",
+    "q": "Se necesita distribuir tarjetas en filas y columnas, controlando simultáneamente las dos dimensiones del diseño responsive. ¿Qué herramienta CSS resulta más apropiada?",
+    "a": [
+      "float",
+      "position: absolute",
+      "CSS Grid",
+      "text-align",
+      "visibility",
+      "z-index"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Frontend Developer Web",
+    "q": "En JavaScript se desea ejecutar la función procesar() cuando el usuario haga clic en un botón. ¿Qué instrucción registra correctamente el evento en el elemento del DOM?",
+    "a": [
+      "button.addEventListener('click', procesar)",
+      "document.write('click', procesar)",
+      "button.querySelectorAll('click', procesar)",
+      "window.location('click', procesar)",
+      "console.log('click', procesar)",
+      "button.innerHTML('click', procesar)"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Frontend Developer Web",
+    "q": "Un formulario HTML envía datos de registro mediante el método POST. ¿En qué parte de la solicitud HTTP se transmiten normalmente los datos del formulario?",
+    "a": [
+      "En el fragmento de la URL",
+      "En el nombre del dominio",
+      "En el encabezado DNS",
+      "En la dirección MAC del cliente",
+      "En el cuerpo de la solicitud HTTP",
+      "En el puerto físico del servidor"
+    ],
+    "k": 4
+  },
+  {
+    "c": "HTML semántico",
+    "q": "¿Qué atributo de la etiqueta label permite asociar la etiqueta con un control de formulario?",
+    "a": [
+      "href",
+      "for, cuyo valor coincide con el id del control",
+      "src",
+      "name del formulario",
+      "target",
+      "role=\"button\""
+    ],
+    "k": 1
+  },
+  {
+    "c": "CSS responsive",
+    "q": "¿Qué recurso CSS permite aplicar estilos diferentes según el ancho disponible de la pantalla?",
+    "a": [
+      "Una media query con @media",
+      "La etiqueta <script>",
+      "El atributo action",
+      "Una regla @keyframes únicamente",
+      "La propiedad cursor",
+      "El atributo placeholder"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Flexbox",
+    "q": "En un contenedor flex con dirección row, ¿qué propiedad distribuye los elementos a lo largo del eje principal?",
+    "a": [
+      "align-content",
+      "font-weight",
+      "justify-content",
+      "border-collapse",
+      "line-height",
+      "object-fit"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Modelo de caja",
+    "q": "¿Qué efecto produce box-sizing: border-box en el cálculo del ancho y alto de un elemento?",
+    "a": [
+      "El padding y el borde se incluyen dentro del ancho y alto definidos",
+      "El margen desaparece",
+      "El contenido deja de ocupar espacio",
+      "El elemento se vuelve position: fixed",
+      "El ancho se calcula siempre en porcentaje",
+      "El borde se dibuja dentro del texto"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Formularios HTML",
+    "q": "¿Qué atributo HTML obliga al navegador a exigir un valor antes de enviar un control de formulario?",
+    "a": [
+      "selected",
+      "readonly",
+      "multiple",
+      "required",
+      "download",
+      "defer"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Accesibilidad web",
+    "q": "¿Para qué se utiliza aria-label en un elemento interactivo cuando no existe una etiqueta visible suficiente?",
+    "a": [
+      "Para cambiar el color del elemento",
+      "Para proporcionar un nombre accesible a tecnologías de asistencia",
+      "Para validar automáticamente el correo",
+      "Para enviar el formulario por AJAX",
+      "Para ocultar el elemento en móviles",
+      "Para importar una hoja de estilos"
+    ],
+    "k": 1
+  },
+  {
+    "c": "DOM",
+    "q": "¿Qué devuelve document.querySelector('.tarjeta')?",
+    "a": [
+      "Todos los elementos con esa clase como una colección",
+      "El primer elemento que coincide con el selector CSS indicado, o null",
+      "El texto completo del documento",
+      "La hoja de estilos principal",
+      "Una nueva ventana del navegador",
+      "La URL actual"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Eventos JavaScript",
+    "q": "¿Qué hace event.preventDefault() dentro del manejador de un evento?",
+    "a": [
+      "Elimina el elemento del DOM",
+      "Detiene todos los eventos del navegador",
+      "Evita la acción predeterminada asociada al evento",
+      "Cierra la pestaña actual",
+      "Convierte el evento en una promesa",
+      "Desactiva JavaScript en la página"
+    ],
+    "k": 2
+  },
+  {
+    "c": "JavaScript",
+    "q": "¿Qué característica tiene una variable declarada con const?",
+    "a": [
+      "Debe ser global",
+      "No puede declararse dentro de una función",
+      "Su enlace no puede reasignarse después de inicializarse",
+      "Siempre contiene un número",
+      "Se elimina al finalizar cada instrucción",
+      "Es equivalente a var en todos los ámbitos"
+    ],
+    "k": 2
+  },
+  {
+    "c": "JavaScript",
+    "q": "¿Qué ventaja ofrece el operador === frente a == en JavaScript?",
+    "a": [
+      "Compara también el tipo de dato sin realizar coerción de tipos",
+      "Convierte cualquier valor en cadena",
+      "Solo funciona con números enteros",
+      "Asigna valores de manera inmutable",
+      "Compara únicamente referencias HTML",
+      "Evita que una función retorne valores"
+    ],
+    "k": 0
+  },
+  {
+    "c": "JavaScript asíncrono",
+    "q": "¿Qué representa una Promise en JavaScript?",
+    "a": [
+      "Una regla de CSS para animaciones",
+      "Un objeto que representa el resultado eventual de una operación asíncrona",
+      "Una etiqueta semántica de HTML",
+      "Una variable que solo admite números",
+      "Un evento exclusivo del mouse",
+      "Una conexión permanente de WebSocket"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Consumo de API",
+    "q": "¿Qué devuelve fetch(url) inicialmente en JavaScript?",
+    "a": [
+      "Directamente un objeto HTML",
+      "Una cadena JSON ya convertida",
+      "Una Promise que se resuelve con un objeto Response",
+      "Un arreglo de elementos DOM",
+      "Una conexión SQL",
+      "Un archivo CSS"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Almacenamiento web",
+    "q": "¿Qué característica tiene localStorage?",
+    "a": [
+      "Se borra siempre al cerrar la pestaña",
+      "Guarda pares clave-valor que persisten entre sesiones del navegador, hasta ser eliminados",
+      "Solo almacena archivos binarios grandes",
+      "Comparte automáticamente los datos con todos los dominios",
+      "Reemplaza la base de datos del servidor",
+      "Solo funciona cuando se usa HTTP sin cifrado"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Carga de scripts",
+    "q": "¿Qué efecto tiene el atributo defer en un script externo del HTML?",
+    "a": [
+      "Ejecuta el script antes de analizar el documento",
+      "Impide que el navegador descargue el archivo",
+      "Difiere la ejecución hasta que el HTML haya sido analizado y conserva el orden entre scripts defer",
+      "Convierte el script en un módulo CSS",
+      "Ejecuta el script cada vez que se hace clic",
+      "Elimina el contenido del body"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Accesibilidad web",
+    "q": "¿Qué debe describir el atributo alt de una imagen informativa?",
+    "a": [
+      "El nombre del archivo en el servidor",
+      "Una descripción textual útil del contenido o función de la imagen",
+      "La dirección IP del servidor",
+      "El tamaño de la imagen en píxeles únicamente",
+      "El código CSS de la imagen",
+      "El texto que debe aparecer como título de la página"
+    ],
+    "k": 1
+  }
+]
