@@ -393,14 +393,14 @@
         ).join('') + '</tbody></table></div>'
       : '<p class="muted">Todavía no hay alumnos inscritos. Los estudiantes podrán comenzar cuando se abra el horario.</p>';
 
-    const scheduleEditor = finished
-      ? '<p class="notice notice-warning">El examen ya está cerrado. Su horario no se puede modificar.</p>'
-      : '<form data-exam-schedule-form class="room-exam-schedule-editor" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0">' +
-        '<label>Disponible desde<input class="room-create-input" type="datetime-local" name="exam_opens_at" value="' + esc(state.exam_opens_at_input || '') + '" required></label>' +
-        '<label>Disponible hasta<input class="room-create-input" type="datetime-local" name="exam_closes_at" value="' + esc(state.exam_closes_at_input || '') + '" required></label>' +
-        '<div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
-        '<button class="btn btn-primary" type="submit">Guardar horario</button>' +
-        '<span class="muted" data-schedule-feedback role="status">Zona horaria: Lima, Perú.</span></div></form>';
+    const scheduleEditor =
+      (finished ? '<p class="notice notice-warning">El examen figura como cerrado. Guarda un nuevo horario futuro para reabrirlo sin borrar intentos ni respuestas entregadas.</p>' : '') +
+      '<form data-exam-schedule-form class="room-exam-schedule-editor" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0">' +
+      '<label>Disponible desde<input class="room-create-input" type="datetime-local" name="exam_opens_at" value="' + esc(state.exam_opens_at_input || '') + '" required></label>' +
+      '<label>Disponible hasta<input class="room-create-input" type="datetime-local" name="exam_closes_at" value="' + esc(state.exam_closes_at_input || '') + '" required></label>' +
+      '<div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
+      '<button class="btn btn-primary" type="submit">' + (finished ? 'Reprogramar y reabrir examen' : 'Guardar horario') + '</button>' +
+      '<span class="muted" data-schedule-feedback role="status">Zona horaria: Lima, Perú.</span></div></form>';
 
     const quizEditor = canEditQuiz
       ? '<a class="btn btn-secondary" href="' + esc(cfg.quizEditUrl) + '">Editar cuestionario y preguntas</a>'
@@ -438,10 +438,10 @@
   function renderExamQuestion() {
     if (!state.exam_available) {
       const opens = state.exam_opens_at
-        ? new Date(state.exam_opens_at).toLocaleString('es-PE')
+        ? formatLimaDateTime(state.exam_opens_at)
         : 'pendiente de configuración';
       const closes = state.exam_closes_at
-        ? new Date(state.exam_closes_at).toLocaleString('es-PE')
+        ? formatLimaDateTime(state.exam_closes_at)
         : 'pendiente de configuración';
       const message = state.exam_opens_at
         ? 'Podrás comenzar cuando llegue la fecha y hora de apertura.'
@@ -463,7 +463,7 @@
     const isMultiple = question.type === 'multiple_choice';
     const progress = total > 0 ? Math.min(100, ((current - 1) / total) * 100) : 0;
     const closes = state.exam_closes_at
-      ? new Date(state.exam_closes_at).toLocaleString('es-PE')
+      ? formatLimaDateTime(state.exam_closes_at)
       : 'el cierre del examen';
 
     const choices = (question.options || []).map((option, index) => {
