@@ -1004,6 +1004,7 @@ class RoomController
             'phase' => $room->status === 'finished' ? 'finished' : ($room->status === 'running' ? 'question' : 'lobby'),
             'mode' => 'exam',
             'grade_max' => (float) $room->grade_max,
+            'exam_attempt_limit' => max(1, (int) ($room->exam_attempt_limit ?? 1)),
             'total_questions' => $total,
             'is_host' => $isHost,
             'exam_available' => (bool) $available,
