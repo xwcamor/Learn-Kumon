@@ -46,7 +46,7 @@ class QuizController
 
     public function edit(Quiz $quiz): View
     {
-        abort_unless($quiz->user_id === Auth::id() || ($quiz->is_template && (Auth::user()->role ?? '') === 'admin'), 403);
+        abort_unless($quiz->user_id === Auth::id() || (Auth::user()->role ?? '') === 'admin', 403);
 
         $quiz->load('questions.options');
 
