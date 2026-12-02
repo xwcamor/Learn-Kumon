@@ -18,7 +18,12 @@ class ExamResultController
     {
         $room = GameRoom::with('quiz')->where('code', Str::upper($code))->firstOrFail();
         abort_unless($room->mode === 'exam', 404);
-        abort_unless(Auth::id() === $room->host_id || (Auth::user()->role ?? '') === 'admin', 403);
+        $role = Auth::user()->role ?? '';
+        abort_unless(
+            in_array($role, ['admin', 'teacher'], true)
+                && (Auth::id() === $room->host_id || $role === 'admin'),
+            403
+        );
         return $room;
     }
 
