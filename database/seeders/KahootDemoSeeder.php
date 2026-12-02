@@ -23,6 +23,11 @@ class KahootDemoSeeder extends Seeder
 
     public function run(): void
     {
+        // created_at is a legacy TIMESTAMP column; query its local-day window consistently.
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement("SET time_zone = '+00:00'");
+        }
+
         $accountsPath = __DIR__ . '/data/cuentas_senati.json';
 
         if (! is_file($accountsPath)) {
