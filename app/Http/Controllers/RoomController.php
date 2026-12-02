@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -120,7 +121,7 @@ class RoomController
                     'randomize_answers' => $sourceQuiz->randomize_answers,
                     'is_published' => true,
                     'is_template' => false,
-                    'background_path' => $sourceQuiz->background_path,
+                    'background_path' => $this->duplicateMediaPath($sourceQuiz->background_path, 'media/backgrounds'),
                 ]);
 
                 foreach ($sourceQuiz->questions as $question) {
@@ -132,8 +133,8 @@ class RoomController
                         'time_limit_seconds' => $question->time_limit_seconds,
                         'points' => $question->points,
                         'position' => $question->position,
-                        'image_path' => $question->image_path,
-                        'audio_path' => $question->audio_path,
+                        'image_path' => $this->duplicateMediaPath($question->image_path, 'media/questions'),
+                        'audio_path' => $this->duplicateMediaPath($question->audio_path, 'media/questions'),
                         'youtube_video_id' => $question->youtube_video_id,
                         'youtube_start_seconds' => $question->youtube_start_seconds,
                         'youtube_end_seconds' => $question->youtube_end_seconds,
@@ -1238,6 +1239,21 @@ class RoomController
             'submitted' => (bool) $participant->exam_submitted_at,
             'submitted_at' => $participant->exam_submitted_at?->toIso8601String(),
         ];
+    }
+
+    private function duplicateMediaPath(?string $path, string $directory): ?string
+    {
+        if (! $path || ! File::exists(public_path($path))) {
+            return null;
+        }
+
+        File::ensureDirectoryExists(public_path($directory));
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+        $filename = Str::uuid() . ($extension ? '.' . $extension : '');
+        $destination = $directory . '/' . $filename;
+        File::copy(public_path($path), public_path($destination));
+
+        return $destination;
     }
 
     private function findRoom(string $code): GameRoom { return GameRoom::with('quiz')->where('code',Str::upper($code))->firstOrFail(); }
