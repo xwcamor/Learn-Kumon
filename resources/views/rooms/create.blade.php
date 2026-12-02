@@ -372,7 +372,6 @@
             input.disabled = !isExam;
             input.required = isExam;
         });
-        document.getElementById('grade-max').disabled = !isExam;
     };
     modes.forEach(input => input.addEventListener('change', sync));
     sync();
