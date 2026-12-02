@@ -118,7 +118,7 @@ call "%ROOT%REPARAR_BD.bat" /nopause
 if errorlevel 1 goto error
 
 echo.
-echo [7/7] Instalando y compilando recursos web...
+echo [6/7] Instalando y compilando recursos web...
 where npm >nul 2>nul
 if errorlevel 1 (
   echo AVISO: npm no aparece en PATH. La preparacion PHP y MySQL termino.
