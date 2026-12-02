@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\GameRoom;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -122,6 +123,36 @@ class ExamResultController
         $isFinished = $room->status === 'finished';
 
         return view('exams.results', compact('room', 'results', 'isFinished'));
+    }
+
+    public function updateSchedule(Request $request, string $code): \Illuminate\Http\JsonResponse
+    {
+        $room = $this->room($code);
+        abort_if($room->status === 'finished', 409, 'Este examen ya está cerrado y no se puede reprogramar.');
+
+        $data = $request->validate([
+            'exam_opens_at' => ['required', 'date'],
+            'exam_closes_at' => ['required', 'date', 'after:exam_opens_at'],
+        ]);
+
+        $timezone = config('app.timezone', 'America/Lima');
+        $opensAt = Carbon::parse($data['exam_opens_at'], $timezone);
+        $closesAt = Carbon::parse($data['exam_closes_at'], $timezone);
+
+        if ($closesAt->lessThanOrEqualTo($opensAt)) {
+            abort(422, 'La fecha y hora de cierre debe ser posterior a la apertura.');
+        }
+
+        $room->forceFill([
+            'exam_opens_at' => $opensAt,
+            'exam_closes_at' => $closesAt,
+        ])->save();
+
+        return response()->json([
+            'message' => 'La programación del examen fue actualizada.',
+            'exam_opens_at' => $room->exam_opens_at?->toIso8601String(),
+            'exam_closes_at' => $room->exam_closes_at?->toIso8601String(),
+        ]);
     }
 
     public function export(string $code): StreamedResponse
