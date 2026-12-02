@@ -1,0 +1,262 @@
+[
+  {
+    "c": "Oracle Database",
+    "q": "En el modelo entidad-relación de una institución educativa se representan estudiantes, matrículas y cursos. ¿Cuál de los siguientes nombres identifica una entidad y no un atributo?",
+    "a": [
+      "numero_documento",
+      "fecha_nacimiento",
+      "ESTUDIANTE",
+      "nombre_estudiante",
+      "fecha_registro",
+      "codigo_postal"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Oracle Database",
+    "q": "Una tabla CLIENTES almacena varios números telefónicos separados por comas dentro de una sola celda. ¿Qué regla de normalización se incumple directamente?",
+    "a": [
+      "Primera forma normal (1FN)",
+      "Segunda forma normal (2FN)",
+      "Tercera forma normal (3FN)",
+      "Integridad referencial",
+      "Dependencia transitiva",
+      "Clave primaria compuesta"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Oracle Database",
+    "q": "Cada estudiante puede matricularse en muchos cursos y cada curso puede tener muchos estudiantes. ¿Cómo se representa correctamente esta relación muchos a muchos en el modelo relacional?",
+    "a": [
+      "Guardar todos los cursos en una columna de ESTUDIANTE",
+      "Duplicar una fila de CURSO por cada estudiante",
+      "Eliminar la tabla ESTUDIANTE",
+      "Guardar los nombres separados por comas en CURSO",
+      "Crear una tabla intermedia MATRICULA con las claves de ESTUDIANTE y CURSO",
+      "Crear una tabla sin claves ni relaciones"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Oracle Database",
+    "q": "En Oracle se necesita crear una tabla llamada PRODUCTOS con las columnas id_producto y nombre. ¿Qué sentencia pertenece a DDL y permite definir esa estructura?",
+    "a": [
+      "INSERT INTO PRODUCTOS VALUES (1, 'Teclado')",
+      "UPDATE PRODUCTOS SET nombre = 'Teclado'",
+      "SELECT * FROM PRODUCTOS",
+      "DELETE FROM PRODUCTOS WHERE id_producto = 1",
+      "COMMIT",
+      "CREATE TABLE PRODUCTOS (id_producto NUMBER, nombre VARCHAR2(100))"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Oracle Database",
+    "q": "Se requiere listar alfabéticamente los nombres de clientes que tienen pedidos con estado ACTIVO. ¿Qué consulta relaciona ambas tablas, filtra los pedidos y ordena los nombres?",
+    "a": [
+      "SELECT nombre FROM clientes GROUP BY estado",
+      "SELECT nombre FROM pedidos WHERE estado = 'ACTIVO' ORDER BY nombre",
+      "SELECT c.nombre FROM clientes c INNER JOIN pedidos p ON p.cliente_id = c.id WHERE p.estado = 'ACTIVO' ORDER BY c.nombre ASC",
+      "SELECT nombre FROM clientes DELETE WHERE estado = 'ACTIVO'",
+      "SELECT c.nombre FROM clientes c CROSS JOIN pedidos p ORDER BY p.estado",
+      "SELECT nombre FROM clientes ALTER TABLE pedidos"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Algoritmos",
+    "q": "En Python se ejecuta edad = input('Ingrese su edad:') y el usuario escribe 20. ¿Qué tipo de dato devuelve inicialmente input()?",
+    "a": [
+      "str",
+      "int",
+      "float",
+      "bool",
+      "list",
+      "dict"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Algoritmos",
+    "q": "¿Qué valor muestra este código al finalizar? total = 0; for i in range(1, 5): total += i; print(total)",
+    "a": [
+      "0",
+      "4",
+      "10",
+      "15",
+      "5",
+      "1"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Algoritmos",
+    "q": "Considera la función def calcular_igv(precio, tasa=0.18): return precio * tasa. ¿Qué valor se obtiene al ejecutar calcular_igv(100)?",
+    "a": [
+      "100.0",
+      "118.0",
+      "82.0",
+      "0.18",
+      "18.0",
+      "18.18"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Algoritmos",
+    "q": "Dado el diccionario alumno = {'nombre': 'Carlos', 'edad': 25, 'carrera': 'Software'}, ¿qué expresión devuelve el valor asociado a la clave carrera?",
+    "a": [
+      "alumno.carrera()",
+      "alumno[25]",
+      "alumno('carrera')",
+      "alumno.get(25)",
+      "alumno['carrera']",
+      "alumno.get['nombre']"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Algoritmos",
+    "q": "En Python se necesita leer un archivo y garantizar que se cierre automáticamente al terminar el bloque, incluso si ocurre una excepción. ¿Qué mecanismo se debe utilizar?",
+    "a": [
+      "print()",
+      "with open()",
+      "input()",
+      "break",
+      "continue",
+      "range()"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Sistemas Operativos",
+    "q": "En la arquitectura de un sistema operativo, ¿cuál es la responsabilidad principal del Kernel?",
+    "a": [
+      "Diseñar la interfaz gráfica de todas las aplicaciones",
+      "Administrar únicamente los documentos del usuario",
+      "Gestionar procesos, memoria y operaciones de entrada/salida, coordinando los recursos del hardware",
+      "Proporcionar exclusivamente acceso a Internet",
+      "Crear hojas de cálculo y presentaciones",
+      "Administrar solamente las conexiones inalámbricas"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Sistemas Operativos",
+    "q": "Un servidor ejecuta un hipervisor directamente sobre el hardware físico, sin depender de un sistema operativo anfitrión convencional. ¿Qué tipo de hipervisor utiliza?",
+    "a": [
+      "Hipervisor tipo 2",
+      "Emulador de aplicaciones",
+      "Máquina virtual invitada",
+      "Contenedor de usuario",
+      "Hipervisor tipo 1",
+      "Sistema operativo multiusuario"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Sistemas Operativos",
+    "q": "Un técnico instalará una distribución Linux en una máquina virtual. ¿Cuál de estas opciones es un sistema de archivos utilizado habitualmente por Linux?",
+    "a": [
+      "NTFS",
+      "APFS",
+      "FAT12",
+      "EXT4",
+      "HFS+",
+      "ReFS"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Sistemas Operativos",
+    "q": "Una computadora debe recibir automáticamente su dirección IPv4, máscara de subred y puerta de enlace al conectarse a la red. ¿Qué protocolo realiza normalmente esa asignación?",
+    "a": [
+      "HTTP",
+      "ICMP",
+      "FTP",
+      "DNS",
+      "SMTP",
+      "DHCP"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Sistemas Operativos",
+    "q": "Una red IPv4 utiliza la máscara /26 (255.255.255.192). ¿Cuántas direcciones pueden asignarse normalmente a dispositivos finales en cada subred, descontando red y broadcast?",
+    "a": [
+      "30",
+      "126",
+      "14",
+      "254",
+      "62",
+      "64"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Frontend Developer Web",
+    "q": "En un documento HTML5, ¿qué etiqueta semántica identifica el contenido principal y dominante de la página?",
+    "a": [
+      "<footer>",
+      "<main>",
+      "<nav>",
+      "<aside>",
+      "<header>",
+      "<span>"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Frontend Developer Web",
+    "q": "En el modelo de caja de CSS (Box Model), ¿cuál es el orden correcto desde el interior del elemento hacia el exterior?",
+    "a": [
+      "margin, border, padding, content",
+      "padding, content, margin, border",
+      "border, content, margin, padding",
+      "content, margin, border, padding",
+      "margin, content, border, padding",
+      "content, padding, border, margin"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Frontend Developer Web",
+    "q": "Se necesita distribuir tarjetas en filas y columnas, controlando simultáneamente las dos dimensiones del diseño responsive. ¿Qué herramienta CSS resulta más apropiada?",
+    "a": [
+      "float",
+      "position: absolute",
+      "CSS Grid",
+      "text-align",
+      "visibility",
+      "z-index"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Frontend Developer Web",
+    "q": "En JavaScript se desea ejecutar la función procesar() cuando el usuario haga clic en un botón. ¿Qué instrucción registra correctamente el evento en el elemento del DOM?",
+    "a": [
+      "button.addEventListener('click', procesar)",
+      "document.write('click', procesar)",
+      "button.querySelectorAll('click', procesar)",
+      "window.location('click', procesar)",
+      "console.log('click', procesar)",
+      "button.innerHTML('click', procesar)"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Frontend Developer Web",
+    "q": "Un formulario HTML envía datos de registro mediante el método POST. ¿En qué parte de la solicitud HTTP se transmiten normalmente los datos del formulario?",
+    "a": [
+      "En el fragmento de la URL",
+      "En el nombre del dominio",
+      "En el encabezado DNS",
+      "En la dirección MAC del cliente",
+      "En el cuerpo de la solicitud HTTP",
+      "En el puerto físico del servidor"
+    ],
+    "k": 4
+  }
+]
