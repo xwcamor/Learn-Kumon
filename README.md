@@ -32,7 +32,7 @@ game_questions/
 ├── app/                  # Controladores y modelos de Learn Fun
 ├── database/
 │   ├── migrations/       # Usuarios, preguntas, salas y respuestas
-│   └── seeders/          # Cuentas locales y bancos de seis cuestionarios
+│   └── seeders/          # Catálogo público de cuentas y bancos de seis cuestionarios
 ├── resources/
 │   ├── css/              # Diseño visual y responsive
 │   ├── js/               # Cliente de la partida en vivo
@@ -64,7 +64,7 @@ git clone https://github.com/xwcamor/game_questions.git
 cd game_questions
 ```
 
-Antes de instalar, descarga el archivo privado de cuentas que se entrega junto con esta versión y cópialo exactamente en `database/seeders/data/cuentas_senati.local.json`. Ese archivo contiene nombres, correos, IDs y claves de acceso; está excluido de Git y no debe publicarse.
+Las 21 cuentas iniciales están incluidas en `database/seeders/data/cuentas_senati.json`, dentro del propio repositorio. No necesitas descargar ni copiar un archivo adicional.
 
 Abre la terminal de Laragon **como administrador solo si tu instalación lo requiere** y ejecuta:
 
@@ -96,13 +96,14 @@ Abre `http://127.0.0.1:8000`.
 
 ## Cuentas iniciales
 
-La instalación carga una cuenta administradora del docente y 20 cuentas de estudiantes desde `database/seeders/data/cuentas_senati.local.json`.
+El catálogo público `database/seeders/data/cuentas_senati.json` crea una cuenta administradora y 20 cuentas de estudiantes.
 
-- Docente: utiliza el correo y la clave definidos en el archivo privado.
-- Estudiantes: ingresan con su correo SENATI; la clave inicial es su ID de estudiante, conservando los ceros iniciales.
-- Los IDs se almacenan como texto en `users.student_id`; no se rellenan ni se fuerzan a diez dígitos.
+| Perfil | Usuario | Clave inicial |
+|---|---|---|
+| Docente | `camorales@senati.pe` | `1234567891` |
+| Estudiante | Su correo SENATI | Su ID de estudiante, incluidos los ceros iniciales |
 
-El archivo de cuentas no forma parte del repositorio público. Para cambiar claves después de la instalación, utiliza el flujo de recuperación o actualiza la cuenta desde un proceso administrativo seguro.
+Los IDs se almacenan como texto en `users.student_id`; no se rellenan ni se fuerzan a diez dígitos. **El repositorio es público, por lo que los nombres, correos, IDs y claves iniciales del catálogo también son públicos.** El seeder vuelve a establecer esas claves cuando se ejecuta `db:seed`; cambia este mecanismo antes de usar el sistema con información o resultados que deban permanecer privados.
 
 ## Reparar o actualizar la base de datos
 
@@ -221,7 +222,7 @@ Consulta la IPv4 con `ipconfig` y abre en el celular conectado al mismo Wi-Fi `h
 - El examen calcula porcentaje y nota sobre la escala configurada (por ejemplo, 20 o 100). Al finalizar, el docente puede consultar el acta, descargar CSV compatible con Excel y enviar las notas al correo de cada cuenta.
 - El envío de correos requiere configurar SMTP en `.env` (`MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`).
 
-Después de actualizar el repositorio en Laragon, conserva el archivo privado `cuentas_senati.local.json` en `database/seeders/data/` y ejecuta `REPARAR_BD.bat` para aplicar migraciones, cargar las cuentas y seis bancos, y comprobar la estructura MySQL.
+Después de actualizar el repositorio en Laragon, ejecuta `REPARAR_BD.bat` para aplicar migraciones, cargar las cuentas integradas y seis bancos, y comprobar la estructura MySQL.
 
 La exportación actual es CSV con BOM UTF-8 y separador punto y coma para abrirse directamente en Excel; no requiere instalar un paquete adicional de hojas de cálculo.
 
@@ -231,4 +232,4 @@ Los archivos `index.html`, `index_v2.html` y `aula_quiz_live_profesional_partici
 
 ## Importante
 
-El repositorio contiene el código de Learn Fun y un instalador que prepara Laravel en esta carpeta. No se suben `vendor/`, credenciales locales, `cuentas_senati.local.json` ni el archivo `.env`. La primera ejecución requiere Composer, MySQL, Node.js y el archivo privado de cuentas.
+El repositorio contiene el código de Learn Fun, el catálogo público de cuentas iniciales y un instalador que prepara Laravel en esta carpeta. No se suben `vendor/` ni el archivo `.env`. La primera ejecución requiere Composer, MySQL y Node.js.
