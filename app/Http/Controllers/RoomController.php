@@ -252,7 +252,7 @@ class RoomController
                 $attemptLimit = max(1, (int) ($lockedRoom->exam_attempt_limit ?? 1));
 
                 // An unfinished attempt is always resumed, never duplicated.
-                if ($latestAttempt && ! $latestAttempt->exam_submitted_at) {
+                if ($latestAttempt && ! $latestAttempt->exam_submitted_at && ! $latestAttempt->is_disqualified) {
                     $latestAttempt->forceFill([
                         'session_token' => $tokenHash,
                         'display_name' => Auth::user()->name,
