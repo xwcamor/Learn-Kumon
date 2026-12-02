@@ -64,6 +64,26 @@ class RoomController
             $data['grade_max'] = 20;
         }
 
+        if ($data['mode'] === 'exam' && (empty($data['exam_opens_at']) || empty($data['exam_closes_at']))) {
+            throw ValidationException::withMessages([
+                'exam_opens_at' => 'Define la fecha y hora de apertura del examen.',
+                'exam_closes_at' => 'Define la fecha y hora de cierre del examen.',
+            ]);
+        }
+
+        $examOpensAt = $data['mode'] === 'exam'
+            ? Carbon::parse($data['exam_opens_at'], config('app.timezone', 'America/Lima'))
+            : null;
+        $examClosesAt = $data['mode'] === 'exam'
+            ? Carbon::parse($data['exam_closes_at'], config('app.timezone', 'America/Lima'))
+            : null;
+
+        if ($examOpensAt && $examClosesAt && $examClosesAt->lessThanOrEqualTo($examOpensAt)) {
+            throw ValidationException::withMessages([
+                'exam_closes_at' => 'La hora de cierre debe ser posterior a la hora de apertura.',
+            ]);
+        }
+
         // Cada examen debe ser un cuestionario propio del docente, nunca una plantilla compartida.
         // Se conserva intacta la plantilla original y se copia su contenido al usuario que programa.
         if ($data['mode'] === 'exam' && $quiz->is_template) {
@@ -108,24 +128,6 @@ class RoomController
 
                 return $copy->load('questions.options');
             });
-        }
-
-        if ($data['mode'] === 'exam' && (empty($data['exam_opens_at']) || empty($data['exam_closes_at']))) {
-            throw ValidationException::withMessages([
-                'exam_opens_at' => 'Define la fecha y hora de apertura del examen.',
-                'exam_closes_at' => 'Define la fecha y hora de cierre del examen.',
-            ]);
-        }
-
-        $examOpensAt = $data['mode'] === 'exam'
-            ? Carbon::parse($data['exam_opens_at'], config('app.timezone', 'America/Lima'))
-            : null;
-        $examClosesAt = $data['mode'] === 'exam'
-            ? Carbon::parse($data['exam_closes_at'], config('app.timezone', 'America/Lima'))
-            : null;
-
-        if ($examOpensAt && $examClosesAt && $examClosesAt->lessThanOrEqualTo($examOpensAt)) {
-            abort(422, 'La hora de cierre debe ser posterior a la hora de apertura.');
         }
         abort_unless($quiz->is_published,403);
         abort_unless($quiz->user_id===Auth::id() || $quiz->is_template || (Auth::user()->role ?? '')==='admin',403);
