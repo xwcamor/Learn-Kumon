@@ -229,7 +229,7 @@ class ExamResultController
         return response()->streamDownload(function () use ($results): void {
             $output = fopen('php://output', 'w');
             fwrite($output, "\xEF\xBB\xBF");
-            fputcsv($output, ['Participante', 'Correo', 'Correctas', 'Incorrectas', 'Sin responder', 'Porcentaje', 'Nota', 'Nota máxima', 'Estado'], ';');
+            fputcsv($output, ['Participante', 'Correo', 'Correctas', 'Incorrectas', 'Sin responder', 'Porcentaje', 'Mejor nota', 'Nota máxima', 'Intento elegido', 'Intentos usados', 'Intentos permitidos', 'Estado'], ';');
 
             foreach ($results as $result) {
                 fputcsv($output, [
@@ -241,6 +241,9 @@ class ExamResultController
                     $result['percentage'] . '%',
                     $result['disqualified'] ? 'ANULADO' : $result['grade'],
                     $result['grade_max'],
+                    $result['attempt_number'],
+                    $result['attempts_count'],
+                    $result['attempt_limit'],
                     $result['status'],
                 ], ';');
             }
