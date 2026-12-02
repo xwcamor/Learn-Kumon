@@ -38,13 +38,19 @@
                 <div class="workspace-field">
                     <label for="quiz_id">Cuestionario publicado</label>
                     <select id="quiz_id" name="quiz_id" class="room-create-input" required>
+                        @php
+                            $defaultExamQuizId = request('mode') === 'exam'
+                                ? optional($quizzes->firstWhere('title', 'EXAMEN INTEGRAL — 4 CURSOS (20 PREGUNTAS, NOTA 0 A 20)'))->id
+                                : null;
+                            $selectedQuizId = old('quiz_id', request('quiz_id', $defaultExamQuizId));
+                        @endphp
                         @forelse ($quizzes as $quiz)
                             <option value="{{ $quiz->id }}"
                                 data-can-edit="{{ $quiz->can_edit ? '1' : '0' }}"
                                 data-is-template="{{ $quiz->is_template ? '1' : '0' }}"
                                 data-question-count="{{ $quiz->questions_count }}"
                                 data-force-exam="{{ str_starts_with($quiz->title, 'EXAMEN INTEGRAL') ? '1' : '0' }}"
-                                @selected((string) old('quiz_id', request('quiz_id')) === (string) $quiz->id)>
+                                @selected((string) $selectedQuizId === (string) $quiz->id)>
                                 {{ $quiz->title }} ({{ $quiz->questions_count }} preguntas)
                             </option>
                         @empty
@@ -128,7 +134,7 @@
                 </div>
                 <div class="room-access-options">
                     <label class="room-access-option">
-                        <input type="radio" name="mode" value="game" @checked(old('mode', 'game') === 'game')>
+                        <input type="radio" name="mode" value="game" @checked(old('mode', request('mode', 'game')) === 'game')>
                         <span class="room-access-icon room-access-public">🎮</span>
                         <span class="room-access-copy">
                             <strong>Partida</strong>
@@ -138,7 +144,7 @@
                         <span class="room-access-check"></span>
                     </label>
                     <label class="room-access-option">
-                        <input type="radio" name="mode" value="exam" @checked(old('mode') === 'exam')>
+                        <input type="radio" name="mode" value="exam" @checked(old('mode', request('mode')) === 'exam')>
                         <span class="room-access-icon room-access-private">📝</span>
                         <span class="room-access-copy">
                             <strong>Examen</strong>
@@ -167,7 +173,7 @@
                         </label>
                         <label for="exam-closes-at">Disponible hasta
                             <input id="exam-closes-at" class="room-create-input" type="datetime-local" name="exam_closes_at"
-                                value="{{ old('exam_closes_at', now()->addHours(2)->format('Y-m-d\\TH:i')) }}">
+                                value="{{ old('exam_closes_at', today()->setTime(17, 0)->format('Y-m-d\\TH:i')) }}">
                             @error('exam_closes_at') <span class="field-error">{{ $message }}</span> @enderror
                         </label>
                     </div>
