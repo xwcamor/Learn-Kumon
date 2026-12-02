@@ -21,6 +21,25 @@ class ExamResultController
         return $room;
     }
 
+    private function closeIfExpired(GameRoom $room): GameRoom
+    {
+        if (
+            $room->mode === 'exam'
+            && $room->status !== 'finished'
+            && $room->exam_closes_at
+            && now()->greaterThanOrEqualTo($room->exam_closes_at)
+        ) {
+            $room->update([
+                'status' => 'finished',
+                'question_phase' => 'finished',
+                'question_closed_at' => now(),
+            ]);
+            $room->refresh();
+        }
+
+        return $room;
+    }
+
     private function rows(GameRoom $room): array
     {
         $room->load(['participants.user', 'participants.answers']);
@@ -44,18 +63,63 @@ class ExamResultController
                 'grade' => $grade,
                 'grade_max' => (float) $room->grade_max,
                 'disqualified' => (bool) $participant->is_disqualified,
-                'submitted_at' => $participant->answers->max('answered_at'),
+                'submitted' => (bool) $participant->exam_submitted_at,
+                'submitted_at' => $participant->exam_submitted_at,
+                'status' => $participant->is_disqualified
+                    ? 'Anulado'
+                    : ($participant->exam_submitted_at
+                        ? 'Entregado'
+                        : ($room->status === 'finished' ? 'Cerrado sin entregar' : 'En curso')),
             ];
         })->sortBy(fn ($result) => $result['disqualified'] ? -1 : $result['grade'], SORT_REGULAR, true)->values()->all();
     }
 
+    public function index(): View
+    {
+        $user = Auth::user();
+
+        $query = GameRoom::query()
+            ->with('quiz')
+            ->withCount('participants')
+            ->where('mode', 'exam')
+            ->when(($user->role ?? '') !== 'admin', fn ($builder) => $builder->where('host_id', $user->id));
+
+        // Close expired windows even if nobody has the exam page open at that moment.
+        (clone $query)
+            ->where('status', '!=', 'finished')
+            ->whereNotNull('exam_closes_at')
+            ->where('exam_closes_at', '<=', now())
+            ->update([
+                'status' => 'finished',
+                'question_phase' => 'finished',
+                'question_closed_at' => now(),
+            ]);
+
+        $rooms = $query->latest()->paginate(15);
+        $rooms->getCollection()->transform(function (GameRoom $room): GameRoom {
+            if ($room->status === 'finished') {
+                $room->setAttribute('exam_status_label', 'Cerrado');
+            } elseif ($room->exam_opens_at && now()->lt($room->exam_opens_at)) {
+                $room->setAttribute('exam_status_label', 'Programado');
+            } elseif ($room->exam_closes_at && now()->lt($room->exam_closes_at)) {
+                $room->setAttribute('exam_status_label', 'Disponible');
+            } else {
+                $room->setAttribute('exam_status_label', 'Sin horario');
+            }
+
+            return $room;
+        });
+
+        return view('exams.index', compact('rooms'));
+    }
+
     public function results(string $code): View
     {
-        $room = $this->room($code);
-        abort_unless($room->status === 'finished', 409, 'Los resultados estarán disponibles cuando termine el examen.');
-
+        $room = $this->closeIfExpired($this->room($code));
         $results = $this->rows($room);
-        return view('exams.results', compact('room', 'results'));
+        $isFinished = $room->status === 'finished';
+
+        return view('exams.results', compact('room', 'results', 'isFinished'));
     }
 
     public function export(string $code): StreamedResponse
