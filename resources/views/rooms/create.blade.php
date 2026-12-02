@@ -43,6 +43,7 @@
                                 data-can-edit="{{ $quiz->can_edit ? '1' : '0' }}"
                                 data-is-template="{{ $quiz->is_template ? '1' : '0' }}"
                                 data-question-count="{{ $quiz->questions_count }}"
+                                data-force-exam="{{ str_starts_with($quiz->title, 'EXAMEN INTEGRAL') ? '1' : '0' }}"
                                 @selected((string) old('quiz_id', request('quiz_id')) === (string) $quiz->id)>
                                 {{ $quiz->title }} ({{ $quiz->questions_count }} preguntas)
                             </option>
@@ -287,6 +288,15 @@
 
                 const id = option.value;
                 const canEdit = option.dataset.canEdit === '1';
+                const forceExam = option.dataset.forceExam === '1';
+                const modeInput = document.querySelector('input[name="mode"][value="' + (forceExam ? 'exam' : 'game') + '"]');
+                if (modeInput && !modeInput.checked) {
+                    modeInput.checked = true;
+                    modeInput.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                if (forceExam) {
+                    document.getElementById('grade-max').value = '20';
+                }
                 const isTemplate = option.dataset.isTemplate === '1';
 
                 editLink.href = editUrlTemplate.replace('QUIZ_ID', id);
