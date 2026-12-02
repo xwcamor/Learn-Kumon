@@ -148,6 +148,17 @@ class ExamResultController
             'exam_closes_at' => $closesAt,
         ])->save();
 
+        // Una sala antigua puede tener alumnos inscritos y seguir en lobby.
+        // Al asignarle el horario, se activa el flujo individual de examen sin perder intentos.
+        if ($room->status === 'lobby' && $room->participants()->exists()) {
+            $room->forceFill([
+                'status' => 'running',
+                'question_phase' => 'question',
+                'started_at' => $room->started_at ?? now(),
+                'question_closed_at' => null,
+            ])->save();
+        }
+
         return response()->json([
             'message' => 'La programación del examen fue actualizada.',
             'exam_opens_at' => $room->exam_opens_at?->toIso8601String(),
