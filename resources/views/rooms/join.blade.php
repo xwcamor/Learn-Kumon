@@ -91,4 +91,9 @@
             @endif
         </aside>
     </div>
+    @if ($room->mode === 'exam' && ! $examAvailable && $room->status !== 'finished' && $room->exam_opens_at && now()->lt($room->exam_opens_at))
+        <script>
+            window.setTimeout(() => window.location.reload(), 30000);
+        </script>
+    @endif
 @endsection
