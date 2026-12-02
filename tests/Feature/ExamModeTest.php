@@ -268,6 +268,44 @@ class ExamModeTest extends TestCase
             ->assertJsonPath('question.text', $firstQuestion->question_text);
     }
 
+    public function test_exam_closes_at_the_scheduled_time_and_keeps_partial_results(): void
+    {
+        [$host, $room, $question] = $this->makeExamRoom('running');
+        $student = User::factory()->create();
+        $token = Str::random(64);
+
+        $participant = $room->participants()->create([
+            'user_id' => $student->id,
+            'display_name' => $student->name,
+            'avatar' => '🎓',
+            'session_token' => hash('sha256', $token),
+            'score' => 0,
+            'joined_at' => now(),
+            'last_seen_at' => now(),
+            'exam_started_at' => now()->subMinutes(20),
+            'exam_current_index' => 0,
+        ]);
+
+        $this->travelTo(now()->addHours(2));
+
+        $this->actingAs($student)->withSession([
+            'playlab_participants.' . $room->code => $token,
+        ])->getJson(route('rooms.state', $room->code))
+            ->assertOk()
+            ->assertJsonPath('status', 'finished')
+            ->assertJsonPath('participant_completed', true)
+            ->assertJsonPath('my_final_result.unanswered_count', 1);
+
+        $this->assertDatabaseHas('game_rooms', [
+            'id' => $room->id,
+            'status' => 'finished',
+            'question_phase' => 'finished',
+        ]);
+        $this->assertNull($participant->fresh()->exam_submitted_at);
+
+        $this->travelBack();
+    }
+
     public function test_exam_cannot_be_started_before_its_opening_time(): void
     {
         [$host, $room] = $this->makeExamRoom('lobby');
