@@ -259,6 +259,12 @@ class RoomController
             ],403);
         }
 
+        if ($room->mode === 'exam') {
+            $room = $this->syncExamWindow($room);
+
+            return $this->examState($room, $isHost, $participant);
+        }
+
         // El cierre del temporizador y el registro de respuestas usan el mismo bloqueo
         // para que no se pierda una respuesta válida por una carrera entre peticiones.
         if ($room->status === 'running' && $room->question_phase === 'question' && $room->question_started_at) {
@@ -732,6 +738,222 @@ class RoomController
         });
 
         return back()->with('success', 'Partida finalizada.');
+    }
+
+    private function syncExamWindow(GameRoom $room): GameRoom
+    {
+        if (
+            $room->mode === 'exam'
+            && $room->status !== 'finished'
+            && $room->exam_closes_at
+            && now()->greaterThanOrEqualTo($room->exam_closes_at)
+        ) {
+            DB::transaction(function () use ($room): void {
+                $locked = GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+
+                if (
+                    $locked->mode === 'exam'
+                    && $locked->status !== 'finished'
+                    && $locked->exam_closes_at
+                    && now()->greaterThanOrEqualTo($locked->exam_closes_at)
+                ) {
+                    $locked->update([
+                        'status' => 'finished',
+                        'question_phase' => 'finished',
+                        'question_closed_at' => now(),
+                    ]);
+                }
+            });
+
+            $room->refresh();
+            $room->load('quiz');
+        }
+
+        return $room;
+    }
+
+    private function examState(GameRoom $room, bool $isHost, ?GameParticipant $participant): JsonResponse
+    {
+        $total = count($room->question_order ?? []);
+        $now = now();
+        $available = $room->status !== 'finished'
+            && $room->exam_opens_at
+            && $room->exam_closes_at
+            && $now->greaterThanOrEqualTo($room->exam_opens_at)
+            && $now->lessThan($room->exam_closes_at);
+
+        $base = [
+            'code' => $room->code,
+            'title' => $room->title,
+            'status' => $room->status,
+            'phase' => $room->status === 'finished' ? 'finished' : ($room->status === 'running' ? 'question' : 'lobby'),
+            'mode' => 'exam',
+            'grade_max' => (float) $room->grade_max,
+            'total_questions' => $total,
+            'is_host' => $isHost,
+            'exam_available' => (bool) $available,
+            'exam_opens_at' => $room->exam_opens_at?->toIso8601String(),
+            'exam_closes_at' => $room->exam_closes_at?->toIso8601String(),
+            'lock_keyboard' => (bool) $room->lock_keyboard,
+            'require_fullscreen' => (bool) $room->require_fullscreen,
+            'fullscreen_exit_limit' => (int) $room->fullscreen_exit_limit,
+            'my_fullscreen_exit_count' => (int) ($participant?->fullscreen_exit_count ?? 0),
+        ];
+
+        if ($isHost) {
+            $room->load(['participants.user', 'participants.answers']);
+            $attempts = $room->participants->map(function (GameParticipant $player) use ($room, $total): array {
+                $answers = $player->answers;
+                $correct = $answers->where('is_correct', true)->count();
+                $incorrect = $answers->where('is_correct', false)->count();
+                $grade = round(($correct / max(1, $total)) * (float) $room->grade_max, 2);
+
+                return [
+                    'id' => $player->id,
+                    'name' => $player->user?->name ?? $player->display_name,
+                    'email' => $player->user?->email,
+                    'progress' => min((int) $player->exam_current_index, $total),
+                    'correct_count' => $correct,
+                    'incorrect_count' => $incorrect,
+                    'unanswered_count' => max(0, $total - $answers->count()),
+                    'grade' => $grade,
+                    'submitted' => (bool) $player->exam_submitted_at,
+                    'disqualified' => (bool) $player->is_disqualified,
+                    'started_at' => $player->exam_started_at?->toIso8601String(),
+                    'submitted_at' => $player->exam_submitted_at?->toIso8601String(),
+                ];
+            })->values();
+
+            return response()->json($base + [
+                'current_index' => 0,
+                'participants' => $attempts->map(fn ($attempt) => [
+                    'id' => $attempt['id'],
+                    'name' => $attempt['name'],
+                    'avatar' => '🎓',
+                    'score' => 0,
+                    'disqualified' => $attempt['disqualified'],
+                    'fullscreen_exit_count' => 0,
+                ]),
+                'exam_attempts' => $attempts,
+                'participant_count' => $attempts->count(),
+                'active_participant_count' => $attempts->where('disqualified', false)->count(),
+                'leaderboard' => [],
+            ]);
+        }
+
+        abort_unless($participant, 403);
+        $participant->refresh();
+
+        if ($room->status === 'finished' || $participant->exam_submitted_at) {
+            $result = $this->examParticipantResult($room, $participant);
+
+            return response()->json($base + [
+                'status' => 'finished',
+                'phase' => 'finished',
+                'participant_completed' => true,
+                'current_index' => min((int) $participant->exam_current_index, $total),
+                'my_participant_id' => $participant->id,
+                'participants' => [[
+                    'id' => $participant->id,
+                    'name' => $participant->display_name,
+                    'avatar' => '🎓',
+                    'score' => 0,
+                    'disqualified' => (bool) $participant->is_disqualified,
+                    'fullscreen_exit_count' => (int) $participant->fullscreen_exit_count,
+                ]],
+                'my_final_result' => $result,
+                'final_results' => [$result],
+                'leaderboard' => [],
+            ]);
+        }
+
+        $index = (int) $participant->exam_current_index;
+        $questionId = $room->question_order[$index] ?? null;
+
+        if (! $questionId) {
+            $participant->forceFill(['exam_submitted_at' => now()])->save();
+            $result = $this->examParticipantResult($room, $participant->fresh());
+
+            return response()->json($base + [
+                'status' => 'finished',
+                'phase' => 'finished',
+                'participant_completed' => true,
+                'current_index' => $total,
+                'my_participant_id' => $participant->id,
+                'my_final_result' => $result,
+                'final_results' => [$result],
+                'participants' => [],
+                'leaderboard' => [],
+            ]);
+        }
+
+        $question = Question::with('options')->findOrFail($questionId);
+        $order = $room->option_orders[(string) $question->id] ?? $question->options->pluck('id')->all();
+        $options = $question->options->keyBy('id');
+
+        return response()->json($base + [
+            'status' => 'running',
+            'phase' => 'question',
+            'participant_completed' => false,
+            'current_index' => $index,
+            'my_participant_id' => $participant->id,
+            'my_answer' => false,
+            'participants' => [[
+                'id' => $participant->id,
+                'name' => $participant->display_name,
+                'avatar' => '🎓',
+                'score' => 0,
+                'disqualified' => (bool) $participant->is_disqualified,
+                'fullscreen_exit_count' => (int) $participant->fullscreen_exit_count,
+            ]],
+            'question' => [
+                'id' => $question->id,
+                'text' => $question->question_text,
+                'category' => $question->category,
+                'type' => $question->question_type,
+                'image_url' => $question->image_path ? asset($question->image_path) : null,
+                'audio_url' => $question->audio_path ? asset($question->audio_path) : null,
+                'youtube_video_id' => $question->youtube_video_id,
+                'youtube_start_seconds' => (int) ($question->youtube_start_seconds ?? 0),
+                'youtube_end_seconds' => $question->youtube_end_seconds ? (int) $question->youtube_end_seconds : null,
+                'options' => collect($order)->map(fn ($id) => [
+                    'id' => $id,
+                    'text' => $options[$id]->option_text ?? '',
+                ])->values(),
+            ],
+            'leaderboard' => [],
+        ]);
+    }
+
+    private function examParticipantResult(GameRoom $room, GameParticipant $participant): array
+    {
+        $answers = $participant->answers()->where('game_room_id', $room->id)->get();
+        $total = max(1, count($room->question_order ?? []));
+        $correct = $answers->where('is_correct', true)->count();
+        $incorrect = $answers->where('is_correct', false)->count();
+        $unanswered = max(0, $total - $answers->count());
+        $percentage = round(($correct / $total) * 100, 2);
+
+        return [
+            'id' => $participant->id,
+            'participant_id' => $participant->id,
+            'name' => $participant->user?->name ?? $participant->display_name,
+            'avatar' => '🎓',
+            'score' => 0,
+            'position' => 1,
+            'correct_count' => $correct,
+            'incorrect_count' => $incorrect,
+            'unanswered_count' => $unanswered,
+            'correct_percent' => round(($correct / $total) * 100, 2),
+            'incorrect_percent' => round(($incorrect / $total) * 100, 2),
+            'unanswered_percent' => round(($unanswered / $total) * 100, 2),
+            'accuracy_percent' => $percentage,
+            'grade_percent' => $percentage,
+            'grade' => round(($correct / $total) * (float) $room->grade_max, 2),
+            'grade_max' => (float) $room->grade_max,
+            'submitted' => (bool) $participant->exam_submitted_at,
+            'submitted_at' => $participant->exam_submitted_at?->toIso8601String(),
+        ];
     }
 
     private function findRoom(string $code): GameRoom { return GameRoom::with('quiz')->where('code',Str::upper($code))->firstOrFail(); }
