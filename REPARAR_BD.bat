@@ -4,6 +4,19 @@ title Learn Fun - Reparar base de datos
 
 set "ROOT=%~dp0"
 cd /d "%ROOT%"
+set "ACCOUNT_FILE=%ROOT%database\seeders\data\cuentas_senati.local.json"
+set "ACCOUNT_ROOT_FILE=%ROOT%cuentas_senati.local.json"
+
+REM Aceptar el JSON descargado junto a los BAT y moverlo a su ubicacion privada.
+if not exist "%ACCOUNT_FILE%" if exist "%ACCOUNT_ROOT_FILE%" (
+  if not exist "%ROOT%database\seeders\data" mkdir "%ROOT%database\seeders\data"
+  move /Y "%ACCOUNT_ROOT_FILE%" "%ACCOUNT_FILE%" >nul
+  if errorlevel 1 (
+    echo ERROR: No se pudo colocar el archivo privado de cuentas.
+    pause
+    exit /b 1
+  )
+)
 
 REM Excluir el archivo local de cuentas del repositorio sin tocar el .gitignore de Laravel.
 if exist "%ROOT%.git\info\exclude" (
