@@ -17,8 +17,9 @@ Learn Fun permite crear cuestionarios, diseñar preguntas, abrir salas públicas
 - Una respuesta por participante y pregunta; el servidor calcula tiempo y puntos.
 - Mezcla de preguntas y alternativas.
 - Sonidos, temporizador, animaciones y confeti con control para silenciar.
-- Cuestionario de demostración con 40 preguntas de Sistemas Operativos, cada una con seis alternativas.
-- Cuatro bancos adicionales: tres bancos de 20 preguntas y una evaluación integral de 20 preguntas (cinco por curso) de Oracle Database, Algoritmos, Sistemas Operativos y Frontend; todos con seis alternativas por pregunta.
+- Cuatro bancos por curso: Oracle Database, Algoritmos, Sistemas Operativos y Frontend Developer Web, cada uno con 20 preguntas y seis alternativas.
+- Una evaluación final mixta de 20 preguntas, con cinco preguntas tomadas de cada banco de curso.
+- Un banco para examen formal de 20 preguntas que reutiliza exactamente las mismas preguntas de la evaluación final; no agrega preguntas nuevas.
 - Los cuestionarios propios siguen siendo editables después de publicarse; la plantilla compartida se puede duplicar para personalizarla sin afectar el original.
 - Salas públicas y privadas con interfaz de invitación y enlace directo para compartir.
 - Modo evaluación configurable por sala: bloqueo de teclado dentro de la página, pantalla completa obligatoria y límite de salidas por participante (1, 2, 3 o 5).
@@ -31,7 +32,7 @@ game_questions/
 ├── app/                  # Controladores y modelos de Learn Fun
 ├── database/
 │   ├── migrations/       # Usuarios, preguntas, salas y respuestas
-│   └── seeders/          # Admin y 40 preguntas de demostración
+│   └── seeders/          # Cuentas locales y bancos de seis cuestionarios
 ├── resources/
 │   ├── css/              # Diseño visual y responsive
 │   ├── js/               # Cliente de la partida en vivo
@@ -63,6 +64,8 @@ git clone https://github.com/xwcamor/game_questions.git
 cd game_questions
 ```
 
+Antes de instalar, descarga el archivo privado de cuentas que se entrega junto con esta versión y cópialo exactamente en `database/seeders/data/cuentas_senati.local.json`. Ese archivo contiene nombres, correos, IDs y claves de acceso; está excluido de Git y no debe publicarse.
+
 Abre la terminal de Laragon **como administrador solo si tu instalación lo requiere** y ejecuta:
 
 ```bat
@@ -83,7 +86,7 @@ Learn Fun utiliza **MySQL como base principal**. El archivo `.env.example` ya co
 - Usuario predeterminado: `root`
 - Contraseña predeterminada: vacía (configuración habitual de Laragon)
 
-No tienes que crear la base manualmente. `INSTALAR.bat` llama a `REPARAR_BD.bat`, que ejecuta `scripts/setup-database.php`, crea la base configurada en `.env` si falta, ejecuta todas las migraciones pendientes, importa SQLite pendiente, ejecuta `php artisan db:seed --force` y verifica tablas, columnas y el cuestionario integral. El archivo SQLite original se conserva como respaldo.
+No tienes que crear la base manualmente. `INSTALAR.bat` llama a `REPARAR_BD.bat`, que ejecuta `scripts/setup-database.php`, crea la base configurada en `.env` si falta, ejecuta todas las migraciones pendientes, importa SQLite pendiente, ejecuta `php artisan db:seed --force` y verifica la columna `student_id`, las 21 cuentas, los cuatro bancos por curso, la evaluación final y el examen. El archivo SQLite original se conserva como respaldo.
 
 Si tu instalación de MySQL tiene una contraseña distinta, coloca ese valor en `DB_PASSWORD` dentro de `.env` y ejecuta `REPARAR_BD.bat`. También puedes volver a ejecutar `INSTALAR.bat`; el instalador conserva una `APP_KEY` ya existente. No publiques el archivo `.env`.
 
@@ -91,13 +94,15 @@ El instalador también reconoce el `.env` antiguo que Laravel creó con SQLite y
 
 Abre `http://127.0.0.1:8000`.
 
-## Acceso inicial
+## Cuentas iniciales
 
-| Perfil | Correo | Contraseña |
-|---|---|---|
-| Administrador de demostración | `admin@kahoot.local` | `DemoAdmin2026!` |
+La instalación carga una cuenta administradora del docente y 20 cuentas de estudiantes desde `database/seeders/data/cuentas_senati.local.json`.
 
-Cambia esta contraseña antes de publicar la aplicación. Los usuarios que se registren reciben el perfil `host`.
+- Docente: utiliza el correo y la clave definidos en el archivo privado.
+- Estudiantes: ingresan con su correo SENATI; la clave inicial es su ID de estudiante, conservando los ceros iniciales.
+- Los IDs se almacenan como texto en `users.student_id`; no se rellenan ni se fuerzan a diez dígitos.
+
+El archivo de cuentas no forma parte del repositorio público. Para cambiar claves después de la instalación, utiliza el flujo de recuperación o actualiza la cuenta desde un proceso administrativo seguro.
 
 ## Reparar o actualizar la base de datos
 
@@ -107,7 +112,7 @@ Cuando falten tablas, columnas o cuestionarios, ejecuta desde Windows/Laragon:
 REPARAR_BD.bat
 ```
 
-El reparador crea la base MySQL si falta, ejecuta `php artisan migrate --force`, importa SQLite pendiente, ejecuta `php artisan db:seed --force` y verifica el resultado. Es seguro volver a ejecutarlo: no utiliza `migrate:fresh`, no elimina tablas existentes y el seeder conserva los cuestionarios que ya contienen preguntas.
+El reparador crea la base MySQL si falta, ejecuta `php artisan migrate --force`, importa SQLite pendiente, ejecuta `php artisan db:seed --force` y verifica el resultado. Es seguro volver a ejecutarlo: no utiliza `migrate:fresh` ni elimina tablas. Deja activos los seis bancos solicitados; los cuestionarios antiguos sin salas se eliminan y los que tienen salas se archivan para preservar sus intentos históricos.
 
 También puedes ejecutar los comandos manualmente desde la raíz del proyecto:
 
@@ -120,7 +125,7 @@ php artisan db:seed --force
 php scripts\verify-database.php
 ```
 
-La evaluación integral aparece como plantilla publicada y contiene 20 preguntas, cinco por cada curso, con seis alternativas.
+Quedan publicadas seis plantillas: cuatro bancos de 20 preguntas por curso, una evaluación final mixta y un examen formal. La evaluación y el examen contienen las mismas 20 preguntas (cinco por curso), con seis alternativas por pregunta. Para rendir el último como examen, crea una sala con el modo **Examen** y deja la nota máxima en **20**.
 
 ## Actualizar una instalación existente
 
@@ -174,10 +179,10 @@ Este proyecto trabaja directamente sobre la rama `main`. Para actualizar una ins
 
 Publicar un cuestionario no bloquea su edición: su propietario puede seguir modificando los datos generales y las preguntas desde la biblioteca. La plantilla de demostración compartida está protegida; los anfitriones pueden usar **Crear copia para editar** para obtener una versión propia, inicialmente como borrador. El original permanece intacto.
 
-## Probar las 40 preguntas
+## Probar los seis cuestionarios
 
-1. Ingresa con la cuenta administradora o registra un anfitrión.
-2. Abre **Cuestionarios** y elige **Evaluación de Sistemas Operativos**.
+1. Ingresa con la cuenta del docente o con una cuenta de estudiante.
+2. Abre **Cuestionarios** y elige uno de los cuatro bancos por curso, la evaluación final o el examen integral.
 3. Crea una sala pública o privada y comparte su código de seis caracteres.
 4. Abre otro navegador o dispositivo, ingresa a la sala con un nombre y avatar.
 5. Desde el anfitrión inicia la partida y responde desde el segundo dispositivo.
@@ -216,7 +221,7 @@ Consulta la IPv4 con `ipconfig` y abre en el celular conectado al mismo Wi-Fi `h
 - El examen calcula porcentaje y nota sobre la escala configurada (por ejemplo, 20 o 100). Al finalizar, el docente puede consultar el acta, descargar CSV compatible con Excel y enviar las notas al correo de cada cuenta.
 - El envío de correos requiere configurar SMTP en `.env` (`MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`).
 
-Después de actualizar el repositorio en Laragon, ejecuta `REPARAR_BD.bat` para aplicar todas las migraciones pendientes, cargar bancos nuevos y comprobar que la estructura MySQL esté completa.
+Después de actualizar el repositorio en Laragon, conserva el archivo privado `cuentas_senati.local.json` en `database/seeders/data/` y ejecuta `REPARAR_BD.bat` para aplicar migraciones, cargar las cuentas y seis bancos, y comprobar la estructura MySQL.
 
 La exportación actual es CSV con BOM UTF-8 y separador punto y coma para abrirse directamente en Excel; no requiere instalar un paquete adicional de hojas de cálculo.
 
@@ -226,4 +231,4 @@ Los archivos `index.html`, `index_v2.html` y `aula_quiz_live_profesional_partici
 
 ## Importante
 
-El repositorio contiene el código de Learn Fun y un instalador que prepara Laravel en esta carpeta. No se suben `vendor/`, credenciales locales ni el archivo `.env`. La primera ejecución requiere Composer, MySQL y Node.js instalados.
+El repositorio contiene el código de Learn Fun y un instalador que prepara Laravel en esta carpeta. No se suben `vendor/`, credenciales locales, `cuentas_senati.local.json` ni el archivo `.env`. La primera ejecución requiere Composer, MySQL, Node.js y el archivo privado de cuentas.
