@@ -38,6 +38,7 @@ class QuestionController
                 'position'=>$index+1,
             ]);
         }
+        $this->syncExamRoomQuestionOrders($quiz);
         return redirect()->route('quizzes.edit',$quiz)->with('success','Pregunta agregada.');
     }
 
@@ -68,6 +69,7 @@ class QuestionController
 
         // Apply image/audio uploads and removals on edits as well as on creation.
         $this->saveQuestionMedia($request, $question);
+        $this->syncExamRoomQuestionOrders($question->quiz);
 
         return redirect()->route('quizzes.edit',$question->quiz)->with('success','Pregunta actualizada.');
     }
@@ -77,6 +79,7 @@ class QuestionController
         $this->authorizeQuiz($question->quiz);
         $quiz=$question->quiz;
         $question->delete();
+        $this->syncExamRoomQuestionOrders($quiz);
         return back()->with('success','Pregunta eliminada.');
     }
 
@@ -251,6 +254,8 @@ class QuestionController
             }
         });
 
+        $this->syncExamRoomQuestionOrders($quiz);
+
         return redirect()->route('quizzes.edit', $quiz)
             ->with('success', 'Se importaron ' . count($normalized) . ' preguntas. Revísalas antes de publicar el cuestionario.');
     }
@@ -331,6 +336,41 @@ class QuestionController
     private function authorizeQuiz(Quiz $quiz): void
     {
         abort_unless($quiz->user_id===Auth::id() || (Auth::user()->role ?? '')==='admin',403);
+        abort_if(
+            $quiz->rooms()->where('mode', 'exam')->whereHas('answers')->exists(),
+            409,
+            'El banco de preguntas está protegido porque un alumno ya respondió. No se puede modificar sin poner en riesgo los intentos registrados.'
+        );
+    }
+
+    private function syncExamRoomQuestionOrders(Quiz $quiz): void
+    {
+        $questions = $quiz->questions()->with('options')->get();
+
+        $quiz->rooms()
+            ->where('mode', 'exam')
+            ->where('status', '!=', 'finished')
+            ->get()
+            ->each(function ($room) use ($quiz, $questions): void {
+                $questionIds = $questions->pluck('id')->all();
+                if ($quiz->randomize_questions) {
+                    shuffle($questionIds);
+                }
+
+                $optionOrders = [];
+                foreach ($questions as $question) {
+                    $optionIds = $question->options->pluck('id')->all();
+                    if ($quiz->randomize_answers) {
+                        shuffle($optionIds);
+                    }
+                    $optionOrders[(string) $question->id] = $optionIds;
+                }
+
+                $room->forceFill([
+                    'question_order' => $questionIds,
+                    'option_orders' => $optionOrders,
+                ])->save();
+            });
     }
 
     private function validateQuestion(Request $request): array
