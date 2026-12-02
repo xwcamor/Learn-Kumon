@@ -63,12 +63,20 @@ class RoomController
             $data['grade_max'] = 20;
         }
 
+        if ($data['mode'] === 'exam' && (empty($data['exam_opens_at']) || empty($data['exam_closes_at']))) {
+            abort(422, 'Define la fecha y hora de apertura y cierre del examen.');
+        }
+
         $examOpensAt = $data['mode'] === 'exam'
             ? Carbon::parse($data['exam_opens_at'], config('app.timezone', 'America/Lima'))
             : null;
         $examClosesAt = $data['mode'] === 'exam'
             ? Carbon::parse($data['exam_closes_at'], config('app.timezone', 'America/Lima'))
             : null;
+
+        if ($examOpensAt && $examClosesAt && $examClosesAt->lessThanOrEqualTo($examOpensAt)) {
+            abort(422, 'La hora de cierre debe ser posterior a la hora de apertura.');
+        }
         abort_unless($quiz->is_published,403);
         abort_unless($quiz->user_id===Auth::id() || $quiz->is_template || (Auth::user()->role ?? '')==='admin',403);
         abort_if($quiz->questions->isEmpty(),422,'Agrega preguntas antes de crear una sala.');
@@ -945,6 +953,7 @@ class RoomController
                 'participant_completed' => true,
                 'current_index' => min((int) $participant->exam_current_index, $total),
                 'my_participant_id' => $participant->id,
+                'my_answer_result' => null,
                 'participants' => [[
                     'id' => $participant->id,
                     'name' => $participant->display_name,
@@ -990,6 +999,7 @@ class RoomController
             'current_index' => $index,
             'my_participant_id' => $participant->id,
             'my_answer' => false,
+            'my_answer_result' => null,
             'participants' => [[
                 'id' => $participant->id,
                 'name' => $participant->display_name,
