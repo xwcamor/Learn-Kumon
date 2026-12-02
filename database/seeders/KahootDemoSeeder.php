@@ -271,6 +271,25 @@ class KahootDemoSeeder extends Seeder
                         'question_phase' => 'question',
                         'question_closed_at' => null,
                     ]);
+
+                // If the old UTC/Lima mismatch already closed today's room,
+                // recover it only when closure was automatic and no answer exists.
+                GameRoom::query()
+                    ->where('host_id', $teacher->id)
+                    ->where('mode', 'exam')
+                    ->whereBetween('created_at', [$localDayStartUtc, $localDayEndUtc])
+                    ->where('status', 'finished')
+                    ->whereNotNull('exam_closes_at')
+                    ->whereNotNull('question_closed_at')
+                    ->whereColumn('question_closed_at', '>=', 'exam_closes_at')
+                    ->whereDoesntHave('answers')
+                    ->update([
+                        'exam_opens_at' => $localNow->copy()->utc(),
+                        'exam_closes_at' => $todayClose->copy()->utc(),
+                        'status' => 'running',
+                        'question_phase' => 'question',
+                        'question_closed_at' => null,
+                    ]);
             }
         });
     }
