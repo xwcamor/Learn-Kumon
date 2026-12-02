@@ -413,6 +413,84 @@ class ExamModeTest extends TestCase
             ->assertJsonCount(1, 'participants');
     }
 
+    public function test_host_can_set_dates_on_an_existing_exam_without_creating_a_new_room(): void
+    {
+        [$host, $room] = $this->makeExamRoom('lobby');
+        $room->update([
+            'exam_opens_at' => null,
+            'exam_closes_at' => null,
+        ]);
+
+        $opensAt = now()->addMinutes(15)->format('Y-m-d\\TH:i');
+        $closesAt = now()->addHours(5)->format('Y-m-d\\TH:i');
+
+        $this->actingAs($host)
+            ->postJson(route('exams.schedule', $room->code), [
+                'exam_opens_at' => $opensAt,
+                'exam_closes_at' => $closesAt,
+            ])
+            ->assertOk()
+            ->assertJsonPath('message', 'La programación del examen fue actualizada.');
+
+        $updatedRoom = $room->fresh();
+
+        $this->assertSame($room->id, $updatedRoom->id);
+        $this->assertSame($room->code, $updatedRoom->code);
+        $this->assertSame(str_replace('T', ' ', $opensAt), $updatedRoom->exam_opens_at->format('Y-m-d H:i'));
+        $this->assertSame(str_replace('T', ' ', $closesAt), $updatedRoom->exam_closes_at->format('Y-m-d H:i'));
+    }
+
+    public function test_student_with_an_existing_attempt_cannot_see_questions_before_the_opening_time(): void
+    {
+        [$host, $room] = $this->makeExamRoom('running');
+        $room->update([
+            'exam_opens_at' => now()->addHour(),
+            'exam_closes_at' => now()->addHours(2),
+        ]);
+
+        $student = User::factory()->create();
+        $token = Str::random(64);
+        $room->participants()->create([
+            'user_id' => $student->id,
+            'display_name' => $student->name,
+            'avatar' => '🎓',
+            'session_token' => hash('sha256', $token),
+            'score' => 0,
+            'joined_at' => now(),
+            'last_seen_at' => now(),
+            'exam_started_at' => now(),
+            'exam_current_index' => 0,
+        ]);
+
+        $this->actingAs($student)->withSession([
+            'playlab_participants.' . $room->code => $token,
+        ])->getJson(route('rooms.state', $room->code))
+            ->assertOk()
+            ->assertJsonPath('waiting_for_exam', true)
+            ->assertJsonPath('exam_available', false)
+            ->assertJsonPath('question', null);
+    }
+
+    public function test_admin_can_open_the_editor_of_a_questionnaire_owned_by_another_teacher(): void
+    {
+        $owner = User::factory()->create();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $quiz = Quiz::create([
+            'user_id' => $owner->id,
+            'title' => 'Cuestionario de otro docente',
+            'time_limit_seconds' => 20,
+            'randomize_questions' => false,
+            'randomize_answers' => false,
+            'is_published' => true,
+            'is_template' => false,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('quizzes.edit', $quiz))
+            ->assertOk()
+            ->assertSee('Cuestionario de otro docente');
+    }
+
     private function makeExamRoom(string $status = 'lobby'): array
     {
         $host = User::factory()->create();
