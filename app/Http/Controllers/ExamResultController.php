@@ -155,7 +155,7 @@ class ExamResultController
 
     public function emailGrades(string $code): RedirectResponse
     {
-        $room = $this->room($code);
+        $room = $this->closeIfExpired($this->room($code));
         abort_unless($room->status === 'finished', 409, 'Finaliza el examen antes de enviar las notas.');
 
         $sent = 0;
