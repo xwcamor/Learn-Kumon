@@ -45,6 +45,12 @@ class KahootDemoSeeder extends Seeder
                 'file' => 'sample_questions_4.json',
                 'expected_questions' => 20,
             ],
+            [
+                'title' => 'Evaluación integral de TI: Oracle Database, Algoritmos, Sistemas Operativos y Frontend',
+                'description' => 'Evaluación de 20 preguntas: cinco por cada curso, con seis alternativas por pregunta.',
+                'file' => 'sample_questions_5.json',
+                'expected_questions' => 20,
+            ],
         ];
 
         foreach ($catalogues as $catalogue) {
