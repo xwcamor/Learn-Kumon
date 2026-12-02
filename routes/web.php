@@ -36,6 +36,7 @@ Route::middleware('guest')->group(function(){
 Route::middleware('auth')->group(function(){
     Route::post('/salir',[AuthController::class,'logout'])->name('logout');
     Route::get('/panel',DashboardController::class)->name('dashboard');
+    Route::get('/examenes',[ExamResultController::class,'index'])->name('exams.index');
     Route::get('/examenes/{code}/resultados',[ExamResultController::class,'results'])->name('exams.results');
     Route::get('/examenes/{code}/exportar',[ExamResultController::class,'export'])->name('exams.export');
     Route::post('/examenes/{code}/enviar-notas',[ExamResultController::class,'emailGrades'])->name('exams.email-grades');
