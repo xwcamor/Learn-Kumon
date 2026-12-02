@@ -1186,6 +1186,31 @@ class RoomController
         $incorrect = $answers->where('is_correct', false)->count();
         $unanswered = max(0, $total - $answers->count());
         $percentage = round(($correct / $total) * 100, 2);
+        $grade = $participant->is_disqualified
+            ? 0.0
+            : round(($correct / $total) * (float) $room->grade_max, 2);
+
+        $studentAttempts = $room->participants()
+            ->where('user_id', $participant->user_id)
+            ->with('answers')
+            ->get();
+        $attemptsUsed = max(1, $studentAttempts->count());
+        $bestGrade = $studentAttempts->map(function (GameParticipant $attempt) use ($room, $total): float {
+            if ($attempt->is_disqualified) {
+                return 0.0;
+            }
+
+            $attemptCorrect = $attempt->answers->where('is_correct', true)->count();
+            return round(($attemptCorrect / $total) * (float) $room->grade_max, 2);
+        })->max() ?? $grade;
+
+        $now = now('UTC');
+        $canRetry = $room->status !== 'finished'
+            && $room->exam_opens_at
+            && $room->exam_closes_at
+            && $now->greaterThanOrEqualTo($room->exam_opens_at)
+            && $now->lessThan($room->exam_closes_at)
+            && $attemptsUsed < max(1, (int) ($room->exam_attempt_limit ?? 1));
 
         return [
             'id' => $participant->id,
@@ -1202,8 +1227,13 @@ class RoomController
             'unanswered_percent' => round(($unanswered / $total) * 100, 2),
             'accuracy_percent' => $percentage,
             'grade_percent' => $percentage,
-            'grade' => round(($correct / $total) * (float) $room->grade_max, 2),
+            'grade' => $grade,
+            'best_grade' => (float) $bestGrade,
             'grade_max' => (float) $room->grade_max,
+            'attempt_number' => (int) ($participant->attempt_number ?? 1),
+            'attempts_used' => $attemptsUsed,
+            'attempt_limit' => max(1, (int) ($room->exam_attempt_limit ?? 1)),
+            'can_retry' => (bool) $canRetry,
             'submitted' => (bool) $participant->exam_submitted_at,
             'submitted_at' => $participant->exam_submitted_at?->toIso8601String(),
         ];
