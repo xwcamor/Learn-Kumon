@@ -1034,9 +1034,14 @@ class RoomController
                 $answers = $player->answers;
                 $correct = $answers->where('is_correct', true)->count();
                 $incorrect = $answers->where('is_correct', false)->count();
-                $grade = round(($correct / max(1, $total)) * (float) $room->grade_max, 2);
+                $grade = $player->is_disqualified
+                    ? 0.0
+                    : round(($correct / max(1, $total)) * (float) $room->grade_max, 2);
                 $studentAttempts = $room->participants->where('user_id', $player->user_id);
                 $bestGrade = $studentAttempts->map(function (GameParticipant $attempt) use ($room, $total): float {
+                    if ($attempt->is_disqualified) {
+                        return 0.0;
+                    }
                     $attemptCorrect = $attempt->answers->where('is_correct', true)->count();
                     return round(($attemptCorrect / max(1, $total)) * (float) $room->grade_max, 2);
                 })->max() ?? 0;
