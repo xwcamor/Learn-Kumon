@@ -64,6 +64,13 @@ class RoomController
             $data['grade_max'] = 20;
         }
 
+        abort_unless($quiz->is_published, 403);
+        abort_unless(
+            $quiz->user_id === Auth::id() || $quiz->is_template || (Auth::user()->role ?? '') === 'admin',
+            403
+        );
+        abort_if($quiz->questions->isEmpty(), 422, 'Agrega preguntas antes de crear una sala.');
+
         if ($data['mode'] === 'exam' && (empty($data['exam_opens_at']) || empty($data['exam_closes_at']))) {
             throw ValidationException::withMessages([
                 'exam_opens_at' => 'Define la fecha y hora de apertura del examen.',
@@ -129,9 +136,6 @@ class RoomController
                 return $copy->load('questions.options');
             });
         }
-        abort_unless($quiz->is_published,403);
-        abort_unless($quiz->user_id===Auth::id() || $quiz->is_template || (Auth::user()->role ?? '')==='admin',403);
-        abort_if($quiz->questions->isEmpty(),422,'Agrega preguntas antes de crear una sala.');
         $questionIds=$quiz->questions->pluck('id')->all();
         if($quiz->randomize_questions) shuffle($questionIds);
         $optionOrders=[];
