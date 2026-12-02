@@ -22,6 +22,9 @@ Learn Fun permite crear cuestionarios, diseñar preguntas, abrir salas públicas
 - Un banco para examen formal de 20 preguntas que reutiliza exactamente las mismas preguntas de la evaluación final; no agrega preguntas nuevas.
 - Los cuestionarios propios siguen siendo editables después de publicarse; la plantilla compartida se puede duplicar para personalizarla sin afectar el original.
 - Salas públicas y privadas con interfaz de invitación y enlace directo para compartir.
+- Modo examen programable con fecha y hora de apertura y cierre (zona horaria Lima), ingreso con cuenta y avance independiente por estudiante; cada respuesta registrada abre automáticamente su siguiente pregunta.
+- En el modo examen no hay temporizador ni revelación de respuestas al estilo Kahoot. El intento se cierra al entregar todas las preguntas o al alcanzar la hora de cierre; las preguntas sin responder cuentan como pendientes.
+- Panel **Exámenes y calificaciones** para monitorear avances, notas provisionales, entregas y resultados finales; exportación CSV y envío de calificaciones por correo al cerrar el examen.
 - Modo evaluación configurable por sala: bloqueo de teclado dentro de la página, pantalla completa obligatoria y límite de salidas por participante (1, 2, 3 o 5).
 - Registro de salidas y anulación del intento al alcanzar el límite configurado.
 
@@ -126,7 +129,7 @@ php artisan db:seed --force
 php scripts\verify-database.php
 ```
 
-Quedan publicadas seis plantillas: cuatro bancos de 20 preguntas por curso, una evaluación final mixta y un examen formal. La evaluación y el examen contienen las mismas 20 preguntas (cinco por curso), con seis alternativas por pregunta. Para rendir el último como examen, crea una sala con el modo **Examen** y deja la nota máxima en **20**.
+Quedan publicadas seis plantillas: cuatro bancos de 20 preguntas por curso, una evaluación final mixta y un examen formal. La evaluación y el examen contienen las mismas 20 preguntas (cinco por curso), con seis alternativas por pregunta. Para programar el último como examen, crea una sala con el modo **Examen**, deja la nota máxima en **20** y define la fecha/hora de apertura y cierre. Los alumnos ingresan con su cuenta y cada uno avanza de forma independiente al registrar sus respuestas. El modo **Partida** conserva el flujo Kahoot.
 
 ## Actualizar una instalación existente
 
@@ -192,7 +195,15 @@ La respuesta correcta no se envía al cliente mientras la pregunta está activa.
 
 Si dos participantes terminan con el mismo puntaje, el ranking desempata primero por mayor cantidad de respuestas correctas y luego por menor tiempo acumulado en respuestas correctas.
 
-### Modo evaluación y pantalla completa
+### Exámenes programados y calificaciones
+
+Al crear una sala en modo **Examen**, configura los campos **Disponible desde** y **Disponible hasta**. El horario se interpreta en `America/Lima`. Antes de la apertura, el alumno no puede iniciar; dentro del intervalo puede ingresar con su cuenta y comenzar su intento individual. No tiene que esperar a otros participantes ni al docente.
+
+Cada respuesta se guarda en el servidor y el siguiente enunciado aparece automáticamente. No se muestran claves correctas durante el intento y no se aplica bonificación por rapidez. Si el alumno completa todas las preguntas, su intento se entrega; si llega la hora de cierre, el examen deja de aceptar respuestas y las no contestadas se consideran pendientes.
+
+El docente encuentra las evaluaciones en **Panel → Exámenes y calificaciones** o en `/examenes`. Desde allí puede abrir el seguimiento de una evaluación, consultar el avance y las notas provisionales, y abrir el acta de resultados. El acta permite exportar CSV durante o después del examen; el envío de calificaciones por correo se habilita cuando el examen está cerrado. Para enviar correos es necesario configurar SMTP en `.env`.
+
+## Modo evaluación y pantalla completa
 
 Al crear una sala puedes activar el bloqueo de teclado dentro de la página y exigir pantalla completa. El navegador registra salidas de pantalla completa y el servidor guarda el contador por participante. Al alcanzar el límite elegido, el intento se anula y se excluye del ranking.
 
@@ -218,8 +229,8 @@ Consulta la IPv4 con `ipconfig` y abre en el celular conectado al mismo Wi-Fi `h
 - Cada cuestionario puede tener una imagen de fondo.
 - Los archivos multimedia se guardan en `public/media/questions` y `public/media/backgrounds`; el servidor debe permitir escritura en esas carpetas.
 - Al duplicar un cuestionario también se conservan las referencias a sus archivos multimedia.
-- Al crear una sala se puede elegir **Partida** (puntos por rapidez) o **Examen** (requiere cuenta de alumno y calificación sin bonificación por velocidad).
-- El examen calcula porcentaje y nota sobre la escala configurada (por ejemplo, 20 o 100). Al finalizar, el docente puede consultar el acta, descargar CSV compatible con Excel y enviar las notas al correo de cada cuenta.
+- Al crear una sala se puede elegir **Partida** (puntos por rapidez) o **Examen** (requiere cuenta de alumno, horario de disponibilidad y calificación sin bonificación por velocidad).
+- El examen calcula porcentaje y nota sobre la escala configurada (por ejemplo, 20 o 100). El docente consulta el avance y las notas desde **Exámenes y calificaciones**, descarga CSV y, al cerrar el examen, puede enviar las notas al correo de cada cuenta.
 - El envío de correos requiere configurar SMTP en `.env` (`MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`).
 
 Después de actualizar el repositorio en Laragon, ejecuta `REPARAR_BD.bat` para aplicar migraciones, cargar las cuentas integradas y seis bancos, y comprobar la estructura MySQL.
