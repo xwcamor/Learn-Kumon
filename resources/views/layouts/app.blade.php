@@ -16,12 +16,17 @@
 @auth
 <a class="{{ request()->routeIs('dashboard') ? 'is-active' : '' }}" href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>Panel</a>
 <a class="{{ request()->routeIs('quizzes.*','questions.*') ? 'is-active' : '' }}" href="{{ route('quizzes.index') }}" @if(request()->routeIs('quizzes.*','questions.*')) aria-current="page" @endif>Cuestionarios</a>
+@if(in_array(auth()->user()->role ?? '', ['admin','teacher'], true))
 <a class="{{ request()->routeIs('exams.*') ? 'is-active' : '' }}" href="{{ route('exams.index') }}" @if(request()->routeIs('exams.*')) aria-current="page" @endif>Exámenes</a>
 <a class="{{ request()->routeIs('rooms.create') ? 'is-active' : '' }}" href="{{ route('rooms.create') }}" @if(request()->routeIs('rooms.create')) aria-current="page" @endif>Crear sala</a>
+@endif
+@if((auth()->user()->role ?? '') === 'admin')
+<a class="{{ request()->routeIs('users.*') ? 'is-active' : '' }}" href="{{ route('users.index') }}" @if(request()->routeIs('users.*')) aria-current="page" @endif>Usuarios</a>
+@endif
 @endauth
 </nav>
 <div class="nav-actions"><a class="help-icon" href="{{ route('help') }}" aria-label="Abrir manual y ayuda" title="Manual y ayuda"><span aria-hidden="true">?</span><span class="help-label">Ayuda</span></a>@auth
-<span class="user-chip"><span class="avatar-dot">{{ mb_substr(auth()->user()->name,0,1) }}</span><span>{{ auth()->user()->name }}</span>@if((auth()->user()->role ?? '')==='admin')<span class="admin-tag">ADMIN</span>@endif</span>
+<span class="user-chip"><span class="avatar-dot">{{ mb_substr(auth()->user()->name,0,1) }}</span><span>{{ auth()->user()->name }}</span>@if((auth()->user()->role ?? '')==='admin')<span class="admin-tag">ADMIN</span>@elseif((auth()->user()->role ?? '')==='teacher')<span class="admin-tag">PROFESOR</span>@else<span class="admin-tag">ESTUDIANTE</span>@endif</span>
 <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-ghost btn-sm">Salir</button></form>
 @else<a class="btn btn-ghost btn-sm" href="{{ route('login') }}">Ingresar</a><a class="btn btn-primary btn-sm" href="{{ route('register') }}">Crear cuenta</a>@endauth</div>
 </header>
