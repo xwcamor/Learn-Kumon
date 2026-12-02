@@ -678,8 +678,10 @@
 
     if (!finishedCelebrated) {
       finishedCelebrated = true;
-      sfx('finish');
-      confetti();
+      if (!isExam) {
+        sfx('finish');
+        confetti();
+      }
     }
   }
 
@@ -741,9 +743,9 @@
         answerSubmitted = Boolean(next.my_answer);
         feedbackText = '';
         feedbackCorrect = null;
-        if (next.status === 'running' && next.phase === 'question') sfx('start');
-        if (next.phase === 'reveal') sfx('reveal');
-        if (next.status === 'finished') sfx('finish');
+        if (!isExam && next.status === 'running' && next.phase === 'question') sfx('start');
+        if (!isExam && next.phase === 'reveal') sfx('reveal');
+        if (!isExam && next.status === 'finished') sfx('finish');
       } else if (next.my_answer) {
         answerSubmitted = true;
       }
