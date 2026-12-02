@@ -263,7 +263,7 @@ class RoomController
                     return ['error' => 'code', 'message' => 'Este examen todavía no tiene un horario de disponibilidad configurado.'];
                 }
                 if (now('UTC')->lt($lockedRoom->exam_opens_at)) {
-                    return ['error' => 'code', 'message' => 'El examen estará disponible desde el ' . $lockedRoom->exam_opens_at->format('d/m/Y H:i') . '.'];
+                    return ['error' => 'code', 'message' => 'El examen estará disponible desde el ' . $lockedRoom->exam_opens_at->copy()->timezone('America/Lima')->format('d/m/Y H:i') . ' (hora de Lima).'];
                 }
                 if ($lockedRoom->status === 'finished' || now('UTC')->greaterThanOrEqualTo($lockedRoom->exam_closes_at)) {
                     return ['error' => 'code', 'message' => 'El plazo para ingresar a este examen ya terminó.'];
@@ -765,7 +765,7 @@ class RoomController
 
             abort_unless($lockedRoom->status === 'running', 409, 'El examen no está abierto para recibir respuestas.');
             abort_if(
-                $lockedRoom->exam_closes_at && now()->greaterThanOrEqualTo($lockedRoom->exam_closes_at),
+                $lockedRoom->exam_closes_at && now('UTC')->greaterThanOrEqualTo($lockedRoom->exam_closes_at),
                 409,
                 'El horario disponible para este examen terminó.'
             );
@@ -909,7 +909,7 @@ class RoomController
             $lockedRoom->update([
                 'status' => 'finished',
                 'question_phase' => 'finished',
-                'question_closed_at' => now(),
+                'question_closed_at' => now('UTC'),
             ]);
         });
 
