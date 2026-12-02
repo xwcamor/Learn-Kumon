@@ -5,6 +5,12 @@ title Learn Fun - Reparar base de datos
 set "ROOT=%~dp0"
 cd /d "%ROOT%"
 
+REM Excluir el archivo local de cuentas del repositorio sin tocar el .gitignore de Laravel.
+if exist "%ROOT%.git\info\exclude" (
+  findstr /x /c:"/database/seeders/data/cuentas_senati.local.json" "%ROOT%.git\info\exclude" >nul
+  if errorlevel 1 echo /database/seeders/data/cuentas_senati.local.json>>"%ROOT%.git\info\exclude"
+)
+
 echo.
 echo  ============================================
 echo       LEARN FUN - REPARAR BASE DE DATOS
