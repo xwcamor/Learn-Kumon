@@ -548,8 +548,9 @@ class ExamModeTest extends TestCase
         ])->save();
 
         // The third join displays the previous result but cannot create a third attempt.
+        $thirdToken = Str::random(64);
         $this->actingAs($student)->withSession([
-            'playlab_participants.' . $room->code => $firstToken,
+            'playlab_participants.' . $room->code => $thirdToken,
         ])->post(route('rooms.join'), [
             'code' => $room->code,
             'display_name' => $student->name,
