@@ -18,7 +18,7 @@ Learn Fun permite crear cuestionarios, diseñar preguntas, abrir salas públicas
 - Mezcla de preguntas y alternativas.
 - Sonidos, temporizador, animaciones y confeti con control para silenciar.
 - Cuestionario de demostración con 40 preguntas de Sistemas Operativos, cada una con seis alternativas.
-- Tres bancos adicionales de 20 preguntas cada uno: Hardware e Instalación, Sistemas Operativos y Terminal, y Redes, Seguridad y Productividad Digital.
+- Cuatro bancos adicionales: tres bancos de 20 preguntas y una evaluación integral de 20 preguntas (cinco por curso) de Oracle Database, Algoritmos, Sistemas Operativos y Frontend; todos con seis alternativas por pregunta.
 - Los cuestionarios propios siguen siendo editables después de publicarse; la plantilla compartida se puede duplicar para personalizarla sin afectar el original.
 - Salas públicas y privadas con interfaz de invitación y enlace directo para compartir.
 - Modo evaluación configurable por sala: bloqueo de teclado dentro de la página, pantalla completa obligatoria y límite de salidas por participante (1, 2, 3 o 5).
@@ -81,9 +81,9 @@ Learn Fun utiliza **MySQL como base principal**. El archivo `.env.example` ya co
 - Usuario predeterminado: `root`
 - Contraseña predeterminada: vacía (configuración habitual de Laragon)
 
-No tienes que crear la base manualmente. `INSTALAR.bat` ejecuta `scripts/setup-database.php`, que conecta con MySQL y crea `playlab` mediante `CREATE DATABASE IF NOT EXISTS`. Después crea las tablas, importa los usuarios y cuestionarios de la SQLite anterior cuando detecta ese archivo, y carga el administrador y el cuestionario de demostración. El archivo SQLite original se conserva como respaldo.
+No tienes que crear la base manualmente. `INSTALAR.bat` llama a `REPARAR_BD.bat`, que ejecuta `scripts/setup-database.php`, crea la base configurada en `.env` si falta, ejecuta todas las migraciones pendientes, importa SQLite pendiente, ejecuta `php artisan db:seed --force` y verifica tablas, columnas y el cuestionario integral. El archivo SQLite original se conserva como respaldo.
 
-Si tu instalación de MySQL tiene una contraseña distinta, coloca ese valor en `DB_PASSWORD` dentro de `.env` y vuelve a ejecutar `INSTALAR.bat`. No publiques el archivo `.env`.
+Si tu instalación de MySQL tiene una contraseña distinta, coloca ese valor en `DB_PASSWORD` dentro de `.env` y ejecuta `REPARAR_BD.bat`. También puedes volver a ejecutar `INSTALAR.bat`; el instalador conserva una `APP_KEY` ya existente. No publiques el archivo `.env`.
 
 El instalador también reconoce el `.env` antiguo que Laravel creó con SQLite y lo convierte al perfil MySQL predeterminado de Laragon. Si encuentra `database/database.sqlite`, importa sus datos de aplicación a MySQL sin borrar el archivo original.
 
@@ -97,15 +97,28 @@ Abre `http://127.0.0.1:8000`.
 
 Cambia esta contraseña antes de publicar la aplicación. Los usuarios que se registren reciben el perfil `host`.
 
-## Cargar los tres cuestionarios nuevos
+## Reparar o actualizar la base de datos
 
-Los tres bancos se agregan mediante el seeder existente. En una instalación que ya tiene el cuestionario de 40 preguntas, ejecuta:
+Cuando falten tablas, columnas o cuestionarios, ejecuta desde Windows/Laragon:
 
 ```bat
-php artisan db:seed --class=KahootDemoSeeder
+REPARAR_BD.bat
 ```
 
-El seeder conserva los bancos que ya tienen preguntas y crea los tres nuevos como plantillas publicadas, listas para usar o duplicar. Cada uno tiene 20 preguntas y seis alternativas por pregunta.
+El reparador crea la base MySQL si falta, ejecuta `php artisan migrate --force`, importa SQLite pendiente, ejecuta `php artisan db:seed --force` y verifica el resultado. Es seguro volver a ejecutarlo: no utiliza `migrate:fresh`, no elimina tablas existentes y el seeder conserva los cuestionarios que ya contienen preguntas.
+
+También puedes ejecutar los comandos manualmente desde la raíz del proyecto:
+
+```bat
+php scripts\setup-database.php
+php artisan config:clear
+php artisan migrate --force
+php scripts\import-sqlite.php
+php artisan db:seed --force
+php scripts\verify-database.php
+```
+
+La evaluación integral aparece como plantilla publicada y contiene 20 preguntas, cinco por cada curso, con seis alternativas.
 
 ## Actualizar una instalación existente
 
@@ -201,11 +214,7 @@ Consulta la IPv4 con `ipconfig` y abre en el celular conectado al mismo Wi-Fi `h
 - El examen calcula porcentaje y nota sobre la escala configurada (por ejemplo, 20 o 100). Al finalizar, el docente puede consultar el acta, descargar CSV compatible con Excel y enviar las notas al correo de cada cuenta.
 - El envío de correos requiere configurar SMTP en `.env` (`MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`).
 
-Después de actualizar el repositorio en Laragon, ejecuta la migración nueva:
-
-```bat
-php artisan migrate --force
-```
+Después de actualizar el repositorio en Laragon, ejecuta `REPARAR_BD.bat` para aplicar todas las migraciones pendientes, cargar bancos nuevos y comprobar que la estructura MySQL esté completa.
 
 La exportación actual es CSV con BOM UTF-8 y separador punto y coma para abrirse directamente en Excel; no requiere instalar un paquete adicional de hojas de cálculo.
 
