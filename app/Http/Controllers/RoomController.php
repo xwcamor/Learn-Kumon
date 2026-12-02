@@ -235,6 +235,7 @@ class RoomController
                 );
             $tokenHash = hash('sha256', $token);
             $attemptNumber = 1;
+            $attemptCount = 0;
 
             if ($lockedRoom->mode === 'exam') {
                 if (! Auth::check()) {
@@ -302,7 +303,8 @@ class RoomController
             }
 
             if (
-                $lockedRoom->visibility === 'private'
+                ! ($lockedRoom->mode === 'exam' && $attemptCount > 0)
+                && $lockedRoom->visibility === 'private'
                 && $lockedRoom->password_hash
                 && ! Hash::check($data['password'] ?? '', $lockedRoom->password_hash)
             ) {
