@@ -234,16 +234,19 @@ class KahootDemoSeeder extends Seeder
             $todayClose = $localNow->copy()->setTime(17, 0);
 
             if ($localNow->lessThan($todayClose)) {
+                $localDayStartUtc = $localNow->copy()->startOfDay()->utc();
+                $localDayEndUtc = $localNow->copy()->endOfDay()->utc();
+
                 GameRoom::query()
                     ->where('host_id', $teacher->id)
                     ->where('mode', 'exam')
                     ->where('status', '!=', 'finished')
                     ->whereNull('exam_opens_at')
                     ->whereNull('exam_closes_at')
-                    ->whereDate('created_at', $localNow->toDateString())
+                    ->whereBetween('created_at', [$localDayStartUtc, $localDayEndUtc])
                     ->update([
-                        'exam_opens_at' => $localNow,
-                        'exam_closes_at' => $todayClose,
+                        'exam_opens_at' => $localNow->copy()->utc(),
+                        'exam_closes_at' => $todayClose->copy()->utc(),
                     ]);
             }
         });
