@@ -238,7 +238,7 @@ class RoomFlowTest extends TestCase
 
     private function makeRoom(string $status = 'lobby'): array
     {
-        $host = User::factory()->create();
+        $host = User::factory()->create(['role' => 'teacher']);
         $quiz = Quiz::create([
             'user_id' => $host->id,
             'title' => 'Cuestionario de prueba',
