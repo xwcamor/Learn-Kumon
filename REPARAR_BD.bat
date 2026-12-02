@@ -31,8 +31,8 @@ if not exist "%ROOT%.env" (
   goto error
 )
 
-if not exist "%ROOT%database\\seeders\\data\\cuentas_senati.local.json" (
-  echo ERROR: Falta database\\seeders\\data\\cuentas_senati.local.json.
+if not exist "%ROOT%database\seeders\data\cuentas_senati.local.json" (
+  echo ERROR: Falta database\seeders\data\cuentas_senati.local.json.
   echo Descarga el archivo privado de cuentas y colocalo en esa ruta.
   goto error
 )
