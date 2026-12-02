@@ -45,16 +45,24 @@ class ExamResultController
     {
         $room->load(['participants.user', 'participants.answers']);
         $total = max(1, count($room->question_order ?? []));
+        $bestByStudent = [];
 
-        return $room->participants->map(function ($participant) use ($room, $total): array {
+        foreach ($room->participants as $participant) {
             $correct = $participant->answers->where('is_correct', true)->count();
             $incorrect = $participant->answers->where('is_correct', false)->count();
             $unanswered = max(0, $total - $participant->answers->count());
             $percentage = round(($correct / $total) * 100, 2);
-            $grade = round(($correct / $total) * (float) $room->grade_max, 2);
+            $grade = $participant->is_disqualified
+                ? 0.0
+                : round(($correct / $total) * (float) $room->grade_max, 2);
+            $key = $participant->user_id
+                ? 'user:' . $participant->user_id
+                : 'participant:' . $participant->id;
+            $attemptCount = ($bestByStudent[$key]['attempts_count'] ?? 0) + 1;
 
-            return [
+            $candidate = [
                 'participant_id' => $participant->id,
+                'user_id' => $participant->user_id,
                 'name' => $participant->user?->name ?? $participant->display_name,
                 'email' => $participant->user?->email,
                 'correct' => $correct,
@@ -66,13 +74,49 @@ class ExamResultController
                 'disqualified' => (bool) $participant->is_disqualified,
                 'submitted' => (bool) $participant->exam_submitted_at,
                 'submitted_at' => $participant->exam_submitted_at,
+                'attempt_number' => (int) ($participant->attempt_number ?? 1),
+                'attempts_count' => $attemptCount,
+                'attempt_limit' => (int) ($room->exam_attempt_limit ?? 1),
                 'status' => $participant->is_disqualified
                     ? 'Anulado'
                     : ($participant->exam_submitted_at
                         ? 'Entregado'
                         : ($room->status === 'finished' ? 'Cerrado sin entregar' : 'En curso')),
             ];
-        })->sortBy(fn ($result) => $result['disqualified'] ? -1 : $result['grade'], SORT_REGULAR, true)->values()->all();
+
+            $currentBest = $bestByStudent[$key] ?? null;
+            $isBetter = ! $currentBest
+                || $candidate['grade'] > $currentBest['grade']
+                || (
+                    $candidate['grade'] === $currentBest['grade']
+                    && $candidate['correct'] > $currentBest['correct']
+                )
+                || (
+                    $candidate['grade'] === $currentBest['grade']
+                    && $candidate['correct'] === $currentBest['correct']
+                    && $candidate['submitted']
+                    && ! $currentBest['submitted']
+                );
+
+            if ($isBetter) {
+                $bestByStudent[$key] = $candidate;
+            } else {
+                $bestByStudent[$key]['attempts_count'] = $attemptCount;
+            }
+        }
+
+        $results = array_values($bestByStudent);
+        usort($results, static function (array $left, array $right): int {
+            if ($left['disqualified'] !== $right['disqualified']) {
+                return $left['disqualified'] <=> $right['disqualified'];
+            }
+
+            return ($right['grade'] <=> $left['grade'])
+                ?: ($right['correct'] <=> $left['correct'])
+                ?: ($right['attempt_number'] <=> $left['attempt_number']);
+        });
+
+        return $results;
     }
 
     public function index(): View
