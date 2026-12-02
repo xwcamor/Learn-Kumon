@@ -728,6 +728,7 @@
         participants: next.participants || [],
         leaderboard: next.leaderboard || [],
         examAttempts: next.exam_attempts || [],
+        examAvailable: next.exam_available,
       });
       const previousPhaseKey = lastStateKey.split(':').slice(0, 3).join(':');
       const screenChanged = screenKey !== lastStateKey;
