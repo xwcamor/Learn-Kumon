@@ -368,6 +368,11 @@
         const isExam = document.querySelector('input[name="mode"]:checked')?.value === 'exam';
         gradeField.hidden = !isExam;
         scheduleField.hidden = !isExam;
+        scheduleField.querySelectorAll('input').forEach(input => {
+            input.disabled = !isExam;
+            input.required = isExam;
+        });
+        document.getElementById('grade-max').disabled = !isExam;
     };
     modes.forEach(input => input.addEventListener('change', sync));
     sync();
