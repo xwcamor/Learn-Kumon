@@ -181,12 +181,12 @@
                     <div class="two-col-fields">
                         <label for="exam-opens-at">Disponible desde
                             <input id="exam-opens-at" class="room-create-input" type="datetime-local" name="exam_opens_at"
-                                value="{{ old('exam_opens_at', now()->format('Y-m-d\\TH:i')) }}">
+                                value="{{ old('exam_opens_at', now('America/Lima')->format('Y-m-d\\TH:i')) }}">
                             @error('exam_opens_at') <span class="field-error">{{ $message }}</span> @enderror
                         </label>
                         <label for="exam-closes-at">Disponible hasta
                             <input id="exam-closes-at" class="room-create-input" type="datetime-local" name="exam_closes_at"
-                                value="{{ old('exam_closes_at', today()->setTime(17, 0)->format('Y-m-d\\TH:i')) }}">
+                                value="{{ old('exam_closes_at', now('America/Lima')->setTime(17, 0)->format('Y-m-d\\TH:i')) }}">
                             @error('exam_closes_at') <span class="field-error">{{ $message }}</span> @enderror
                         </label>
                     </div>
