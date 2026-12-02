@@ -98,7 +98,7 @@ echo.
 echo La estructura y los datos iniciales estan listos.
 echo Puedes iniciar con: php artisan serve
 echo.
-pause
+if /i not "%~1"=="/nopause" pause
 exit /b 0
 
 :error
@@ -111,5 +111,5 @@ echo No se borraron tablas existentes.
 echo Revisa el primer error mostrado arriba.
 echo Comprueba MySQL, las credenciales de .env y las extensiones PDO de PHP.
 echo.
-pause
+if /i not "%~1"=="/nopause" pause
 exit /b 1
