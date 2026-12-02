@@ -25,7 +25,14 @@ return new class extends Migration {
         });
 
         // The old "host" role was shared by teachers and student accounts.
-        // Keep existing administrators, but move generic accounts to the student profile.
+        // Preserve former hosts who own rooms, unless they are known SENATI student accounts.
+        DB::table('users')
+            ->where('role', 'host')
+            ->whereNull('student_id')
+            ->whereIn('id', DB::table('game_rooms')->select('host_id'))
+            ->update(['role' => 'teacher']);
+
+        // Known student accounts and other unclassified host accounts become students.
         DB::table('users')->where('role', 'host')->update(['role' => 'student']);
 
         Schema::table('users', function (Blueprint $table) {
