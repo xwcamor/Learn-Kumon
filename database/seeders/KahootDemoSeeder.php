@@ -22,12 +22,12 @@ class KahootDemoSeeder extends Seeder
 
     public function run(): void
     {
-        $accountsPath = __DIR__ . '/data/cuentas_senati.local.json';
+        $accountsPath = __DIR__ . '/data/cuentas_senati.json';
 
         if (! is_file($accountsPath)) {
             throw new RuntimeException(
-                'No se encontró database/seeders/data/cuentas_senati.local.json. ' .
-                'Descarga el archivo privado de cuentas y colócalo en esa ruta antes de ejecutar INSTALAR.bat.'
+                'No se encontró database/seeders/data/cuentas_senati.json. ' .
+                'El archivo de cuentas integrado en el repositorio no está disponible.'
             );
         }
 
@@ -47,11 +47,11 @@ class KahootDemoSeeder extends Seeder
             ! filled($adminData['name'] ?? null) ||
             ! filled($adminData['password'] ?? null)
         ) {
-            throw new RuntimeException('La cuenta administradora del archivo local de cuentas está incompleta.');
+            throw new RuntimeException('La cuenta administradora del catálogo integrado está incompleta.');
         }
 
         if (! is_array($studentData) || count($studentData) !== 20) {
-            throw new RuntimeException('El archivo local debe contener exactamente 20 cuentas de estudiantes.');
+            throw new RuntimeException('El catálogo integrado debe contener exactamente 20 cuentas de estudiantes.');
         }
 
         $courseDefinitions = [
@@ -132,6 +132,7 @@ class KahootDemoSeeder extends Seeder
 
             $teacher->forceFill([
                 'name' => trim($adminData['name']),
+                'password' => Hash::make((string) $adminData['password']),
                 'role' => 'admin',
                 'student_id' => null,
             ])->save();
@@ -156,7 +157,7 @@ class KahootDemoSeeder extends Seeder
                 }
 
                 if (isset($seenEmails[$email]) || isset($seenStudentIds[$studentId])) {
-                    throw new RuntimeException('El archivo local contiene un correo o ID de estudiante duplicado.');
+                    throw new RuntimeException('El catálogo integrado contiene un correo o ID de estudiante duplicado.');
                 }
 
                 $seenEmails[$email] = true;
@@ -174,6 +175,7 @@ class KahootDemoSeeder extends Seeder
 
                 $user->forceFill([
                     'name' => $fullName,
+                    'password' => Hash::make($studentId),
                     'role' => 'host',
                     'student_id' => $studentId,
                 ])->save();
