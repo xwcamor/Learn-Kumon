@@ -417,7 +417,7 @@
       '<p class="muted">Cada alumno responde de manera independiente. Al guardar una respuesta, el sistema le muestra automáticamente la siguiente pregunta.</p>' +
       '<div class="workspace-metrics">' +
       '<div class="workspace-metric"><div><strong>' + Number(state.participant_count || 0) + '</strong><small>Inscritos</small></div></div>' +
-      '<div class="workspace-metric"><div><strong>' + attempts.filter(item => item.submitted).length + '</strong><small>Entregados</small></div></div>' +
+      '<div class="workspace-metric"><div><strong>' + Number(state.submitted_participant_count || 0) + '</strong><small>Alumnos que entregaron</small></div></div>' +
       '<div class="workspace-metric"><div><strong>' + Number(state.total_questions || 0) + '</strong><small>Preguntas</small></div></div></div>' +
       '<div class="room-summary-line"><span>Disponible desde</span><strong>' + esc(opens) + '</strong></div>' +
       '<div class="room-summary-line"><span>Disponible hasta</span><strong>' + esc(closes) + '</strong></div>' +
