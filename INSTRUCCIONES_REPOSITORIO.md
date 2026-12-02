@@ -6,11 +6,16 @@ El código actual está en la carpeta principal del repositorio. No existe una s
 
 Desde Laragon, en `C:\laragon\www\game_questions`:
 
-1. Descarga el archivo privado `cuentas_senati.local.json` que se entrega por separado y cópialo en `database/seeders/data/`.
-2. Ejecuta:
+1. Actualiza primero el repositorio:
 
 ```bat
 git pull origin main
+```
+
+2. Descarga el archivo privado `cuentas_senati.local.json` que se entrega por separado y cópialo en `database/seeders/data/`.
+3. Ejecuta:
+
+```bat
 INSTALAR.bat
 ```
 
