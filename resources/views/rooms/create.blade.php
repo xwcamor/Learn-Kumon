@@ -71,7 +71,7 @@
                 <div class="workspace-field">
                     <label for="room-title">Nombre de la sala</label>
                     <input id="room-title" class="room-create-input" name="title" maxlength="120"
-                        value="{{ old('title', 'Partida de ' . auth()->user()->name) }}"
+                        value="{{ old('title', request('mode') === 'exam' ? 'Examen integral de 4 cursos' : 'Partida de ' . auth()->user()->name) }}"
                         placeholder="Ej. Evaluación de redes" required>
                     @error('title') <span class="field-error">{{ $message }}</span> @enderror
                 </div>
