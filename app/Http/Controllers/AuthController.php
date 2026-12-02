@@ -36,7 +36,7 @@ class AuthController
             'email'=>['required','email','max:190','unique:users,email'],
             'password'=>['required','confirmed',PasswordRule::min(10)],
         ]);
-        $user = User::create(['name'=>$data['name'],'email'=>$data['email'],'password'=>Hash::make($data['password']),'role'=>'host']);
+        $user = User::create(['name'=>$data['name'],'email'=>$data['email'],'password'=>Hash::make($data['password']),'role'=>'student']);
         Auth::login($user);
         $request->session()->regenerate();
         return redirect()->intended(route('dashboard'))->with('success','Tu cuenta está lista.');
