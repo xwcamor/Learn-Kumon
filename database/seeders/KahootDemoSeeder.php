@@ -175,7 +175,7 @@ class KahootDemoSeeder extends Seeder
 
                 $user->forceFill([
                     'name' => $fullName,
-                    'role' => 'host',
+                    'role' => 'student',
                     'student_id' => $studentId,
                 ])->save();
             }
@@ -184,7 +184,7 @@ class KahootDemoSeeder extends Seeder
             $legacyAdmin = User::where('email', 'admin@kahoot.local')->first();
             if ($legacyAdmin && $legacyAdmin->id !== $teacher->id) {
                 $legacyAdmin->forceFill([
-                    'role' => 'host',
+                    'role' => 'student',
                     'password' => Hash::make(bin2hex(random_bytes(32))),
                 ])->save();
             }
@@ -200,6 +200,7 @@ class KahootDemoSeeder extends Seeder
                                 ->where('user_id', '!=', $teacher->id);
                         });
                 })
+                ->where('is_template', false)
                 ->get();
 
             foreach ($obsoleteQuizzes as $obsoleteQuiz) {
@@ -223,6 +224,9 @@ class KahootDemoSeeder extends Seeder
                 $this->seedQuiz($teacher, $definition);
             }
 
+            $this->seedBaseTemplate($teacher, 'PLANTILLA BASE · QUIZ', 'quiz');
+            $this->seedBaseTemplate($teacher, 'PLANTILLA BASE · EXAMEN', 'exam');
+
             // Recuperar exámenes antiguos creados hoy antes de que existieran los campos de horario.
             // Solo se asigna el intervalo solicitado (desde ahora hasta las 17:00 de Lima)
             // cuando ambas fechas están vacías; los horarios ya configurados nunca se sobrescriben.
@@ -243,6 +247,36 @@ class KahootDemoSeeder extends Seeder
                     ]);
             }
         });
+    }
+
+
+    private function seedBaseTemplate(User $owner, string $title, string $purpose): void
+    {
+        $template = Quiz::firstOrCreate(
+            ['user_id' => $owner->id, 'title' => $title],
+            [
+                'description' => $purpose === 'exam'
+                    ? 'Base editable para preparar una evaluación formal. Agrega tus preguntas, publica el cuestionario y programa el examen con intentos y horario.'
+                    : 'Base editable para crear un cuestionario o una partida. Agrega tus preguntas y publica el contenido cuando esté listo.',
+                'time_limit_seconds' => 20,
+                'randomize_questions' => true,
+                'randomize_answers' => true,
+                'is_published' => false,
+                'is_template' => true,
+                'purpose' => $purpose,
+                'is_shared' => false,
+            ]
+        );
+
+        $template->forceFill([
+            'description' => $purpose === 'exam'
+                ? 'Base editable para preparar una evaluación formal. Agrega preguntas, publica el banco y programa el examen con horario e intentos permitidos.'
+                : 'Base editable para crear un cuestionario o una partida. Agrega preguntas y publica el contenido cuando esté listo.',
+            'is_published' => false,
+            'is_template' => true,
+            'purpose' => $purpose,
+            'is_shared' => false,
+        ])->save();
     }
 
     private function loadQuestionBank(string $filename, int $expectedCount): array
@@ -297,7 +331,9 @@ class KahootDemoSeeder extends Seeder
                 'randomize_questions' => true,
                 'randomize_answers' => true,
                 'is_published' => true,
-                'is_template' => true,
+                'is_template' => false,
+                'purpose' => $definition['title'] === self::QUIZ_TITLES[5] ? 'exam' : 'quiz',
+                'is_shared' => true,
             ]
         );
 
@@ -307,7 +343,9 @@ class KahootDemoSeeder extends Seeder
             'randomize_questions' => true,
             'randomize_answers' => true,
             'is_published' => true,
-            'is_template' => true,
+            'is_template' => false,
+            'purpose' => $definition['title'] === self::QUIZ_TITLES[5] ? 'exam' : 'quiz',
+            'is_shared' => true,
         ])->save();
 
         $existingCount = $quiz->questions()->count();
