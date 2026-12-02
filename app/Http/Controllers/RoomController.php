@@ -52,6 +52,8 @@ class RoomController
             'fullscreen_exit_limit'=>['required','integer','in:1,2,3,5'],
             'mode'=>['required','in:game,exam'],
             'grade_max'=>['required','numeric','min:1','max:1000'],
+            'exam_opens_at'=>['required_if:mode,exam','nullable','date'],
+            'exam_closes_at'=>['required_if:mode,exam','nullable','date','after:exam_opens_at'],
         ]);
         $quiz=Quiz::with('questions.options')->findOrFail($data['quiz_id']);
         $isOfficialExam = $quiz->title === 'EXAMEN INTEGRAL — 4 CURSOS (20 PREGUNTAS, NOTA 0 A 20)';
@@ -59,6 +61,13 @@ class RoomController
             $data['mode'] = 'exam';
             $data['grade_max'] = 20;
         }
+
+        $examOpensAt = $data['mode'] === 'exam'
+            ? Carbon::parse($data['exam_opens_at'], config('app.timezone', 'America/Lima'))
+            : null;
+        $examClosesAt = $data['mode'] === 'exam'
+            ? Carbon::parse($data['exam_closes_at'], config('app.timezone', 'America/Lima'))
+            : null;
         abort_unless($quiz->is_published,403);
         abort_unless($quiz->user_id===Auth::id() || $quiz->is_template || (Auth::user()->role ?? '')==='admin',403);
         abort_if($quiz->questions->isEmpty(),422,'Agrega preguntas antes de crear una sala.');
@@ -80,6 +89,8 @@ class RoomController
             'fullscreen_exit_limit'=>$request->boolean('require_fullscreen') ? (int)$data['fullscreen_exit_limit'] : 3,
             'mode'=>$data['mode'],
             'grade_max'=>$data['mode']==='exam' ? ($isOfficialExam ? 20 : $data['grade_max']) : 20,
+            'exam_opens_at'=>$examOpensAt,
+            'exam_closes_at'=>$examClosesAt,
             'status'=>'lobby','question_phase'=>'question',
             'current_question_index'=>0,'question_order'=>$questionIds,'option_orders'=>$optionOrders,
         ]);
