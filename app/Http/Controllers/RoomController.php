@@ -225,8 +225,7 @@ class RoomController
         $result = DB::transaction(function () use ($request, $data, $room): array {
             $lockedRoom = GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
 
-            // A deterministic token derived from the session also covers two join
-            // requests that began before the first request wrote to the session store.
+            // A deterministic token derived from the session covers simultaneous first joins.
             $token = $request->session()->get('playlab_participants.' . $lockedRoom->code)
                 ?: hash_hmac(
                     'sha256',
@@ -234,27 +233,56 @@ class RoomController
                     (string) config('app.key')
                 );
             $tokenHash = hash('sha256', $token);
+            $attemptNumber = 1;
 
-            // Exam attempts belong to accounts, not browser sessions. Let an
-            // already-registered student reconnect even after the exam has started
-            // or finished, without creating a second attempt.
             if ($lockedRoom->mode === 'exam') {
                 if (! Auth::check()) {
                     return ['error' => 'auth', 'message' => 'Debes ingresar con tu cuenta para rendir este examen.'];
                 }
 
-                $existingUserParticipant = $lockedRoom->participants()
+                $studentAttempts = $lockedRoom->participants()
                     ->where('user_id', Auth::id())
-                    ->first();
+                    ->orderByDesc('attempt_number')
+                    ->orderByDesc('id');
 
-                if ($existingUserParticipant) {
-                    $existingUserParticipant->forceFill([
+                $attemptCount = (clone $studentAttempts)->count();
+                $latestAttempt = (clone $studentAttempts)->first();
+                $attemptLimit = max(1, (int) ($lockedRoom->exam_attempt_limit ?? 1));
+
+                // An unfinished attempt is always resumed, never duplicated.
+                if ($latestAttempt && ! $latestAttempt->exam_submitted_at) {
+                    $latestAttempt->forceFill([
                         'session_token' => $tokenHash,
                         'display_name' => Auth::user()->name,
-                        'last_seen_at' => now(),
+                        'last_seen_at' => now('UTC'),
                     ])->save();
 
                     return ['token' => $token];
+                }
+
+                // A completed attempt can be reviewed after the deadline. A new attempt
+                // is created only while the exam window remains open and quota is available.
+                if ($latestAttempt && (
+                    $lockedRoom->status === 'finished'
+                    || ! $lockedRoom->exam_opens_at
+                    || ! $lockedRoom->exam_closes_at
+                    || now('UTC')->greaterThanOrEqualTo($lockedRoom->exam_closes_at)
+                    || $attemptCount >= $attemptLimit
+                )) {
+                    $latestAttempt->forceFill([
+                        'session_token' => $tokenHash,
+                        'display_name' => Auth::user()->name,
+                        'last_seen_at' => now('UTC'),
+                    ])->save();
+
+                    return ['token' => $token];
+                }
+
+                if ($latestAttempt) {
+                    // Start a fresh attempt with a fresh token; the previous attempt stays intact.
+                    $token = Str::random(64);
+                    $tokenHash = hash('sha256', $token);
+                    $attemptNumber = $attemptCount + 1;
                 }
             }
 
@@ -290,7 +318,11 @@ class RoomController
                 return ['token' => $token];
             }
 
-            if ($lockedRoom->participants()->count() >= $lockedRoom->max_players) {
+            $occupiedPlaces = $lockedRoom->mode === 'exam'
+                ? $lockedRoom->participants()->whereNotNull('user_id')->distinct('user_id')->count('user_id')
+                : $lockedRoom->participants()->count();
+
+            if ($occupiedPlaces >= $lockedRoom->max_players) {
                 return ['error' => 'code', 'message' => 'La sala alcanzó su límite de participantes.'];
             }
 
@@ -305,6 +337,7 @@ class RoomController
                 'exam_started_at' => $lockedRoom->mode === 'exam' ? now() : null,
                 'exam_current_index' => 0,
                 'exam_submitted_at' => null,
+                'attempt_number' => $lockedRoom->mode === 'exam' ? $attemptNumber : 1,
             ]);
 
             if ($lockedRoom->mode === 'exam' && $lockedRoom->status === 'lobby') {
