@@ -40,7 +40,7 @@
                     <select id="quiz_id" name="quiz_id" class="room-create-input" required>
                         @php
                             $defaultExamQuizId = request('mode') === 'exam'
-                                ? optional($quizzes->firstWhere('title', 'EXAMEN INTEGRAL — 4 CURSOS (20 PREGUNTAS, NOTA 0 A 20)'))->id
+                                ? optional($quizzes->firstWhere('purpose', 'exam'))->id
                                 : null;
                             $selectedQuizId = old('quiz_id', request('quiz_id', $defaultExamQuizId));
                         @endphp
@@ -49,7 +49,8 @@
                                 data-can-edit="{{ $quiz->can_edit ? '1' : '0' }}"
                                 data-is-template="{{ $quiz->is_template ? '1' : '0' }}"
                                 data-question-count="{{ $quiz->questions_count }}"
-                                data-force-exam="{{ str_starts_with($quiz->title, 'EXAMEN INTEGRAL') ? '1' : '0' }}"
+                                data-purpose="{{ $quiz->purpose }}"
+                                data-force-exam="{{ $quiz->purpose === 'exam' ? '1' : '0' }}"
                                 @selected((string) $selectedQuizId === (string) $quiz->id)>
                                 {{ $quiz->title }} ({{ $quiz->questions_count }} preguntas)
                             </option>
@@ -160,6 +161,18 @@
                     <input id="grade-max" class="room-create-input" type="number" name="grade_max" min="1" max="1000" step="0.01" value="{{ old('grade_max', 20) }}">
                     <small>La nota se calcula automáticamente según respuestas correctas sobre el total de preguntas.</small>
                     @error('grade_max') <span class="field-error">{{ $message }}</span> @enderror
+                </div>
+                <div id="exam-attempt-limit-field" class="workspace-field" hidden>
+                    <label for="exam-attempt-limit">Cantidad de intentos permitidos</label>
+                    <select id="exam-attempt-limit" class="room-create-input" name="exam_attempt_limit" disabled>
+                        @foreach ([1, 2, 3, 4, 5] as $attempts)
+                            <option value="{{ $attempts }}" @selected(old('exam_attempt_limit', 1) == $attempts)>
+                                {{ $attempts }} {{ $attempts === 1 ? 'intento' : 'intentos' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <small>El alumno podrá volver a rendir mientras el horario esté abierto. El sistema conservará automáticamente su nota más alta.</small>
+                    @error('exam_attempt_limit') <span class="field-error">{{ $message }}</span> @enderror
                 </div>
                 <div id="exam-schedule-fields" class="workspace-panel" hidden style="margin-top:18px">
                     <div class="workspace-section-kicker">HORARIO DE DISPONIBILIDAD</div>
@@ -369,11 +382,15 @@
 (() => {
     const gradeField = document.getElementById('grade-max-field');
     const scheduleField = document.getElementById('exam-schedule-fields');
+    const attemptLimitField = document.getElementById('exam-attempt-limit-field');
+    const attemptLimitSelect = document.getElementById('exam-attempt-limit');
     const modes = document.querySelectorAll('input[name="mode"]');
     const sync = () => {
         const isExam = document.querySelector('input[name="mode"]:checked')?.value === 'exam';
         gradeField.hidden = !isExam;
         scheduleField.hidden = !isExam;
+        attemptLimitField.hidden = !isExam;
+        attemptLimitSelect.disabled = !isExam;
         scheduleField.querySelectorAll('input').forEach(input => {
             input.disabled = !isExam;
             input.required = isExam;
