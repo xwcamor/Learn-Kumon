@@ -39,7 +39,7 @@ class ExamModeTest extends TestCase
         ]);
     }
 
-    public function test_exam_correct_answer_uses_fixed_points_not_speed_bonus(): void
+    public function test_exam_answer_does_not_use_game_points_or_speed_bonus(): void
     {
         [$host, $room, $question, $correctOption] = $this->makeExamRoom('running');
         $student = User::factory()->create();
@@ -65,11 +65,12 @@ class ExamModeTest extends TestCase
             ->assertJsonPath('is_correct', null)
             ->assertJsonPath('points_awarded', 0);
 
-        $this->assertSame(1000, (int) $participant->fresh()->score);
+        $this->assertSame(0, (int) $participant->fresh()->score);
+        $this->assertSame(1, (int) $participant->fresh()->exam_current_index);
         $this->assertDatabaseHas('game_answers', [
             'game_participant_id' => $participant->id,
             'is_correct' => true,
-            'points_awarded' => 1000,
+            'points_awarded' => 0,
         ]);
     }
 
@@ -179,6 +180,120 @@ class ExamModeTest extends TestCase
         $this->assertAuthenticated();
     }
 
+    public function test_exam_answers_advance_only_the_submitting_students_question_index(): void
+    {
+        [$host, $room, $firstQuestion, $firstCorrect] = $this->makeExamRoom('running');
+
+        $secondQuestion = Question::create([
+            'quiz_id' => $room->quiz_id,
+            'category' => 'Prueba',
+            'question_text' => '¿Cuál es la segunda pregunta?',
+            'question_type' => 'single_choice',
+            'points' => 1000,
+            'position' => 2,
+        ]);
+        $secondCorrect = QuestionOption::create([
+            'question_id' => $secondQuestion->id,
+            'option_text' => 'Segunda correcta',
+            'is_correct' => true,
+            'position' => 1,
+        ]);
+        $secondWrong = QuestionOption::create([
+            'question_id' => $secondQuestion->id,
+            'option_text' => 'Segunda incorrecta',
+            'is_correct' => false,
+            'position' => 2,
+        ]);
+
+        $room->update([
+            'question_order' => [$firstQuestion->id, $secondQuestion->id],
+            'option_orders' => [
+                (string) $firstQuestion->id => $firstQuestion->options->pluck('id')->all(),
+                (string) $secondQuestion->id => [$secondCorrect->id, $secondWrong->id],
+            ],
+        ]);
+
+        $firstStudent = User::factory()->create();
+        $secondStudent = User::factory()->create();
+        $firstToken = Str::random(64);
+        $secondToken = Str::random(64);
+
+        $firstAttempt = $room->participants()->create([
+            'user_id' => $firstStudent->id,
+            'display_name' => $firstStudent->name,
+            'avatar' => '🎓',
+            'session_token' => hash('sha256', $firstToken),
+            'score' => 0,
+            'joined_at' => now(),
+            'last_seen_at' => now(),
+            'exam_started_at' => now(),
+            'exam_current_index' => 0,
+        ]);
+        $secondAttempt = $room->participants()->create([
+            'user_id' => $secondStudent->id,
+            'display_name' => $secondStudent->name,
+            'avatar' => '🎓',
+            'session_token' => hash('sha256', $secondToken),
+            'score' => 0,
+            'joined_at' => now(),
+            'last_seen_at' => now(),
+            'exam_started_at' => now(),
+            'exam_current_index' => 0,
+        ]);
+
+        $this->actingAs($firstStudent)->withSession([
+            'playlab_participants.' . $room->code => $firstToken,
+        ])->postJson(route('rooms.answer', $room->code), [
+            'question_id' => $firstQuestion->id,
+            'option_ids' => [$firstCorrect->id],
+        ])->assertOk()
+            ->assertJsonPath('completed', false)
+            ->assertJsonPath('next_index', 1);
+
+        $this->assertSame(1, (int) $firstAttempt->fresh()->exam_current_index);
+        $this->assertSame(0, (int) $secondAttempt->fresh()->exam_current_index);
+
+        $this->actingAs($firstStudent)->withSession([
+            'playlab_participants.' . $room->code => $firstToken,
+        ])->getJson(route('rooms.state', $room->code))
+            ->assertOk()
+            ->assertJsonPath('current_index', 1)
+            ->assertJsonPath('question.text', '¿Cuál es la segunda pregunta?');
+
+        $this->actingAs($secondStudent)->withSession([
+            'playlab_participants.' . $room->code => $secondToken,
+        ])->getJson(route('rooms.state', $room->code))
+            ->assertOk()
+            ->assertJsonPath('current_index', 0)
+            ->assertJsonPath('question.text', $firstQuestion->question_text);
+    }
+
+    public function test_exam_cannot_be_started_before_its_opening_time(): void
+    {
+        [$host, $room] = $this->makeExamRoom('lobby');
+        $room->update([
+            'exam_opens_at' => now()->addHour(),
+            'exam_closes_at' => now()->addHours(2),
+        ]);
+        $student = User::factory()->create();
+
+        $this->actingAs($student)
+            ->from(route('rooms.show', $room->code))
+            ->post(route('rooms.join'), [
+                'code' => $room->code,
+                'display_name' => $student->name,
+                'avatar' => '🎓',
+            ])
+            ->assertRedirect(route('rooms.show', $room->code))
+            ->assertSessionHasErrors('code');
+
+        $this->assertSame(0, $room->participants()->count());
+        $this->assertDatabaseHas('game_rooms', [
+            'id' => $room->id,
+            'status' => 'lobby',
+        ]);
+    }
+
     public function test_exam_student_can_reconnect_after_start_without_creating_a_second_attempt(): void
     {
         [$host, $room] = $this->makeExamRoom('running');
@@ -264,6 +379,8 @@ class ExamModeTest extends TestCase
             'current_question_index' => 0,
             'question_order' => [$question->id],
             'option_orders' => [(string) $question->id => [$correct->id, $wrong->id]],
+            'exam_opens_at' => now()->subHour(),
+            'exam_closes_at' => now()->addHour(),
             'question_started_at' => $status === 'running' ? now()->subSecond() : null,
         ]);
 
