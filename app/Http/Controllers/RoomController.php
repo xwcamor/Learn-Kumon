@@ -121,6 +121,8 @@ class RoomController
                     'randomize_answers' => $sourceQuiz->randomize_answers,
                     'is_published' => true,
                     'is_template' => false,
+                    'purpose' => 'exam',
+                    'is_shared' => false,
                     'background_path' => $this->duplicateMediaPath($sourceQuiz->background_path, 'media/backgrounds'),
                 ]);
 
