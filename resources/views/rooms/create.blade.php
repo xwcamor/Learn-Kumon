@@ -155,6 +155,24 @@
                     <small>La nota se calcula automáticamente según respuestas correctas sobre el total de preguntas.</small>
                     @error('grade_max') <span class="field-error">{{ $message }}</span> @enderror
                 </div>
+                <div id="exam-schedule-fields" class="workspace-panel" hidden style="margin-top:18px">
+                    <div class="workspace-section-kicker">HORARIO DE DISPONIBILIDAD</div>
+                    <h3>¿Cuándo podrán rendir el examen?</h3>
+                    <p class="helper-text">Los alumnos podrán iniciar sesión y comenzar su intento dentro de este horario. Cada uno avanza a su propio ritmo; al llegar la hora de cierre, el examen se cierra automáticamente.</p>
+                    <div class="two-col-fields">
+                        <label for="exam-opens-at">Disponible desde
+                            <input id="exam-opens-at" class="room-create-input" type="datetime-local" name="exam_opens_at"
+                                value="{{ old('exam_opens_at', now()->format('Y-m-d\\TH:i')) }}">
+                            @error('exam_opens_at') <span class="field-error">{{ $message }}</span> @enderror
+                        </label>
+                        <label for="exam-closes-at">Disponible hasta
+                            <input id="exam-closes-at" class="room-create-input" type="datetime-local" name="exam_closes_at"
+                                value="{{ old('exam_closes_at', now()->addHours(2)->format('Y-m-d\\TH:i')) }}">
+                            @error('exam_closes_at') <span class="field-error">{{ $message }}</span> @enderror
+                        </label>
+                    </div>
+                    <p class="helper-text">Zona horaria: Lima, Perú. Los intentos que no se hayan entregado se cerrarán cuando termine el plazo.</p>
+                </div>
             </section>
 
             <section class="workspace-panel room-create-card">
@@ -343,9 +361,14 @@
     </script>
 <script>
 (() => {
-    const field = document.getElementById('grade-max-field');
+    const gradeField = document.getElementById('grade-max-field');
+    const scheduleField = document.getElementById('exam-schedule-fields');
     const modes = document.querySelectorAll('input[name="mode"]');
-    const sync = () => { field.hidden = document.querySelector('input[name="mode"]:checked')?.value !== 'exam'; };
+    const sync = () => {
+        const isExam = document.querySelector('input[name="mode"]:checked')?.value === 'exam';
+        gradeField.hidden = !isExam;
+        scheduleField.hidden = !isExam;
+    };
     modes.forEach(input => input.addEventListener('change', sync));
     sync();
 })();
