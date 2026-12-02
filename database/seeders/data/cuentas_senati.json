@@ -1,0 +1,129 @@
+{
+  "admin": {
+    "name": "CARLOS MORALES",
+    "email": "camorales@senati.pe",
+    "password": "1234567891"
+  },
+  "students": [
+    {
+      "surnames": "ASENCIO RODRIGO",
+      "given_names": "ANGELINE DAYANA",
+      "email": "1741517@senati.pe",
+      "student_id": "001741517"
+    },
+    {
+      "surnames": "CARRASCO CANCHARI",
+      "given_names": "MARLON RODRIGO",
+      "email": "1740372@senati.pe",
+      "student_id": "001740372"
+    },
+    {
+      "surnames": "CHAVARRIA CAPILLO",
+      "given_names": "MARLENI EUDOLIA",
+      "email": "1760918@senati.pe",
+      "student_id": "001760918"
+    },
+    {
+      "surnames": "CHAVEZ MENDOZA",
+      "given_names": "CARLOS ALBERTO",
+      "email": "1423642@senati.pe",
+      "student_id": "001423642"
+    },
+    {
+      "surnames": "CORONEL NIEVES",
+      "given_names": "JESUS MIGUEL",
+      "email": "1773079@senati.pe",
+      "student_id": "001773079"
+    },
+    {
+      "surnames": "DIAZ LAGOS",
+      "given_names": "KENIBER KENN",
+      "email": "1756637@senati.pe",
+      "student_id": "001756637"
+    },
+    {
+      "surnames": "GONZALES ZAMALLOA",
+      "given_names": "CIELO STEPHANY",
+      "email": "1760262@senati.pe",
+      "student_id": "001760262"
+    },
+    {
+      "surnames": "GUTIERREZ VENTURA",
+      "given_names": "ALESSANDRO MARIO",
+      "email": "1767994@senati.pe",
+      "student_id": "001767994"
+    },
+    {
+      "surnames": "IPARRAGUIRRE RAMOS",
+      "given_names": "ITALO",
+      "email": "1741418@senati.pe",
+      "student_id": "001741418"
+    },
+    {
+      "surnames": "LUMBA SINARAHUA",
+      "given_names": "JERRY EDSON",
+      "email": "1763051@senati.pe",
+      "student_id": "001763051"
+    },
+    {
+      "surnames": "MEZA TORRES",
+      "given_names": "DIEGO ARIAN",
+      "email": "1747757@senati.pe",
+      "student_id": "001747757"
+    },
+    {
+      "surnames": "MOTOHASHI AYALA",
+      "given_names": "TIFFANY AIKO",
+      "email": "1763111@senati.pe",
+      "student_id": "001763111"
+    },
+    {
+      "surnames": "PALOMINO CÁCERES",
+      "given_names": "MIGUEL ANGEL",
+      "email": "1754104@senati.pe",
+      "student_id": "001754104"
+    },
+    {
+      "surnames": "PAZ PURIHUAMAN",
+      "given_names": "JOSECARLOS YAMIR",
+      "email": "1736517@senati.pe",
+      "student_id": "001736517"
+    },
+    {
+      "surnames": "RAMOS QUISPE",
+      "given_names": "JONATHAN",
+      "email": "1763978@senati.pe",
+      "student_id": "001763978"
+    },
+    {
+      "surnames": "RIVA RODAS",
+      "given_names": "ALEXIS VLADIMIR",
+      "email": "1766436@senati.pe",
+      "student_id": "001766436"
+    },
+    {
+      "surnames": "TINEO CHINCHAY",
+      "given_names": "DARWIN ARMANDO",
+      "email": "1741366@senati.pe",
+      "student_id": "001741366"
+    },
+    {
+      "surnames": "VALVERDE LIZANA",
+      "given_names": "VALERY KAMILA",
+      "email": "1763074@senati.pe",
+      "student_id": "001763074"
+    },
+    {
+      "surnames": "VILLA SALVADOR",
+      "given_names": "MATHIAS ALEXANDRO",
+      "email": "1765431@senati.pe",
+      "student_id": "001765431"
+    },
+    {
+      "surnames": "VILLEGAS CAMPOS",
+      "given_names": "JACK JUNIOR",
+      "email": "1763060@senati.pe",
+      "student_id": "001763060"
+    }
+  ]
+}
