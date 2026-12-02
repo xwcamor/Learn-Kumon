@@ -100,12 +100,24 @@ class RoomController
     public function show(string $code): View|RedirectResponse
     {
         $room=$this->findRoom($code);
-        if ($room->mode === 'exam' && ! Auth::check()) {
-            return redirect()->guest(route('login'));
+        if ($room->mode === 'exam') {
+            $room = $this->syncExamWindow($room);
+            if (! Auth::check()) {
+                return redirect()->guest(route('login'));
+            }
         }
         $isHost=$this->isHost($room);
         $participant=$this->participantFor($room);
-        if(!$isHost && !$participant) return view('rooms.join',compact('room'));
+        if(!$isHost && !$participant) {
+            $examAvailable = $room->mode !== 'exam' || (
+                $room->status !== 'finished'
+                && $room->exam_opens_at
+                && $room->exam_closes_at
+                && now()->greaterThanOrEqualTo($room->exam_opens_at)
+                && now()->lessThan($room->exam_closes_at)
+            );
+            return view('rooms.join',compact('room','examAvailable'));
+        }
         return view('rooms.show',compact('room','isHost','participant'));
     }
 
@@ -119,6 +131,9 @@ class RoomController
         ]);
 
         $room = $this->findRoom($data['code']);
+        if ($room->mode === 'exam') {
+            $room = $this->syncExamWindow($room);
+        }
 
         // Serialize joins for this room: simultaneous requests cannot exceed max_players,
         // and a double-click from the same browser cannot create duplicate participants.
@@ -158,7 +173,17 @@ class RoomController
                 }
             }
 
-            if ($lockedRoom->status !== 'lobby') {
+            if ($lockedRoom->mode === 'exam') {
+                if (! $lockedRoom->exam_opens_at || ! $lockedRoom->exam_closes_at) {
+                    return ['error' => 'code', 'message' => 'Este examen todavía no tiene un horario de disponibilidad configurado.'];
+                }
+                if (now()->lt($lockedRoom->exam_opens_at)) {
+                    return ['error' => 'code', 'message' => 'El examen estará disponible desde el ' . $lockedRoom->exam_opens_at->format('d/m/Y H:i') . '.'];
+                }
+                if ($lockedRoom->status === 'finished' || now()->greaterThanOrEqualTo($lockedRoom->exam_closes_at)) {
+                    return ['error' => 'code', 'message' => 'El plazo para ingresar a este examen ya terminó.'];
+                }
+            } elseif ($lockedRoom->status !== 'lobby') {
                 return ['error' => 'code', 'message' => 'Esta partida ya comenzó o terminó.'];
             }
 
@@ -192,7 +217,19 @@ class RoomController
                 'score' => 0,
                 'joined_at' => now(),
                 'last_seen_at' => now(),
+                'exam_started_at' => $lockedRoom->mode === 'exam' ? now() : null,
+                'exam_current_index' => 0,
+                'exam_submitted_at' => null,
             ]);
+
+            if ($lockedRoom->mode === 'exam' && $lockedRoom->status === 'lobby') {
+                $lockedRoom->update([
+                    'status' => 'running',
+                    'question_phase' => 'question',
+                    'started_at' => now(),
+                    'question_closed_at' => null,
+                ]);
+            }
 
             return ['token' => $token];
         });
