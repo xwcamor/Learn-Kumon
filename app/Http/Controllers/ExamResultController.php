@@ -126,9 +126,7 @@ class ExamResultController
 
     public function export(string $code): StreamedResponse
     {
-        $room = $this->room($code);
-        abort_unless($room->status === 'finished', 409, 'Finaliza el examen antes de exportar las notas.');
-
+        $room = $this->closeIfExpired($this->room($code));
         $results = $this->rows($room);
         $filename = 'notas-' . Str::slug($room->title) . '-' . $room->code . '.csv';
 
@@ -147,7 +145,7 @@ class ExamResultController
                     $result['percentage'] . '%',
                     $result['disqualified'] ? 'ANULADO' : $result['grade'],
                     $result['grade_max'],
-                    $result['disqualified'] ? 'ANULADO' : 'FINALIZADO',
+                    $result['status'],
                 ], ';');
             }
 
@@ -170,11 +168,14 @@ class ExamResultController
                 continue;
             }
 
-            $status = $result['disqualified'] ? 'INTENTO ANULADO' : 'EXAMEN FINALIZADO';
+            $status = $result['disqualified']
+                ? 'INTENTO ANULADO'
+                : ($result['submitted'] ? 'EXAMEN ENTREGADO' : 'EXAMEN CERRADO SIN ENTREGA');
             $gradeText = $result['disqualified']
                 ? 'Tu intento fue anulado y no se asignó una nota.'
                 : 'Nota: ' . number_format($result['grade'], 2) . ' / ' . number_format($result['grade_max'], 2)
-                    . "\nPorcentaje: " . number_format($result['percentage'], 2) . '%';
+                    . "\nPorcentaje: " . number_format($result['percentage'], 2) . '%'
+                    . "\nEstado: ' . $result['status'];
 
             try {
                 Mail::raw(
