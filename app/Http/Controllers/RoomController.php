@@ -372,11 +372,29 @@ class RoomController
         abort_unless($isHost || $participant,403);
 
         if ($participant?->is_disqualified) {
+            $attemptsUsed = $room->mode === 'exam' && $participant->user_id
+                ? $room->participants()->where('user_id', $participant->user_id)->count()
+                : 0;
+            $nowUtc = now('UTC');
+            $attemptLimit = max(1, (int) ($room->exam_attempt_limit ?? 1));
+            $canRetry = $room->mode === 'exam'
+                && $room->status !== 'finished'
+                && $room->exam_opens_at
+                && $room->exam_closes_at
+                && $nowUtc->greaterThanOrEqualTo($room->exam_opens_at)
+                && $nowUtc->lessThan($room->exam_closes_at)
+                && $attemptsUsed < $attemptLimit;
+
             return response()->json([
                 'disqualified'=>true,
-                'message'=>'Tu intento fue anulado por superar el limite de salidas de pantalla completa.',
+                'message'=>'Tu intento fue anulado por superar el límite de salidas de pantalla completa.',
                 'exit_count'=>$participant->fullscreen_exit_count,
                 'exit_limit'=>$room->fullscreen_exit_limit,
+                'code'=>$room->code,
+                'display_name'=>$participant->display_name,
+                'can_retry'=>(bool) $canRetry,
+                'attempts_used'=>$attemptsUsed,
+                'attempt_limit'=>$attemptLimit,
             ],403);
         }
 
