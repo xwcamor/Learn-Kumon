@@ -434,8 +434,8 @@ class ExamModeTest extends TestCase
             'exam_current_index' => 0,
         ]);
 
-        $opensAt = now()->addMinutes(15)->format('Y-m-d\\TH:i');
-        $closesAt = now()->addHours(5)->format('Y-m-d\\TH:i');
+        $opensAt = now('America/Lima')->addMinutes(15)->format('Y-m-d\\TH:i');
+        $closesAt = now('America/Lima')->addHours(5)->format('Y-m-d\\TH:i');
 
         $this->actingAs($host)
             ->postJson(route('exams.schedule', $room->code), [
@@ -451,8 +451,10 @@ class ExamModeTest extends TestCase
         $this->assertSame($room->code, $updatedRoom->code);
         $this->assertSame('running', $updatedRoom->status);
         $this->assertSame(1, $updatedRoom->participants()->count());
-        $this->assertSame(str_replace('T', ' ', $opensAt), $updatedRoom->exam_opens_at->format('Y-m-d H:i'));
-        $this->assertSame(str_replace('T', ' ', $closesAt), $updatedRoom->exam_closes_at->format('Y-m-d H:i'));
+        $expectedOpenUtc = \\Illuminate\\Support\\Carbon::parse($opensAt, 'America/Lima')->utc();
+        $expectedCloseUtc = \\Illuminate\\Support\\Carbon::parse($closesAt, 'America/Lima')->utc();
+        $this->assertTrue($updatedRoom->exam_opens_at->equalTo($expectedOpenUtc));
+        $this->assertTrue($updatedRoom->exam_closes_at->equalTo($expectedCloseUtc));
     }
 
     public function test_student_with_an_existing_attempt_cannot_see_questions_before_the_opening_time(): void
