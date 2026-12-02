@@ -114,7 +114,7 @@ if not exist "%ROOT%REPARAR_BD.bat" (
   echo ERROR: No se encontro REPARAR_BD.bat.
   goto error
 )
-call "%ROOT%REPARAR_BD.bat"
+call "%ROOT%REPARAR_BD.bat" /nopause
 if errorlevel 1 goto error
 
 echo.
