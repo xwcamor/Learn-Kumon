@@ -132,7 +132,6 @@ class KahootDemoSeeder extends Seeder
 
             $teacher->forceFill([
                 'name' => trim($adminData['name']),
-                'password' => Hash::make((string) $adminData['password']),
                 'role' => 'admin',
                 'student_id' => null,
             ])->save();
@@ -175,7 +174,6 @@ class KahootDemoSeeder extends Seeder
 
                 $user->forceFill([
                     'name' => $fullName,
-                    'password' => Hash::make($studentId),
                     'role' => 'host',
                     'student_id' => $studentId,
                 ])->save();
