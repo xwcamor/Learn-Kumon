@@ -23,6 +23,7 @@
         <a class="action-card" href="{{ route('quizzes.index') }}"><span>▤</span><strong>Mis cuestionarios</strong><small>Crear, editar e importar preguntas</small><b>Administrar →</b></a>
         <a class="action-card" href="{{ route('rooms.create') }}"><span>🎮</span><strong>Crear una sala</strong><small>Elige un cuestionario y comparte su código</small><b>Crear partida →</b></a>
         <a class="action-card" href="{{ route('rooms.index') }}"><span>🌎</span><strong>Salas públicas</strong><small>Descubre partidas abiertas</small><b>Explorar →</b></a>
+        <a class="action-card" href="{{ route('exams.index') }}"><span>📝</span><strong>Exámenes y calificaciones</strong><small>Programar evaluaciones y revisar notas</small><b>Ver exámenes →</b></a>
     </div>
 </div>
 @endsection
