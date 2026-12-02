@@ -108,7 +108,7 @@ class RoomController
 
         // Cada examen debe ser un cuestionario propio del docente, nunca una plantilla compartida.
         // Se conserva intacta la plantilla original y se copia su contenido al usuario que programa.
-        if ($data['mode'] === 'exam' && $quiz->is_template) {
+        if ($data['mode'] === 'exam' && ($quiz->is_template || $quiz->is_shared)) {
             $sourceQuiz = $quiz;
             $quiz = DB::transaction(function () use ($sourceQuiz): Quiz {
                 $copy = Quiz::create([
