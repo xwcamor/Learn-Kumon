@@ -9,7 +9,11 @@
             <p>Prepara una partida o continúa organizando tus cuestionarios.</p>
         </div>
         <div class="workspace-heading-actions">
-            <a class="btn btn-primary" href="{{ route('rooms.create') }}">＋ Crear sala</a>
+            @if ($canTeach)
+                <a class="btn btn-primary" href="{{ route('rooms.create') }}">＋ Crear sala</a>
+            @else
+                <a class="btn btn-primary" href="{{ route('quizzes.create') }}">＋ Crear cuestionario</a>
+            @endif
         </div>
     </header>
 
@@ -21,10 +25,17 @@
 
     <div class="dashboard-actions">
         <a class="action-card" href="{{ route('quizzes.index') }}"><span>▤</span><strong>Mis cuestionarios</strong><small>Crear, editar e importar preguntas</small><b>Administrar →</b></a>
-        <a class="action-card" href="{{ route('rooms.create') }}"><span>🎮</span><strong>Crear una sala</strong><small>Elige un cuestionario y comparte su código</small><b>Crear partida →</b></a>
+        @if ($canTeach)
+            <a class="action-card" href="{{ route('rooms.create') }}"><span>🎮</span><strong>Crear una sala</strong><small>Elige un cuestionario y comparte su código</small><b>Crear partida →</b></a>
+        @endif
         <a class="action-card" href="{{ route('rooms.index') }}"><span>🌎</span><strong>Salas públicas</strong><small>Descubre partidas abiertas</small><b>Explorar →</b></a>
-        <a class="action-card" href="{{ route('exams.index') }}"><span>📝</span><strong>Exámenes y calificaciones</strong><small>Programar evaluaciones y revisar notas</small><b>Ver exámenes →</b></a>
-        <a class="action-card" href="{{ route('rooms.create', ['mode' => 'exam']) }}"><span>📅</span><strong>Programar examen integral</strong><small>20 preguntas · Disponible hoy hasta las 5:00 p. m.</small><b>Preparar examen →</b></a>
+        @if ($canTeach)
+            <a class="action-card" href="{{ route('exams.index') }}"><span>📝</span><strong>Exámenes y calificaciones</strong><small>Programar evaluaciones y revisar notas</small><b>Ver exámenes →</b></a>
+            <a class="action-card" href="{{ route('rooms.create', ['mode' => 'exam']) }}"><span>📅</span><strong>Programar examen</strong><small>Selecciona un banco y configura fechas, nota e intentos</small><b>Preparar examen →</b></a>
+        @endif
+        @if ($isAdmin)
+            <a class="action-card" href="{{ route('users.index') }}"><span>👥</span><strong>Usuarios y perfiles</strong><small>Designar profesores y gestionar estudiantes</small><b>Administrar usuarios →</b></a>
+        @endif
     </div>
 </div>
 @endsection
