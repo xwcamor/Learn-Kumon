@@ -1,145 +1,326 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\\Seeders;
 
-use App\Models\GameAnswer;
-use App\Models\GameRoom;
-use App\Models\Quiz;
-use App\Models\User;
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
+use App\\Models\\Quiz;
+use App\\Models\\User;
+use Illuminate\\Database\\Seeder;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Support\\Facades\\Hash;
 use RuntimeException;
 
 class KahootDemoSeeder extends Seeder
 {
+    private const QUIZ_TITLES = [
+        'ORACLE DATABASE — 20 PREGUNTAS',
+        'ALGORITMOS — 20 PREGUNTAS',
+        'SISTEMAS OPERATIVOS — 20 PREGUNTAS',
+        'FRONTEND DEVELOPER WEB — 20 PREGUNTAS',
+        'EVALUACIÓN FINAL INTEGRAL — 4 CURSOS (20 PREGUNTAS)',
+        'EXAMEN INTEGRAL — 4 CURSOS (20 PREGUNTAS, NOTA 0 A 20)',
+    ];
+
     public function run(): void
     {
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@kahoot.local'],
-            ['name' => 'Administrador Kahoot', 'password' => Hash::make('DemoAdmin2026!')]
-        );
-        $admin->forceFill(['role' => 'admin'])->save();
+        $accountsPath = __DIR__ . '/data/cuentas_senati.local.json';
 
-        $catalogues = [
+        if (! is_file($accountsPath)) {
+            throw new RuntimeException(
+                'No se encontró database/seeders/data/cuentas_senati.local.json. ' .
+                'Descarga el archivo privado de cuentas y colócalo en esa ruta antes de ejecutar INSTALAR.bat.'
+            );
+        }
+
+        $accounts = json_decode(
+            (string) file_get_contents($accountsPath),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+
+        $adminData = $accounts['admin'] ?? null;
+        $studentData = $accounts['students'] ?? null;
+
+        if (
+            ! is_array($adminData) ||
+            ! filter_var($adminData['email'] ?? null, FILTER_VALIDATE_EMAIL) ||
+            ! filled($adminData['name'] ?? null) ||
+            ! filled($adminData['password'] ?? null)
+        ) {
+            throw new RuntimeException('La cuenta administradora del archivo local de cuentas está incompleta.');
+        }
+
+        if (! is_array($studentData) || count($studentData) !== 20) {
+            throw new RuntimeException('El archivo local debe contener exactamente 20 cuentas de estudiantes.');
+        }
+
+        $courseDefinitions = [
             [
-                'title' => 'Evaluación de Sistemas Operativos',
-                'description' => 'Banco de demostración: 40 preguntas con seis alternativas y distractores.',
-                'file' => 'sample_questions.json',
-                'expected_questions' => 40,
+                'key' => 'Oracle Database',
+                'title' => self::QUIZ_TITLES[0],
+                'description' => 'Banco del curso Oracle Database: 20 preguntas, seis alternativas por pregunta.',
+                'file' => 'oracle_database.json',
             ],
             [
-                'title' => 'Hardware e Instalación de Sistemas Operativos',
-                'description' => '20 preguntas sobre componentes de computadora, mantenimiento e instalación de sistemas operativos.',
-                'file' => 'sample_questions_2.json',
-                'expected_questions' => 20,
+                'key' => 'Algoritmos',
+                'title' => self::QUIZ_TITLES[1],
+                'description' => 'Banco del curso Algoritmos: 20 preguntas, seis alternativas por pregunta.',
+                'file' => 'algoritmos.json',
             ],
             [
-                'title' => 'Sistemas Operativos y Terminal',
-                'description' => '20 preguntas sobre administración de sistemas operativos, procesos, terminal y comandos de Windows y Linux.',
-                'file' => 'sample_questions_3.json',
-                'expected_questions' => 20,
+                'key' => 'Sistemas Operativos',
+                'title' => self::QUIZ_TITLES[2],
+                'description' => 'Banco del curso Sistemas Operativos: 20 preguntas, seis alternativas por pregunta.',
+                'file' => 'sistemas_operativos.json',
             ],
             [
-                'title' => 'Redes, Seguridad y Productividad Digital',
-                'description' => '20 preguntas sobre conectividad, servicios de red, ciberseguridad y herramientas de productividad.',
-                'file' => 'sample_questions_4.json',
-                'expected_questions' => 20,
-            ],
-            [
-                'title' => 'Evaluación integral de TI: Oracle Database, Algoritmos, Sistemas Operativos y Frontend',
-                'description' => 'Evaluación de 20 preguntas: cinco por cada curso, con seis alternativas por pregunta.',
-                'file' => 'sample_questions_5.json',
-                'expected_questions' => 20,
+                'key' => 'Frontend Developer Web',
+                'title' => self::QUIZ_TITLES[3],
+                'description' => 'Banco del curso Frontend Developer Web: 20 preguntas, seis alternativas por pregunta.',
+                'file' => 'frontend_developer_web.json',
             ],
         ];
 
-        foreach ($catalogues as $catalogue) {
-            $quiz = Quiz::firstOrCreate(
-                ['user_id' => $admin->id, 'title' => $catalogue['title']],
+        $courseQuestions = [];
+        foreach ($courseDefinitions as $definition) {
+            $courseQuestions[$definition['key']] = $this->loadQuestionBank($definition['file'], 20);
+        }
+
+        // La evaluación final reutiliza cinco preguntas de cada banco de curso.
+        // El examen utiliza exactamente la misma selección: no se crean preguntas nuevas.
+        $mixedQuestions = [];
+        foreach ($courseDefinitions as $definition) {
+            $mixedQuestions = array_merge(
+                $mixedQuestions,
+                array_slice($courseQuestions[$definition['key']], 0, 5)
+            );
+        }
+
+        if (count($mixedQuestions) !== 20) {
+            throw new RuntimeException('La evaluación integral debe reunir exactamente cinco preguntas de cada curso.');
+        }
+
+        $quizDefinitions = [];
+        foreach ($courseDefinitions as $definition) {
+            $quizDefinitions[] = [
+                'title' => $definition['title'],
+                'description' => $definition['description'],
+                'questions' => $courseQuestions[$definition['key']],
+            ];
+        }
+
+        $quizDefinitions[] = [
+            'title' => self::QUIZ_TITLES[4],
+            'description' => 'Evaluación final de 20 preguntas: cinco de Oracle Database, cinco de Algoritmos, cinco de Sistemas Operativos y cinco de Frontend Developer Web. Reutiliza preguntas de los cuatro bancos de curso.',
+            'questions' => $mixedQuestions,
+        ];
+
+        $quizDefinitions[] = [
+            'title' => self::QUIZ_TITLES[5],
+            'description' => 'Banco para examen formal de 20 preguntas. Contiene exactamente las mismas preguntas de la Evaluación final integral, sin preguntas adicionales. Al crear la sala, selecciona la modalidad Examen y establece la nota máxima en 20.',
+            'questions' => $mixedQuestions,
+        ];
+
+        DB::transaction(function () use ($adminData, $studentData, $quizDefinitions): void {
+            $teacher = User::firstOrCreate(
+                ['email' => strtolower(trim($adminData['email']))],
                 [
-                    'description' => $catalogue['description'],
-                    'time_limit_seconds' => 20,
-                    'randomize_questions' => true,
-                    'randomize_answers' => true,
-                    'is_published' => true,
-                    'is_template' => true,
+                    'name' => trim($adminData['name']),
+                    'password' => Hash::make((string) $adminData['password']),
                 ]
             );
 
-            // El banco original debía tener 40 preguntas. Algunas instalaciones
-            // anteriores recibieron una pregunta 41 adicional. Solo se retira
-            // esa pregunta exacta si ninguna respuesta ni partida guardada la usa.
-            if ($catalogue['title'] === 'Evaluación de Sistemas Operativos') {
-                $extraQuestion = $quiz->questions()
-                    ->where('position', 41)
-                    ->where('question_text', '¿Qué combinación de teclas se utiliza habitualmente para copiar un elemento en Windows?')
-                    ->first();
+            $teacher->forceFill([
+                'name' => trim($adminData['name']),
+                'role' => 'admin',
+                'student_id' => null,
+            ])->save();
 
-                if ($extraQuestion) {
-                    $hasAnswers = GameAnswer::where('question_id', $extraQuestion->id)->exists();
-                    $hasRoomReferences = GameRoom::whereJsonContains('question_order', (int) $extraQuestion->id)->exists();
+            $seenEmails = [];
+            $seenStudentIds = [];
 
-                    if (! $hasAnswers && ! $hasRoomReferences) {
-                        $extraQuestion->delete();
-                    }
+            foreach ($studentData as $index => $student) {
+                $email = strtolower(trim((string) ($student['email'] ?? '')));
+                $studentId = trim((string) ($student['student_id'] ?? ''));
+                $surnames = trim((string) ($student['surnames'] ?? ''));
+                $givenNames = trim((string) ($student['given_names'] ?? ''));
+
+                if (
+                    ! filter_var($email, FILTER_VALIDATE_EMAIL) ||
+                    $studentId === '' ||
+                    ! ctype_digit($studentId) ||
+                    $surnames === '' ||
+                    $givenNames === ''
+                ) {
+                    throw new RuntimeException('La cuenta de estudiante ' . ($index + 1) . ' tiene datos incompletos o inválidos.');
+                }
+
+                if (isset($seenEmails[$email]) || isset($seenStudentIds[$studentId])) {
+                    throw new RuntimeException('El archivo local contiene un correo o ID de estudiante duplicado.');
+                }
+
+                $seenEmails[$email] = true;
+                $seenStudentIds[$studentId] = true;
+                $fullName = $givenNames . ' ' . $surnames;
+
+                // El ID se conserva como texto: no se eliminan ceros iniciales ni se fuerza una longitud de 10 dígitos.
+                $user = User::firstOrCreate(
+                    ['email' => $email],
+                    [
+                        'name' => $fullName,
+                        'password' => Hash::make($studentId),
+                    ]
+                );
+
+                $user->forceFill([
+                    'name' => $fullName,
+                    'role' => 'host',
+                    'student_id' => $studentId,
+                ])->save();
+            }
+
+            // Desactivar la cuenta de demostración antigua, cuyas credenciales eran públicas.
+            $legacyAdmin = User::where('email', 'admin@kahoot.local')->first();
+            if ($legacyAdmin && $legacyAdmin->id !== $teacher->id) {
+                $legacyAdmin->forceFill([
+                    'role' => 'host',
+                    'password' => Hash::make(bin2hex(random_bytes(32))),
+                ])->save();
+            }
+
+            // Dejar activos solo los seis bancos solicitados. Los cuestionarios antiguos
+            // sin salas se eliminan; los que tienen intentos se archivan para conservar resultados.
+            $obsoleteQuizzes = Quiz::query()
+                ->where(function ($query) use ($teacher): void {
+                    $query->whereNotIn('title', self::QUIZ_TITLES)
+                        ->orWhere(function ($ownedByAnotherUser) use ($teacher): void {
+                            $ownedByAnotherUser
+                                ->whereIn('title', self::QUIZ_TITLES)
+                                ->where('user_id', '!=', $teacher->id);
+                        });
+                })
+                ->get();
+
+            foreach ($obsoleteQuizzes as $obsoleteQuiz) {
+                if ($obsoleteQuiz->rooms()->exists()) {
+                    $archivedTitle = str_starts_with($obsoleteQuiz->title, '[ARCHIVADO] ')
+                        ? $obsoleteQuiz->title
+                        : '[ARCHIVADO] ' . $obsoleteQuiz->title;
+
+                    $obsoleteQuiz->update([
+                        'title' => mb_substr($archivedTitle, 0, 160),
+                        'description' => 'Cuestionario archivado durante la reorganización de bancos. Se conservan sus salas e intentos históricos.',
+                        'is_published' => false,
+                        'is_template' => false,
+                    ]);
+                } else {
+                    $obsoleteQuiz->delete();
                 }
             }
 
-            // No se reemplazan preguntas que un administrador ya haya editado.
-            // Este control es por cuestionario, para que un banco existente no
-            // impida cargar los demas bancos.
-            if ($quiz->questions()->exists()) {
-                continue;
+            foreach ($quizDefinitions as $definition) {
+                $this->seedQuiz($teacher, $definition);
             }
+        });
+    }
 
-            $filePath = __DIR__ . '/data/' . $catalogue['file'];
-            if (!is_file($filePath)) {
-                throw new RuntimeException("No se encontró el banco de preguntas: {$filePath}");
-            }
+    private function loadQuestionBank(string $filename, int $expectedCount): array
+    {
+        $path = __DIR__ . '/data/' . $filename;
 
-            $items = json_decode(
-                file_get_contents($filePath),
-                true,
-                512,
-                JSON_THROW_ON_ERROR
-            );
+        if (! is_file($path)) {
+            throw new RuntimeException('No se encontró el banco de preguntas: ' . $path);
+        }
 
-            if (count($items) !== $catalogue['expected_questions']) {
+        $items = json_decode(
+            (string) file_get_contents($path),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+
+        if (! is_array($items) || count($items) !== $expectedCount) {
+            throw new RuntimeException($filename . ' debe contener exactamente ' . $expectedCount . ' preguntas.');
+        }
+
+        foreach ($items as $index => $item) {
+            if (
+                ! is_array($item) ||
+                ! isset($item['c'], $item['q'], $item['a'], $item['k']) ||
+                ! is_array($item['a']) ||
+                count($item['a']) !== 6 ||
+                ! is_int($item['k']) ||
+                $item['k'] < 0 ||
+                $item['k'] > 5 ||
+                count(array_filter($item['a'], static fn ($option): bool => is_string($option) && trim($option) !== '')) !== 6
+            ) {
                 throw new RuntimeException(
-                    "El banco {$catalogue['file']} debe contener {$catalogue['expected_questions']} preguntas."
+                    'La pregunta ' . ($index + 1) . ' de ' . $filename . ' debe tener seis alternativas válidas y una respuesta correcta.'
                 );
             }
+        }
 
-            foreach ($items as $index => $item) {
-                if (
-                    !isset($item['c'], $item['q'], $item['a'], $item['k']) ||
-                    count($item['a']) !== 6 ||
-                    !is_int($item['k']) ||
-                    $item['k'] < 0 ||
-                    $item['k'] > 5
-                ) {
-                    throw new RuntimeException(
-                        "La pregunta " . ($index + 1) . " de {$catalogue['file']} no tiene seis alternativas o una respuesta válida."
-                    );
-                }
+        return $items;
+    }
 
-                $question = $quiz->questions()->create([
-                    'category' => $item['c'],
-                    'question_text' => $item['q'],
-                    'question_type' => 'single_choice',
-                    'explanation' => null,
-                    'time_limit_seconds' => null,
-                    'points' => 1000,
-                    'position' => $index + 1,
+    private function seedQuiz(User $owner, array $definition): void
+    {
+        $quiz = Quiz::firstOrCreate(
+            [
+                'user_id' => $owner->id,
+                'title' => $definition['title'],
+            ],
+            [
+                'description' => $definition['description'],
+                'time_limit_seconds' => 20,
+                'randomize_questions' => true,
+                'randomize_answers' => true,
+                'is_published' => true,
+                'is_template' => true,
+            ]
+        );
+
+        $quiz->forceFill([
+            'description' => $definition['description'],
+            'time_limit_seconds' => 20,
+            'randomize_questions' => true,
+            'randomize_answers' => true,
+            'is_published' => true,
+            'is_template' => true,
+        ])->save();
+
+        $existingCount = $quiz->questions()->count();
+        if ($existingCount === count($definition['questions'])) {
+            // No sobrescribir preguntas editadas ni bancos ya utilizados en salas.
+            return;
+        }
+
+        if ($quiz->rooms()->exists()) {
+            throw new RuntimeException(
+                'El cuestionario "' . $quiz->title . '" tiene salas registradas y no contiene 20 preguntas. No se modificó para proteger los intentos.'
+            );
+        }
+
+        // Si una instalación anterior quedó a medias y no existen salas, se reconstruye solo este banco.
+        $quiz->questions()->delete();
+
+        foreach ($definition['questions'] as $index => $item) {
+            $question = $quiz->questions()->create([
+                'category' => $item['c'],
+                'question_text' => $item['q'],
+                'question_type' => 'single_choice',
+                'explanation' => null,
+                'time_limit_seconds' => null,
+                'points' => 1000,
+                'position' => $index + 1,
+            ]);
+
+            foreach ($item['a'] as $optionIndex => $optionText) {
+                $question->options()->create([
+                    'option_text' => $optionText,
+                    'is_correct' => $optionIndex === $item['k'],
+                    'position' => $optionIndex + 1,
                 ]);
-
-                foreach ($item['a'] as $optionIndex => $optionText) {
-                    $question->options()->create([
-                        'option_text' => $optionText,
-                        'is_correct' => $optionIndex === $item['k'],
-                        'position' => $optionIndex + 1,
-                    ]);
-                }
             }
         }
     }
