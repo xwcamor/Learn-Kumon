@@ -28,12 +28,12 @@ class ExamResultController
             $room->mode === 'exam'
             && $room->status !== 'finished'
             && $room->exam_closes_at
-            && now()->greaterThanOrEqualTo($room->exam_closes_at)
+            && now('UTC')->greaterThanOrEqualTo($room->exam_closes_at)
         ) {
             $room->update([
                 'status' => 'finished',
                 'question_phase' => 'finished',
-                'question_closed_at' => now(),
+                'question_closed_at' => now('UTC'),
             ]);
             $room->refresh();
         }
@@ -85,11 +85,11 @@ class ExamResultController
             ->when(($user->role ?? '') !== 'admin', fn ($builder) => $builder->where('host_id', $user->id))
             ->where('status', '!=', 'finished')
             ->whereNotNull('exam_closes_at')
-            ->where('exam_closes_at', '<=', now())
+            ->where('exam_closes_at', '<=', now('UTC'))
             ->update([
                 'status' => 'finished',
                 'question_phase' => 'finished',
-                'question_closed_at' => now(),
+                'question_closed_at' => now('UTC'),
             ]);
 
         $query = GameRoom::query()
@@ -135,9 +135,9 @@ class ExamResultController
             'exam_closes_at' => ['required', 'date', 'after:exam_opens_at'],
         ]);
 
-        $timezone = config('app.timezone', 'America/Lima');
-        $opensAt = Carbon::parse($data['exam_opens_at'], $timezone);
-        $closesAt = Carbon::parse($data['exam_closes_at'], $timezone);
+        // The form submits Lima local time; persist the corresponding UTC instants.
+        $opensAt = Carbon::parse($data['exam_opens_at'], 'America/Lima')->utc();
+        $closesAt = Carbon::parse($data['exam_closes_at'], 'America/Lima')->utc();
 
         if ($closesAt->lessThanOrEqualTo($opensAt)) {
             abort(422, 'La fecha y hora de cierre debe ser posterior a la apertura.');
