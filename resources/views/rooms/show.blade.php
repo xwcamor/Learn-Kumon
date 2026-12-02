@@ -31,7 +31,9 @@
             </div>
 
             <div class="game-top-actions">
-                <span class="room-code-chip">CÓDIGO <strong>{{ $room->code }}</strong></span>
+                @if ($room->mode !== 'exam')
+                    <span class="room-code-chip">CÓDIGO <strong>{{ $room->code }}</strong></span>
+                @endif
                 @if ($isHost)
                     <button id="copy-room-link" class="btn btn-outline btn-sm" type="button">🔗 Copiar enlace</button>
                 @endif
