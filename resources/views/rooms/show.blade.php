@@ -10,6 +10,7 @@
         data-background-url="{{ $room->quiz->background_path ? asset($room->quiz->background_path) : '' }}"
         data-exam-results-url="{{ route('exams.results', $room->code) }}"
         data-exam-schedule-url="{{ route('exams.schedule', $room->code) }}"
+        data-join-url="{{ route('rooms.join') }}"
         data-quiz-edit-url="{{ route('quizzes.edit', $room->quiz_id) }}"
         data-can-edit-quiz="{{ $canEditQuiz ? '1' : '0' }}"
         data-is-host="{{ $isHost ? '1' : '0' }}"
