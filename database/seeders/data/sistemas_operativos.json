@@ -1,0 +1,262 @@
+[
+  {
+    "c": "Sistemas Operativos",
+    "q": "En la arquitectura de un sistema operativo, ¿cuál es la responsabilidad principal del Kernel?",
+    "a": [
+      "Diseñar la interfaz gráfica de todas las aplicaciones",
+      "Administrar únicamente los documentos del usuario",
+      "Gestionar procesos, memoria y operaciones de entrada/salida, coordinando los recursos del hardware",
+      "Proporcionar exclusivamente acceso a Internet",
+      "Crear hojas de cálculo y presentaciones",
+      "Administrar solamente las conexiones inalámbricas"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Sistemas Operativos",
+    "q": "Un servidor ejecuta un hipervisor directamente sobre el hardware físico, sin depender de un sistema operativo anfitrión convencional. ¿Qué tipo de hipervisor utiliza?",
+    "a": [
+      "Hipervisor tipo 2",
+      "Emulador de aplicaciones",
+      "Máquina virtual invitada",
+      "Contenedor de usuario",
+      "Hipervisor tipo 1",
+      "Sistema operativo multiusuario"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Sistemas Operativos",
+    "q": "Un técnico instalará una distribución Linux en una máquina virtual. ¿Cuál de estas opciones es un sistema de archivos utilizado habitualmente por Linux?",
+    "a": [
+      "NTFS",
+      "APFS",
+      "FAT12",
+      "EXT4",
+      "HFS+",
+      "ReFS"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Sistemas Operativos",
+    "q": "Una computadora debe recibir automáticamente su dirección IPv4, máscara de subred y puerta de enlace al conectarse a la red. ¿Qué protocolo realiza normalmente esa asignación?",
+    "a": [
+      "HTTP",
+      "ICMP",
+      "FTP",
+      "DNS",
+      "SMTP",
+      "DHCP"
+    ],
+    "k": 5
+  },
+  {
+    "c": "Sistemas Operativos",
+    "q": "Una red IPv4 utiliza la máscara /26 (255.255.255.192). ¿Cuántas direcciones pueden asignarse normalmente a dispositivos finales en cada subred, descontando red y broadcast?",
+    "a": [
+      "30",
+      "126",
+      "14",
+      "254",
+      "62",
+      "64"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué componente del sistema operativo decide qué proceso utiliza el procesador y durante cuánto tiempo?",
+    "a": [
+      "El planificador de procesos",
+      "El explorador de archivos",
+      "El controlador de pantalla",
+      "El sistema de archivos",
+      "El navegador web",
+      "El editor de texto"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué es el kernel o núcleo de un sistema operativo?",
+    "a": [
+      "Una carpeta de documentos",
+      "Un programa para comprimir archivos",
+      "Una interfaz gráfica opcional",
+      "La parte central que gestiona recursos y comunica software con hardware",
+      "Una aplicación para navegar",
+      "Un periférico de entrada"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué función cumple la memoria virtual?",
+    "a": [
+      "Permite usar espacio de almacenamiento como respaldo de la memoria RAM cuando es necesario",
+      "Reemplaza físicamente los módulos RAM",
+      "Aumenta los núcleos del procesador",
+      "Guarda permanentemente la BIOS",
+      "Conecta equipos de una LAN",
+      "Acelera la tarjeta gráfica en todos los casos"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "En Linux, ¿qué comando muestra la ruta del directorio en el que estás trabajando?",
+    "a": [
+      "cat",
+      "whoami",
+      "pwd",
+      "ls",
+      "touch",
+      "rmdir"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué comando de Linux permite cambiar los permisos de un archivo?",
+    "a": [
+      "mkdir",
+      "ps",
+      "cd",
+      "nano",
+      "chmod",
+      "grep"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué representa el permiso de ejecución en un archivo de Linux?",
+    "a": [
+      "Que se puede mover a otra carpeta",
+      "Que el usuario puede ejecutarlo como programa o script, según permisos",
+      "Que el archivo solo puede imprimirse",
+      "Que el archivo se copia automáticamente",
+      "Que el archivo queda oculto",
+      "Que el archivo se cifra siempre"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué comando de Linux muestra las primeras líneas de un archivo de texto?",
+    "a": [
+      "grep",
+      "pwd",
+      "chmod",
+      "head",
+      "tail",
+      "rmdir"
+    ],
+    "k": 3
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué comando permite buscar una palabra o patrón dentro del contenido de archivos en Linux?",
+    "a": [
+      "grep",
+      "touch",
+      "mkdir",
+      "clear",
+      "whoami",
+      "mv"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué comando de Linux permite mover o renombrar un archivo?",
+    "a": [
+      "mv",
+      "cp",
+      "cat",
+      "ls",
+      "pwd",
+      "ps"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué efecto tiene ejecutar rm -r carpeta en Linux con permisos suficientes?",
+    "a": [
+      "Cambia el nombre de la carpeta",
+      "Muestra sus archivos",
+      "Crea una copia de seguridad",
+      "Abre la carpeta en el editor",
+      "Elimina la carpeta y su contenido de forma recursiva",
+      "Comprime la carpeta"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "¿Qué comando de Windows muestra los procesos que se están ejecutando?",
+    "a": [
+      "dir",
+      "tasklist",
+      "ipconfig",
+      "mkdir",
+      "format",
+      "tracert"
+    ],
+    "k": 1
+  },
+  {
+    "c": "Terminal y comandos",
+    "q": "En Linux, ¿qué comando permite consultar procesos en ejecución con una vista básica?",
+    "a": [
+      "rmdir",
+      "nano",
+      "ps",
+      "touch",
+      "pwd",
+      "mount"
+    ],
+    "k": 2
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué objetivo tiene un administrador de servicios del sistema?",
+    "a": [
+      "Controlar servicios que se ejecutan en segundo plano",
+      "Cambiar el tamaño físico del disco",
+      "Editar imágenes",
+      "Configurar el brillo del monitor",
+      "Crear particiones de memoria RAM",
+      "Reemplazar el procesador"
+    ],
+    "k": 0
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué tipo de cuenta debería utilizarse para las tareas cotidianas cuando no se requieren permisos elevados?",
+    "a": [
+      "Una cuenta compartida sin contraseña",
+      "La cuenta de invitado con permisos totales",
+      "Una cuenta de administrador permanente",
+      "Una cuenta deshabilitada",
+      "Una cuenta estándar con privilegios limitados",
+      "La cuenta de firmware"
+    ],
+    "k": 4
+  },
+  {
+    "c": "Sistemas operativos",
+    "q": "¿Qué utilidad tiene un registro o log del sistema?",
+    "a": [
+      "Cambiar automáticamente el sistema de archivos",
+      "Crear contraseñas para todos los usuarios",
+      "Eliminar procesos sin confirmación",
+      "Registrar eventos, advertencias y errores para diagnóstico",
+      "Aumentar la velocidad del ventilador",
+      "Asignar direcciones IP públicas"
+    ],
+    "k": 3
+  }
+]
