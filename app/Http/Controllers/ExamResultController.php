@@ -177,6 +177,7 @@ class ExamResultController
         $data = $request->validate([
             'exam_opens_at' => ['required', 'date'],
             'exam_closes_at' => ['required', 'date', 'after:exam_opens_at'],
+            'exam_attempt_limit' => ['required', 'integer', 'min:1', 'max:5'],
         ]);
 
         // The form submits Lima local time; persist the corresponding UTC instants.
@@ -190,6 +191,7 @@ class ExamResultController
         $room->forceFill([
             'exam_opens_at' => $opensAt,
             'exam_closes_at' => $closesAt,
+            'exam_attempt_limit' => (int) $data['exam_attempt_limit'],
         ])->save();
 
         // Reprogramar con una fecha de cierre futura permite recuperar una sala
