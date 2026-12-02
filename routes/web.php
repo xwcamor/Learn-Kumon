@@ -38,6 +38,7 @@ Route::middleware('auth')->group(function(){
     Route::get('/panel',DashboardController::class)->name('dashboard');
     Route::get('/examenes',[ExamResultController::class,'index'])->name('exams.index');
     Route::get('/examenes/{code}/resultados',[ExamResultController::class,'results'])->name('exams.results');
+    Route::post('/examenes/{code}/programacion',[ExamResultController::class,'updateSchedule'])->name('exams.schedule');
     Route::get('/examenes/{code}/exportar',[ExamResultController::class,'export'])->name('exams.export');
     Route::post('/examenes/{code}/enviar-notas',[ExamResultController::class,'emailGrades'])->name('exams.email-grades');
     Route::get('/cuestionarios',[QuizController::class,'index'])->name('quizzes.index');
