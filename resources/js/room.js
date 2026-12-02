@@ -671,11 +671,27 @@
       ? '<section class="personal-final-result">' +
         '<div><span class="eyebrow">TU RESULTADO</span><strong class="personal-score">' +
         (isExam ? Number(personal.grade || 0).toFixed(2) + ' <small>/ ' + Number(state.grade_max || 20).toFixed(2) + '</small>' : Number(personal.score || 0).toLocaleString('es-PE') + ' <small>puntos</small>') + '</strong></div>' +
-        '<div class="personal-position"><strong>#' + Number(personal.position || 0) +
-        '</strong><span>posición final</span></div>' +
+        '<div class="personal-position"><strong>' + (isExam ? '#' + Number(personal.attempt_number || 1) : '#' + Number(personal.position || 0)) +
+        '</strong><span>' + (isExam ? 'intento realizado' : 'posición final') + '</span></div>' +
         '<div class="personal-accuracy"><strong>' + Number(personal.accuracy_percent || 0) +
-        '%</strong><span>de aciertos</span></div></section>'
+        '%</strong><span>de aciertos</span></div>' +
+        (isExam ? '<div class="personal-position"><strong>' + Number(personal.best_grade ?? personal.grade ?? 0).toFixed(2) + ' / ' + Number(state.grade_max || 20).toFixed(2) + '</strong><span>mejor nota</span></div>' : '') +
+        '</section>'
       : '';
+
+    const retryForm = isExam && personal?.can_retry
+      ? '<p class="notice notice-info">Has utilizado ' + Number(personal.attempts_used || 1) + ' de ' + Number(personal.attempt_limit || 1) +
+        ' intentos. Puedes volver a rendir; el sistema conservará tu mejor nota.</p>' +
+        '<form method="POST" action="' + esc(cfg.joinUrl) + '" style="margin:18px 0">' +
+        '<input type="hidden" name="_token" value="' + esc(csrf) + '">' +
+        '<input type="hidden" name="code" value="' + esc(state.code) + '">' +
+        '<input type="hidden" name="display_name" value="' + esc(personal.name || '') + '">' +
+        '<input type="hidden" name="avatar" value="🎓">' +
+        '<button class="btn btn-primary btn-lg" type="submit">Rendir siguiente intento</button></form>'
+      : (isExam && personal
+        ? '<p class="muted">Intentos utilizados: ' + Number(personal.attempts_used || 1) + ' / ' + Number(personal.attempt_limit || 1) +
+          '. La calificación final conserva tu mejor nota.</p>'
+        : '');
 
     const resultRows = finalResults.map(item => {
       const correct = Number(item.correct_count || 0);
@@ -713,6 +729,7 @@
       winnerCelebration +
       (podium ? '<div class="podium">' + podium + '</div>' : '') +
       personalResult +
+      retryForm +
       '<section class="final-performance">' +
       '<div class="final-section-heading"><div><span class="eyebrow">RESUMEN DE LA PARTIDA</span>' +
       '<h2>Rendimiento de los participantes</h2></div>' +
