@@ -173,6 +173,9 @@ class RoomController
         }
         $isHost=$this->isHost($room);
         $participant=$this->participantFor($room);
+        $canEditQuiz = $isHost
+            && ($room->quiz?->user_id === Auth::id() || (Auth::user()->role ?? '') === 'admin')
+            && ! $room->answers()->exists();
         if(!$isHost && !$participant) {
             $examAvailable = $room->mode !== 'exam' || (
                 $room->status !== 'finished'
@@ -183,7 +186,7 @@ class RoomController
             );
             return view('rooms.join',compact('room','examAvailable'));
         }
-        return view('rooms.show',compact('room','isHost','participant'));
+        return view('rooms.show',compact('room','isHost','participant','canEditQuiz'));
     }
 
     public function join(Request $request): RedirectResponse
@@ -932,11 +935,17 @@ class RoomController
     {
         $total = count($room->question_order ?? []);
         $now = now();
-        $available = $room->status !== 'finished'
+        $available = (bool) ($room->status !== 'finished'
             && $room->exam_opens_at
             && $room->exam_closes_at
             && $now->greaterThanOrEqualTo($room->exam_opens_at)
-            && $now->lessThan($room->exam_closes_at);
+            && $now->lessThan($room->exam_closes_at));
+        $timezone = config('app.timezone', 'America/Lima');
+        $defaultOpensAt = now($timezone);
+        $defaultClosesAt = now($timezone)->setTime(17, 0);
+        if ($defaultClosesAt->lessThanOrEqualTo($defaultOpensAt)) {
+            $defaultClosesAt = $defaultOpensAt->copy()->addHours(2);
+        }
 
         $base = [
             'code' => $room->code,
@@ -950,6 +959,10 @@ class RoomController
             'exam_available' => (bool) $available,
             'exam_opens_at' => $room->exam_opens_at?->toIso8601String(),
             'exam_closes_at' => $room->exam_closes_at?->toIso8601String(),
+            'exam_opens_at_input' => $room->exam_opens_at?->copy()->timezone($timezone)->format('Y-m-d\\TH:i')
+                ?? $defaultOpensAt->format('Y-m-d\\TH:i'),
+            'exam_closes_at_input' => $room->exam_closes_at?->copy()->timezone($timezone)->format('Y-m-d\\TH:i')
+                ?? $defaultClosesAt->format('Y-m-d\\TH:i'),
             'lock_keyboard' => (bool) $room->lock_keyboard,
             'require_fullscreen' => (bool) $room->require_fullscreen,
             'fullscreen_exit_limit' => (int) $room->fullscreen_exit_limit,
@@ -1022,6 +1035,28 @@ class RoomController
                 'final_results' => [$result],
                 'leaderboard' => [],
             ]);
+        }
+
+        if (! $available) {
+            return response()->json(array_merge($base, [
+                'phase' => 'lobby',
+                'waiting_for_exam' => true,
+                'participant_completed' => false,
+                'current_index' => min((int) $participant->exam_current_index, $total),
+                'my_participant_id' => $participant->id,
+                'my_answer' => false,
+                'my_answer_result' => null,
+                'question' => null,
+                'participants' => [[
+                    'id' => $participant->id,
+                    'name' => $participant->display_name,
+                    'avatar' => '🎓',
+                    'score' => 0,
+                    'disqualified' => (bool) $participant->is_disqualified,
+                    'fullscreen_exit_count' => (int) $participant->fullscreen_exit_count,
+                ]],
+                'leaderboard' => [],
+            ]));
         }
 
         $index = (int) $participant->exam_current_index;
