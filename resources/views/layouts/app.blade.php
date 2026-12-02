@@ -16,6 +16,7 @@
 @auth
 <a class="{{ request()->routeIs('dashboard') ? 'is-active' : '' }}" href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>Panel</a>
 <a class="{{ request()->routeIs('quizzes.*','questions.*') ? 'is-active' : '' }}" href="{{ route('quizzes.index') }}" @if(request()->routeIs('quizzes.*','questions.*')) aria-current="page" @endif>Cuestionarios</a>
+<a class="{{ request()->routeIs('exams.*') ? 'is-active' : '' }}" href="{{ route('exams.index') }}" @if(request()->routeIs('exams.*')) aria-current="page" @endif>Exámenes</a>
 <a class="{{ request()->routeIs('rooms.create') ? 'is-active' : '' }}" href="{{ route('rooms.create') }}" @if(request()->routeIs('rooms.create')) aria-current="page" @endif>Crear sala</a>
 @endauth
 </nav>
