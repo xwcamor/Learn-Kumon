@@ -1270,7 +1270,16 @@ class RoomController
     }
 
     private function findRoom(string $code): GameRoom { return GameRoom::with('quiz')->where('code',Str::upper($code))->firstOrFail(); }
-    private function isHost(GameRoom $room): bool { return Auth::check() && (Auth::id()===$room->host_id || (Auth::user()->role ?? '')==='admin'); }
+    private function isHost(GameRoom $room): bool
+    {
+        if (! Auth::check()) {
+            return false;
+        }
+
+        $role = Auth::user()->role ?? '';
+        return in_array($role, ['admin', 'teacher'], true)
+            && (Auth::id() === $room->host_id || $role === 'admin');
+    }
     private function authorizeHost(GameRoom $room): void { abort_unless($this->isHost($room),403); }
     private function participantFor(GameRoom $room): ?GameParticipant
     {
