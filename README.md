@@ -39,6 +39,8 @@ game_questions/
 ├── routes/web.php
 ├── tests/
 ├── INSTALAR.bat
+├── REPARAR_BD.bat          # Crear BD, migrar, sembrar y verificar
+├── scripts/                # Preparacion, importacion y verificacion MySQL
 ├── README.md
 └── old/                  # HTML y ZIP anteriores
 ```
