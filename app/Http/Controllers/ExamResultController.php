@@ -78,14 +78,10 @@ class ExamResultController
     {
         $user = Auth::user();
 
-        $query = GameRoom::query()
-            ->with('quiz')
-            ->withCount('participants')
-            ->where('mode', 'exam')
-            ->when(($user->role ?? '') !== 'admin', fn ($builder) => $builder->where('host_id', $user->id));
-
         // Close expired windows even if nobody has the exam page open at that moment.
-        (clone $query)
+        GameRoom::query()
+            ->where('mode', 'exam')
+            ->when(($user->role ?? '') !== 'admin', fn ($builder) => $builder->where('host_id', $user->id))
             ->where('status', '!=', 'finished')
             ->whereNotNull('exam_closes_at')
             ->where('exam_closes_at', '<=', now())
@@ -94,6 +90,12 @@ class ExamResultController
                 'question_phase' => 'finished',
                 'question_closed_at' => now(),
             ]);
+
+        $query = GameRoom::query()
+            ->with('quiz')
+            ->withCount('participants')
+            ->where('mode', 'exam')
+            ->when(($user->role ?? '') !== 'admin', fn ($builder) => $builder->where('host_id', $user->id));
 
         $rooms = $query->latest()->paginate(15);
         $rooms->getCollection()->transform(function (GameRoom $room): GameRoom {
