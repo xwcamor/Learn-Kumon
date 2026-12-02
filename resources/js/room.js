@@ -370,6 +370,7 @@
     const closes = state.exam_closes_at ? new Date(state.exam_closes_at).toLocaleString('es-PE') : 'Sin configurar';
     const available = Boolean(state.exam_available);
     const finished = state.status === 'finished';
+    const canEditQuiz = cfg.canEditQuiz === '1';
     const table = attempts.length
       ? '<div class="exam-results-table-wrap"><table class="exam-results-table"><thead><tr><th>Alumno</th><th>Avance</th><th>Correctas</th><th>Nota provisional</th><th>Estado</th></tr></thead><tbody>' +
         attempts.map(item => '<tr><td><strong>' + esc(item.name) + '</strong><br><small>' + esc(item.email || '') + '</small></td>' +
@@ -379,6 +380,19 @@
           '<td>' + (item.disqualified ? 'Anulado' : (item.submitted ? 'Entregado' : (finished ? 'Cerrado por horario' : 'En curso'))) + '</td></tr>'
         ).join('') + '</tbody></table></div>'
       : '<p class="muted">Todavía no hay alumnos inscritos. Los estudiantes podrán comenzar cuando se abra el horario.</p>';
+
+    const scheduleEditor = finished
+      ? '<p class="notice notice-warning">El examen ya está cerrado. Su horario no se puede modificar.</p>'
+      : '<form data-exam-schedule-form class="room-exam-schedule-editor" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0">' +
+        '<label>Disponible desde<input class="room-create-input" type="datetime-local" name="exam_opens_at" value="' + esc(state.exam_opens_at_input || '') + '" required></label>' +
+        '<label>Disponible hasta<input class="room-create-input" type="datetime-local" name="exam_closes_at" value="' + esc(state.exam_closes_at_input || '') + '" required></label>' +
+        '<div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
+        '<button class="btn btn-primary" type="submit">Guardar horario</button>' +
+        '<span class="muted" data-schedule-feedback role="status">Zona horaria: Lima, Perú.</span></div></form>';
+
+    const quizEditor = canEditQuiz
+      ? '<a class="btn btn-secondary" href="' + esc(cfg.quizEditUrl) + '">Editar cuestionario y preguntas</a>'
+      : '<p class="helper-text">El banco de preguntas queda protegido cuando ya se registró alguna respuesta, para conservar los intentos y las notas.</p>';
 
     stage.innerHTML = '<div class="game-grid"><section class="game-panel">' +
       '<span class="pill pill-purple">EXAMEN PROGRAMADO</span>' +
@@ -395,10 +409,12 @@
         (available ? 'El examen está abierto. Los alumnos pueden ingresar con su cuenta.' :
           (state.exam_opens_at && Date.now() < new Date(state.exam_opens_at).getTime()
             ? 'El examen todavía no está disponible. Se abrirá en la fecha y hora indicadas.'
-            : 'El examen aún no está abierto. Revisa el horario configurado.'))) +
+            : 'El examen aún no tiene un horario asignado o todavía no está abierto. Configúralo aquí.'))) +
       '</p>' +
+      '<h3>Programación del examen</h3>' + scheduleEditor +
       '<div class="room-share-actions"><button class="btn btn-outline" type="button" data-copy-room-link>Copiar enlace para alumnos</button>' +
-      '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver notas y resultados</a></div>' +
+      '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver notas y resultados</a>' +
+      quizEditor + '</div>' +
       (finished ? '' : '<div class="form-actions" style="margin-top:18px">' + postForm(cfg.finishUrl, 'Cerrar examen ahora', 'btn btn-danger-ghost') + '</div>') +
       '<hr><h2>Seguimiento de alumnos</h2>' + table +
       '</section><aside class="game-panel game-side"><h3>Acceso al examen</h3>' +
@@ -408,8 +424,27 @@
   }
 
   function renderExamQuestion() {
+    if (!state.exam_available) {
+      const opens = state.exam_opens_at
+        ? new Date(state.exam_opens_at).toLocaleString('es-PE')
+        : 'pendiente de configuración';
+      const closes = state.exam_closes_at
+        ? new Date(state.exam_closes_at).toLocaleString('es-PE')
+        : 'pendiente de configuración';
+      const message = state.exam_opens_at
+        ? 'Podrás comenzar cuando llegue la fecha y hora de apertura.'
+        : 'El docente todavía debe asignar las fechas de disponibilidad.';
+      stage.innerHTML = '<section class="game-panel final-screen" style="text-align:center">' +
+        '<span class="pill pill-purple">EXAMEN PROGRAMADO</span>' +
+        '<h1 class="question-title">El examen aún no está disponible</h1>' +
+        '<p class="muted">' + esc(message) + '</p>' +
+        '<div class="room-summary-line"><span>Disponible desde</span><strong>' + esc(opens) + '</strong></div>' +
+        '<div class="room-summary-line"><span>Disponible hasta</span><strong>' + esc(closes) + '</strong></div>' +
+        '<p class="notice notice-info">Esta pantalla se actualizará automáticamente cuando se abra el examen.</p></section>';
+      return;
+    }
+
     const question = state.question;
-    if (!question) return renderLobby();
 
     const total = Number(state.total_questions || 0);
     const current = Number(state.current_index || 0) + 1;
@@ -724,13 +759,15 @@
       fullscreenExitCount = Number(next.my_fullscreen_exit_count ?? fullscreenExitCount);
       fullscreenExitLimit = Number(next.fullscreen_exit_limit || fullscreenExitLimit);
 
-      const nextKey = next.status + ':' + next.phase + ':' + next.current_index;
+      const nextKey = next.status + ':' + next.phase + ':' + next.current_index + ':' + Boolean(next.exam_available);
       const screenKey = nextKey + ':' + Boolean(next.my_answer);
       const rosterKey = JSON.stringify({
         participants: next.participants || [],
         leaderboard: next.leaderboard || [],
         examAttempts: next.exam_attempts || [],
         examAvailable: next.exam_available,
+        examOpensAt: next.exam_opens_at,
+        examClosesAt: next.exam_closes_at,
       });
       const previousPhaseKey = lastStateKey.split(':').slice(0, 3).join(':');
       const screenChanged = screenKey !== lastStateKey;
@@ -804,6 +841,29 @@
       busy = false;
     }
   }
+  stage.addEventListener('submit', async event => {
+    const form = event.target.closest('form[data-exam-schedule-form]');
+    if (!form) return;
+
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    const feedback = form.querySelector('[data-schedule-feedback]');
+    button.disabled = true;
+    feedback.textContent = 'Guardando horario...';
+
+    try {
+      await post(cfg.examScheduleUrl, {
+        exam_opens_at: form.elements.exam_opens_at.value,
+        exam_closes_at: form.elements.exam_closes_at.value
+      });
+      feedback.textContent = 'Horario actualizado correctamente.';
+      await refresh();
+    } catch (error) {
+      feedback.textContent = error.message || 'No se pudo guardar el horario.';
+      button.disabled = false;
+    }
+  });
+
   stage.addEventListener('click', async event => {
     if (event.target.closest('[data-enter-fullscreen]')) {
       await enterFullscreen();
