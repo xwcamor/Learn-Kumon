@@ -28,6 +28,10 @@ return new class extends Migration {
         // Keep existing administrators, but move generic accounts to the student profile.
         DB::table('users')->where('role', 'host')->update(['role' => 'student']);
 
+        Schema::table('users', function (Blueprint $table) {
+            $table->string('role', 20)->default('student')->change();
+        });
+
         // Previously, all six Camorales-owned question banks were mislabeled as templates.
         // Convert them into shared institutional banks, while retaining their ownership.
         DB::table('quizzes')->where('is_template', true)->update([
