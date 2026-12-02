@@ -1026,9 +1026,18 @@ class RoomController
                 $correct = $answers->where('is_correct', true)->count();
                 $incorrect = $answers->where('is_correct', false)->count();
                 $grade = round(($correct / max(1, $total)) * (float) $room->grade_max, 2);
+                $studentAttempts = $room->participants->where('user_id', $player->user_id);
+                $bestGrade = $studentAttempts->map(function (GameParticipant $attempt) use ($room, $total): float {
+                    $attemptCorrect = $attempt->answers->where('is_correct', true)->count();
+                    return round(($attemptCorrect / max(1, $total)) * (float) $room->grade_max, 2);
+                })->max() ?? 0;
 
                 return [
                     'id' => $player->id,
+                    'attempt_number' => (int) ($player->attempt_number ?? 1),
+                    'attempt_limit' => (int) ($room->exam_attempt_limit ?? 1),
+                    'attempts_used' => $studentAttempts->count(),
+                    'best_grade' => (float) $bestGrade,
                     'name' => $player->user?->name ?? $player->display_name,
                     'email' => $player->user?->email,
                     'progress' => min((int) $player->exam_current_index, $total),
@@ -1054,7 +1063,8 @@ class RoomController
                     'fullscreen_exit_count' => 0,
                 ]),
                 'exam_attempts' => $attempts,
-                'participant_count' => $attempts->count(),
+                'participant_count' => $room->participants->pluck('user_id')->filter()->unique()->count(),
+                'attempt_count' => $attempts->count(),
                 'active_participant_count' => $attempts->where('disqualified', false)->count(),
                 'leaderboard' => [],
             ]);
