@@ -107,10 +107,10 @@ echo 'Tablas principales: ' . count($requiredTables) . '/' . count($requiredTabl
 
 $requiredColumns = [
     'users' => ['role', 'student_id'],
-    'quizzes' => ['background_path'],
+    'quizzes' => ['background_path', 'purpose', 'is_shared'],
     'questions' => ['image_path', 'audio_path', 'youtube_video_id', 'youtube_start_seconds', 'youtube_end_seconds'],
-    'game_rooms' => ['lock_keyboard', 'require_fullscreen', 'fullscreen_exit_limit', 'mode', 'grade_max'],
-    'game_participants' => ['fullscreen_exit_count', 'is_disqualified', 'disqualified_at'],
+    'game_rooms' => ['lock_keyboard', 'require_fullscreen', 'fullscreen_exit_limit', 'mode', 'grade_max', 'exam_opens_at', 'exam_closes_at', 'exam_attempt_limit'],
+    'game_participants' => ['fullscreen_exit_count', 'is_disqualified', 'disqualified_at', 'exam_started_at', 'exam_current_index', 'exam_submitted_at', 'attempt_number'],
     'game_answers' => ['selected_option_ids'],
 ];
 
@@ -151,7 +151,8 @@ foreach ($students as $index => $student) {
     }
 }
 
-echo 'Cuentas SENATI: 1 administradora y 20 estudiantes verificadas.' . PHP_EOL;
+$teacherCount = (int) $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'teacher'")->fetchColumn();
+echo 'Cuentas SENATI: 1 administradora y 20 cuentas verificadas; ' . $teacherCount . ' perfil(es) profesor asignado(s).' . PHP_EOL;
 
 $quizTitles = [
     'ORACLE DATABASE — 20 PREGUNTAS',
@@ -163,6 +164,7 @@ $quizTitles = [
 ];
 
 $quizLookup = $pdo->prepare('SELECT id FROM quizzes WHERE user_id = ? AND title = ? LIMIT 1');
+$quizMetaLookup = $pdo->prepare('SELECT is_published, is_template, is_shared, purpose FROM quizzes WHERE id = ? LIMIT 1');
 $questionCountQuery = $pdo->prepare('SELECT COUNT(*) FROM questions WHERE quiz_id = ?');
 $invalidQuery = $pdo->prepare(
     'SELECT COUNT(*)
@@ -196,8 +198,22 @@ foreach ($quizTitles as $title) {
         fail($title . ' contiene preguntas sin seis alternativas o sin una unica respuesta correcta.');
     }
 
+    $quizMetaLookup->execute([(int) $quizId]);
+    $quizMeta = $quizMetaLookup->fetch();
+    $expectedPurpose = $title === $quizTitles[5] ? 'exam' : 'quiz';
+
+    if (
+        ! $quizMeta
+        || (int) $quizMeta['is_published'] !== 1
+        || (int) $quizMeta['is_template'] !== 0
+        || (int) $quizMeta['is_shared'] !== 1
+        || $quizMeta['purpose'] !== $expectedPurpose
+    ) {
+        fail($title . ' debe estar publicado como banco institucional compartido (' . $expectedPurpose . ').');
+    }
+
     $quizIds[$title] = (int) $quizId;
-    echo $title . ': 20 preguntas y seis alternativas por pregunta.' . PHP_EOL;
+    echo $title . ': 20 preguntas, seis alternativas y banco compartido ' . strtoupper($expectedPurpose) . '.' . PHP_EOL;
 }
 
 $categoryCounts = $pdo->prepare(
@@ -237,6 +253,18 @@ $examQuestions = $questionsByPosition($pdo, $quizIds[$quizTitles[5]]);
 if ($finalQuestions !== $examQuestions) {
     fail('El cuestionario final y el examen deben contener exactamente las mismas 20 preguntas y en el mismo orden.');
 }
+
+$templateRows = $pdo->query(
+    "SELECT purpose, COUNT(*) AS total FROM quizzes WHERE is_template = 1 AND is_shared = 0 GROUP BY purpose"
+)->fetchAll();
+$templateCounts = [];
+foreach ($templateRows as $row) {
+    $templateCounts[$row['purpose']] = (int) $row['total'];
+}
+if (($templateCounts['quiz'] ?? 0) < 1 || ($templateCounts['exam'] ?? 0) < 1) {
+    fail('Deben existir dos plantillas base: una QUIZ y una EXAMEN.');
+}
+echo 'Plantillas base: QUIZ y EXAMEN verificadas.' . PHP_EOL;
 
 $quizCount = (int) $pdo->query('SELECT COUNT(*) FROM quizzes WHERE is_published = 1')->fetchColumn();
 $userCount = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
