@@ -82,9 +82,9 @@ if not exist "%ROOT%package.json" (
 :finish_setup
 cd /d "%ROOT%"
 
-if not exist "%ROOT%database\\seeders\\data\\cuentas_senati.local.json" (
+if not exist "%ROOT%database\seeders\data\cuentas_senati.local.json" (
   echo ERROR: Falta el archivo privado de cuentas SENATI.
-  echo Copia cuentas_senati.local.json en database\\seeders\\data\\
+  echo Copia cuentas_senati.local.json en database\seeders\data\
   echo El archivo se entrega por separado y esta excluido de Git por seguridad.
   goto error
 )
