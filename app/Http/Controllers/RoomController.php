@@ -10,6 +10,7 @@ use App\Models\Quiz;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -743,6 +744,7 @@ class RoomController
     {
         $room = $this->findRoom($code);
         $this->authorizeHost($room);
+        abort_if($room->mode === 'exam', 409, 'Los exámenes se abren automáticamente según el horario configurado.');
 
         DB::transaction(function () use ($room): void {
             $lockedRoom = GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
@@ -775,6 +777,7 @@ class RoomController
     {
         $room = $this->findRoom($code);
         $this->authorizeHost($room);
+        abort_if($room->mode === 'exam', 409, 'El examen no tiene revelación de respuestas durante el intento.');
 
         DB::transaction(function () use ($room): void {
             $lockedRoom = GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
@@ -789,6 +792,7 @@ class RoomController
     {
         $room = $this->findRoom($code);
         $this->authorizeHost($room);
+        abort_if($room->mode === 'exam', 409, 'El examen avanza automáticamente para cada estudiante.');
 
         DB::transaction(function () use ($room): void {
             $lockedRoom = GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
