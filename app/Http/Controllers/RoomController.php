@@ -64,6 +64,52 @@ class RoomController
             $data['grade_max'] = 20;
         }
 
+        // Cada examen debe ser un cuestionario propio del docente, nunca una plantilla compartida.
+        // Se conserva intacta la plantilla original y se copia su contenido al usuario que programa.
+        if ($data['mode'] === 'exam' && $quiz->is_template) {
+            $sourceQuiz = $quiz;
+            $quiz = DB::transaction(function () use ($sourceQuiz): Quiz {
+                $copy = Quiz::create([
+                    'user_id' => Auth::id(),
+                    'title' => str($sourceQuiz->title)->limit(140)->append(' · Examen ' . now()->format('d-m-Y H-i'))->toString(),
+                    'description' => trim(($sourceQuiz->description ?? '') . "\n\nCopia individual creada para una evaluación programada."),
+                    'time_limit_seconds' => $sourceQuiz->time_limit_seconds,
+                    'randomize_questions' => $sourceQuiz->randomize_questions,
+                    'randomize_answers' => $sourceQuiz->randomize_answers,
+                    'is_published' => true,
+                    'is_template' => false,
+                    'background_path' => $sourceQuiz->background_path,
+                ]);
+
+                foreach ($sourceQuiz->questions as $question) {
+                    $questionCopy = $copy->questions()->create([
+                        'category' => $question->category,
+                        'question_text' => $question->question_text,
+                        'question_type' => $question->question_type,
+                        'explanation' => $question->explanation,
+                        'time_limit_seconds' => $question->time_limit_seconds,
+                        'points' => $question->points,
+                        'position' => $question->position,
+                        'image_path' => $question->image_path,
+                        'audio_path' => $question->audio_path,
+                        'youtube_video_id' => $question->youtube_video_id,
+                        'youtube_start_seconds' => $question->youtube_start_seconds,
+                        'youtube_end_seconds' => $question->youtube_end_seconds,
+                    ]);
+
+                    foreach ($question->options as $option) {
+                        $questionCopy->options()->create([
+                            'option_text' => $option->option_text,
+                            'is_correct' => $option->is_correct,
+                            'position' => $option->position,
+                        ]);
+                    }
+                }
+
+                return $copy->load('questions.options');
+            });
+        }
+
         if ($data['mode'] === 'exam' && (empty($data['exam_opens_at']) || empty($data['exam_closes_at']))) {
             throw ValidationException::withMessages([
                 'exam_opens_at' => 'Define la fecha y hora de apertura del examen.',
