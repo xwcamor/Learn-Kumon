@@ -6,6 +6,7 @@ use App\Http\Controllers\ExamResultController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\RoomController;
+use App\Http\Controllers\UserManagementController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,8 @@ Route::middleware('guest')->group(function(){
 Route::middleware('auth')->group(function(){
     Route::post('/salir',[AuthController::class,'logout'])->name('logout');
     Route::get('/panel',DashboardController::class)->name('dashboard');
+    Route::get('/usuarios',[UserManagementController::class,'index'])->name('users.index');
+    Route::patch('/usuarios/{user}/perfil',[UserManagementController::class,'updateRole'])->name('users.role');
     Route::get('/examenes',[ExamResultController::class,'index'])->name('exams.index');
     Route::get('/examenes/{code}/resultados',[ExamResultController::class,'results'])->name('exams.results');
     Route::post('/examenes/{code}/programacion',[ExamResultController::class,'updateSchedule'])->name('exams.schedule');
