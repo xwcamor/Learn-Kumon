@@ -200,6 +200,7 @@ class ExamModeTest extends TestCase
             'fullscreen_exit_limit' => 3,
             'mode' => 'exam',
             'grade_max' => 20,
+            'exam_attempt_limit' => 1,
             'exam_opens_at' => $opensAt,
             'exam_closes_at' => $closesAt,
         ])->assertSessionHasNoErrors();
@@ -441,6 +442,7 @@ class ExamModeTest extends TestCase
             ->postJson(route('exams.schedule', $room->code), [
                 'exam_opens_at' => $opensAt,
                 'exam_closes_at' => $closesAt,
+                'exam_attempt_limit' => 1,
             ])
             ->assertOk()
             ->assertJsonPath('message', 'La programación del examen fue actualizada.');
@@ -618,7 +620,7 @@ class ExamModeTest extends TestCase
 
     private function makeExamRoom(string $status = 'lobby'): array
     {
-        $host = User::factory()->create();
+        $host = User::factory()->create(['role' => 'teacher']);
         $quiz = Quiz::create([
             'user_id' => $host->id,
             'title' => 'Examen de prueba',
