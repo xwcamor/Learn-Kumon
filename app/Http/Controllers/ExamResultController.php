@@ -78,6 +78,7 @@ class ExamResultController
     public function index(): View
     {
         $user = Auth::user();
+        abort_unless(in_array($user->role ?? '', ['admin', 'teacher'], true), 403);
 
         // Close expired windows even if nobody has the exam page open at that moment.
         GameRoom::query()
