@@ -178,6 +178,19 @@ class ExamModeTest extends TestCase
         ])->assertRedirect(route('rooms.show', $room->code));
 
         $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', [
+            'email' => 'nuevo.alumno@example.test',
+            'role' => 'student',
+        ]);
+    }
+
+    public function test_student_cannot_create_a_room_or_schedule_an_exam(): void
+    {
+        $student = User::factory()->create(['role' => 'student']);
+
+        $this->actingAs($student)
+            ->post(route('rooms.store'), [])
+            ->assertForbidden();
     }
 
     public function test_scheduled_exam_uses_a_teacher_owned_non_template_copy(): void
@@ -186,11 +199,13 @@ class ExamModeTest extends TestCase
         $sourceQuiz = $sourceRoom->quiz()->firstOrFail();
         $sourceQuiz->update([
             'title' => 'EXAMEN INTEGRAL — 4 CURSOS (20 PREGUNTAS, NOTA 0 A 20)',
-            'is_template' => true,
+            'is_template' => false,
+            'is_shared' => true,
+            'purpose' => 'exam',
         ]);
 
-        $opensAt = now()->format('Y-m-d\\TH:i');
-        $closesAt = now()->addHours(4)->format('Y-m-d\\TH:i');
+        $opensAt = now('America/Lima')->format('Y-m-d\\TH:i');
+        $closesAt = now('America/Lima')->addHours(4)->format('Y-m-d\\TH:i');
 
         $this->actingAs($host)->post(route('rooms.store'), [
             'quiz_id' => $sourceQuiz->id,
@@ -217,6 +232,8 @@ class ExamModeTest extends TestCase
             'user_id' => $host->id,
             'is_template' => false,
             'is_published' => true,
+            'is_shared' => false,
+            'purpose' => 'exam',
         ]);
         $this->assertSame(
             $sourceQuiz->questions()->count(),
@@ -224,7 +241,9 @@ class ExamModeTest extends TestCase
         );
         $this->assertDatabaseHas('quizzes', [
             'id' => $sourceQuiz->id,
-            'is_template' => true,
+            'is_template' => false,
+            'is_shared' => true,
+            'purpose' => 'exam',
         ]);
         $this->assertSame('exam', $scheduledRoom->mode);
         $this->assertSame(20.0, (float) $scheduledRoom->grade_max);
