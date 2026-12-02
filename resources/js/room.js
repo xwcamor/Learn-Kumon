@@ -400,6 +400,9 @@
       '<form data-exam-schedule-form class="room-exam-schedule-editor" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0">' +
       '<label>Disponible desde<input class="room-create-input" type="datetime-local" name="exam_opens_at" value="' + esc(state.exam_opens_at_input || '') + '" required></label>' +
       '<label>Disponible hasta<input class="room-create-input" type="datetime-local" name="exam_closes_at" value="' + esc(state.exam_closes_at_input || '') + '" required></label>' +
+      '<label>Intentos permitidos<select class="room-create-input" name="exam_attempt_limit">' +
+        [1, 2, 3, 4, 5].map(number => '<option value="' + number + '"' + (number === Number(state.exam_attempt_limit || 1) ? ' selected' : '') + '>' + number + (number === 1 ? ' intento' : ' intentos') + '</option>').join('') +
+      '</select></label>' +
       '<div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
       '<button class="btn btn-primary" type="submit">' + (finished ? 'Reprogramar y reabrir examen' : 'Guardar horario') + '</button>' +
       '<span class="muted" data-schedule-feedback role="status">Zona horaria: Lima, Perú.</span></div></form>';
@@ -887,7 +890,8 @@
     try {
       await post(cfg.examScheduleUrl, {
         exam_opens_at: form.elements.exam_opens_at.value,
-        exam_closes_at: form.elements.exam_closes_at.value
+        exam_closes_at: form.elements.exam_closes_at.value,
+        exam_attempt_limit: Number(form.elements.exam_attempt_limit.value)
       });
       feedback.textContent = 'Horario actualizado correctamente.';
       await refresh();
