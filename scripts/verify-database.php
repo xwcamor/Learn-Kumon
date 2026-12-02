@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 $projectRoot = dirname(__DIR__);
 $envPath = $projectRoot . DIRECTORY_SEPARATOR . '.env';
+$accountsPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'seeders' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'cuentas_senati.local.json';
 
 function envValue(string $contents, string $key, string $default = ''): string
 {
-    if (!preg_match('/^' . preg_quote($key, '/') . '=(.*)$/m', $contents, $matches)) {
+    if (! preg_match('/^' . preg_quote($key, '/') . '=(.*)$/m', $contents, $matches)) {
         return $default;
     }
 
@@ -25,17 +26,29 @@ function envValue(string $contents, string $key, string $default = ''): string
 
 function fail(string $message): never
 {
-    fwrite(STDERR, "ERROR: {$message}" . PHP_EOL);
+    fwrite(STDERR, 'ERROR: ' . $message . PHP_EOL);
     exit(1);
 }
 
-if (!is_file($envPath)) {
+if (! is_file($envPath)) {
     fail('No existe .env en la raiz del proyecto.');
 }
 
 $contents = file_get_contents($envPath);
 if ($contents === false) {
     fail('No se pudo leer .env.');
+}
+
+if (! is_file($accountsPath)) {
+    fail('Falta database/seeders/data/cuentas_senati.local.json. No se pueden verificar las cuentas solicitadas.');
+}
+
+$accounts = json_decode((string) file_get_contents($accountsPath), true, 512, JSON_THROW_ON_ERROR);
+$adminData = $accounts['admin'] ?? [];
+$students = $accounts['students'] ?? [];
+
+if (! is_array($students) || count($students) !== 20) {
+    fail('El archivo local debe incluir exactamente 20 estudiantes.');
 }
 
 $connection = strtolower(envValue($contents, 'DB_CONNECTION', 'mysql'));
@@ -49,10 +62,10 @@ $database = envValue($contents, 'DB_DATABASE', 'playlab');
 $username = envValue($contents, 'DB_USERNAME', 'root');
 $password = envValue($contents, 'DB_PASSWORD', '');
 
-if (!preg_match('/^[A-Za-z0-9_]+$/', $database)) {
+if (! preg_match('/^[A-Za-z0-9_]+$/', $database)) {
     fail('DB_DATABASE contiene caracteres no permitidos.');
 }
-if (!extension_loaded('pdo_mysql')) {
+if (! extension_loaded('pdo_mysql')) {
     fail('La extension pdo_mysql no esta habilitada en PHP.');
 }
 
@@ -74,38 +87,26 @@ try {
 echo "Conexion MySQL: OK ({$database})" . PHP_EOL;
 
 $requiredTables = [
-    'users',
-    'password_reset_tokens',
-    'sessions',
-    'cache',
-    'cache_locks',
-    'jobs',
-    'job_batches',
-    'failed_jobs',
-    'migrations',
-    'quizzes',
-    'questions',
-    'question_options',
-    'game_rooms',
-    'game_participants',
-    'game_answers',
+    'users', 'password_reset_tokens', 'sessions', 'cache', 'cache_locks',
+    'jobs', 'job_batches', 'failed_jobs', 'migrations', 'quizzes',
+    'questions', 'question_options', 'game_rooms', 'game_participants', 'game_answers',
 ];
 
 $existingTables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
 $existingLookup = array_fill_keys($existingTables, true);
 $missingTables = array_values(array_filter(
     $requiredTables,
-    static fn (string $table): bool => !isset($existingLookup[$table])
+    static fn (string $table): bool => ! isset($existingLookup[$table])
 ));
 
 if ($missingTables !== []) {
-    fail('Faltan tablas: ' . implode(', ', $missingTables) . '. Revisa si las migraciones base de Laravel estan presentes.');
+    fail('Faltan tablas: ' . implode(', ', $missingTables) . '. Revisa las migraciones.');
 }
 
 echo 'Tablas principales: ' . count($requiredTables) . '/' . count($requiredTables) . ' encontradas.' . PHP_EOL;
 
 $requiredColumns = [
-    'users' => ['role'],
+    'users' => ['role', 'student_id'],
     'quizzes' => ['background_path'],
     'questions' => ['image_path', 'audio_path', 'youtube_video_id', 'youtube_start_seconds', 'youtube_end_seconds'],
     'game_rooms' => ['lock_keyboard', 'require_fullscreen', 'fullscreen_exit_limit', 'mode', 'grade_max'],
@@ -122,30 +123,47 @@ foreach ($requiredColumns as $table => $columns) {
     foreach ($columns as $column) {
         $columnCheck->execute([$table, $column]);
         if ((int) $columnCheck->fetchColumn() !== 1) {
-            fail("Falta la columna {$table}.{$column}; hay una migracion pendiente o incompleta.");
+            fail("Falta la columna {$table}.{$column}; hay una migracion pendiente.");
         }
     }
 }
 
 echo 'Columnas de funcionalidades actuales: OK.' . PHP_EOL;
 
-$quizTitle = 'Evaluación integral de TI: Oracle Database, Algoritmos, Sistemas Operativos y Frontend';
-$quizQuery = $pdo->prepare('SELECT id FROM quizzes WHERE title = ? LIMIT 1');
-$quizQuery->execute([$quizTitle]);
-$quizId = $quizQuery->fetchColumn();
+$teacherEmail = strtolower(trim((string) ($adminData['email'] ?? '')));
+$teacherQuery = $pdo->prepare('SELECT id, role FROM users WHERE email = ? LIMIT 1');
+$teacherQuery->execute([$teacherEmail]);
+$teacher = $teacherQuery->fetch();
 
-if (!$quizId) {
-    fail('No se encontro el cuestionario inicial de los cuatro cursos. Comprueba que DatabaseSeeder ejecute KahootDemoSeeder.');
+if (! $teacher || $teacher['role'] !== 'admin') {
+    fail('No se encontro la cuenta administradora configurada o no tiene rol admin.');
 }
 
-$questionQuery = $pdo->prepare('SELECT COUNT(*) FROM questions WHERE quiz_id = ?');
-$questionQuery->execute([(int) $quizId]);
-$questionCount = (int) $questionQuery->fetchColumn();
+$studentQuery = $pdo->prepare('SELECT student_id FROM users WHERE email = ? LIMIT 1');
+foreach ($students as $index => $student) {
+    $email = strtolower(trim((string) ($student['email'] ?? '')));
+    $studentId = (string) ($student['student_id'] ?? '');
+    $studentQuery->execute([$email]);
+    $storedId = $studentQuery->fetchColumn();
 
-if ($questionCount !== 20) {
-    fail("El cuestionario integral tiene {$questionCount} preguntas; se esperaban 20.");
+    if ($storedId === false || (string) $storedId !== $studentId) {
+        fail('No se encontro la cuenta ' . ($index + 1) . ' o su ID no coincide con el archivo local.');
+    }
 }
 
+echo 'Cuentas SENATI: 1 administradora y 20 estudiantes verificadas.' . PHP_EOL;
+
+$quizTitles = [
+    'ORACLE DATABASE — 20 PREGUNTAS',
+    'ALGORITMOS — 20 PREGUNTAS',
+    'SISTEMAS OPERATIVOS — 20 PREGUNTAS',
+    'FRONTEND DEVELOPER WEB — 20 PREGUNTAS',
+    'EVALUACIÓN FINAL INTEGRAL — 4 CURSOS (20 PREGUNTAS)',
+    'EXAMEN INTEGRAL — 4 CURSOS (20 PREGUNTAS, NOTA 0 A 20)',
+];
+
+$quizLookup = $pdo->prepare('SELECT id FROM quizzes WHERE user_id = ? AND title = ? LIMIT 1');
+$questionCountQuery = $pdo->prepare('SELECT COUNT(*) FROM questions WHERE quiz_id = ?');
 $invalidQuery = $pdo->prepare(
     'SELECT COUNT(*)
      FROM questions q
@@ -156,17 +174,74 @@ $invalidQuery = $pdo->prepare(
            (SELECT COUNT(*) FROM question_options o WHERE o.question_id = q.id AND o.is_correct = 1) <> 1
        )'
 );
-$invalidQuery->execute([(int) $quizId]);
-$invalidQuestions = (int) $invalidQuery->fetchColumn();
 
-if ($invalidQuestions > 0) {
-    fail("Hay {$invalidQuestions} preguntas del cuestionario integral sin seis alternativas o sin una unica respuesta correcta.");
+$quizIds = [];
+foreach ($quizTitles as $title) {
+    $quizLookup->execute([(int) $teacher['id'], $title]);
+    $quizId = $quizLookup->fetchColumn();
+
+    if (! $quizId) {
+        fail('No se encontro el cuestionario: ' . $title);
+    }
+
+    $questionCountQuery->execute([(int) $quizId]);
+    $count = (int) $questionCountQuery->fetchColumn();
+    if ($count !== 20) {
+        fail($title . ' tiene ' . $count . ' preguntas; se esperaban 20.');
+    }
+
+    $invalidQuery->execute([(int) $quizId]);
+    $invalidQuestions = (int) $invalidQuery->fetchColumn();
+    if ($invalidQuestions > 0) {
+        fail($title . ' contiene preguntas sin seis alternativas o sin una unica respuesta correcta.');
+    }
+
+    $quizIds[$title] = (int) $quizId;
+    echo $title . ': 20 preguntas y seis alternativas por pregunta.' . PHP_EOL;
 }
 
-$quizCount = (int) $pdo->query('SELECT COUNT(*) FROM quizzes')->fetchColumn();
-$allQuestions = (int) $pdo->query('SELECT COUNT(*) FROM questions')->fetchColumn();
-$userCount = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
+$categoryCounts = $pdo->prepare(
+    'SELECT q.category, COUNT(*) AS total
+     FROM questions q
+     WHERE q.quiz_id = ?
+     GROUP BY q.category'
+);
+$categoryCounts->execute([$quizIds[$quizTitles[4]]]);
+$categories = [];
+foreach ($categoryCounts->fetchAll() as $row) {
+    $categories[$row['category']] = (int) $row['total'];
+}
 
-echo "Cuestionario integral: {$questionCount}/20 preguntas, seis alternativas y una respuesta correcta por pregunta." . PHP_EOL;
-echo "Datos actuales: {$userCount} usuario(s), {$quizCount} cuestionario(s), {$allQuestions} pregunta(s)." . PHP_EOL;
+$expectedCategories = [
+    'Oracle Database' => 5,
+    'Algoritmos' => 5,
+    'Sistemas Operativos' => 5,
+    'Frontend Developer Web' => 5,
+];
+
+foreach ($expectedCategories as $category => $expected) {
+    if (($categories[$category] ?? 0) !== $expected) {
+        fail('La evaluación final debe contener cinco preguntas de ' . $category . '.');
+    }
+}
+
+$questionsByPosition = static function (PDO $pdo, int $quizId): array {
+    $statement = $pdo->prepare('SELECT question_text FROM questions WHERE quiz_id = ? ORDER BY position ASC');
+    $statement->execute([$quizId]);
+    return $statement->fetchAll(PDO::FETCH_COLUMN);
+};
+
+$finalQuestions = $questionsByPosition($pdo, $quizIds[$quizTitles[4]]);
+$examQuestions = $questionsByPosition($pdo, $quizIds[$quizTitles[5]]);
+
+if ($finalQuestions !== $examQuestions) {
+    fail('El cuestionario final y el examen deben contener exactamente las mismas 20 preguntas y en el mismo orden.');
+}
+
+$quizCount = (int) $pdo->query('SELECT COUNT(*) FROM quizzes WHERE is_published = 1')->fetchColumn();
+$userCount = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
+$allQuestions = (int) $pdo->query('SELECT COUNT(*) FROM questions')->fetchColumn();
+
+echo 'Evaluación final y examen: las mismas 20 preguntas (cinco por curso).' . PHP_EOL;
+echo "Datos actuales: {$userCount} usuario(s), {$quizCount} cuestionario(s) publicados, {$allQuestions} pregunta(s)." . PHP_EOL;
 echo 'VERIFICACION FINAL: CORRECTA.' . PHP_EOL;
