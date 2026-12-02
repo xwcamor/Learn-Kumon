@@ -108,11 +108,21 @@
     }
   }
 
-  function renderDisqualified(message) {
+  function renderDisqualified(message, retryData = null) {
     fullscreenGateVisible = false;
     disqualified = true;
     clearTimeout(poller);
     clearInterval(timer);
+    const retryForm = isExam && !host && retryData?.can_retry
+      ? '<p class="notice notice-info">Has usado ' + Number(retryData.attempts_used || 0) + ' de ' +
+        Number(retryData.attempt_limit || 1) + ' intentos. Puedes volver a rendir y conservar tu mejor nota.</p>' +
+        '<form method="POST" action="' + esc(cfg.joinUrl) + '" style="margin:18px 0">' +
+        '<input type="hidden" name="_token" value="' + esc(csrf) + '">' +
+        '<input type="hidden" name="code" value="' + esc(retryData.code || cfg.roomCode) + '">' +
+        '<input type="hidden" name="display_name" value="' + esc(retryData.display_name || '') + '">' +
+        '<input type="hidden" name="avatar" value="🎓">' +
+        '<button class="btn btn-primary btn-lg" type="submit">Iniciar siguiente intento</button></form>'
+      : '';
     stage.innerHTML = '<section class="room-control-screen room-disqualified-screen">' +
       '<div class="room-control-symbol">⛔</div>' +
       '<span class="eyebrow">INTENTO ANULADO</span>' +
@@ -120,6 +130,7 @@
       '<p>' + esc(message || 'Tu intento fue anulado por salir de la pantalla completa demasiadas veces.') + '</p>' +
       '<div class="room-exit-counter">Salidas registradas: <strong>' +
       fullscreenExitCount + ' / ' + fullscreenExitLimit + '</strong></div>' +
+      retryForm +
       (isExam && host ? '<a class="btn btn-primary" href="' + esc(cfg.examResultsUrl) + '">Ver notas y resultados</a>' : '') +
       '<a class="btn btn-outline" href="/">Volver al inicio</a></section>';
   }
@@ -777,7 +788,7 @@
         if (response.status === 403 && next.disqualified) {
           fullscreenExitCount = Number(next.exit_count || fullscreenExitCount);
           fullscreenExitLimit = Number(next.exit_limit || fullscreenExitLimit);
-          renderDisqualified(next.message);
+          renderDisqualified(next.message, next);
           return;
         }
         throw new Error(next.message || 'No se pudo sincronizar la sala.');
