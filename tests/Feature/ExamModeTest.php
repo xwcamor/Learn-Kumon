@@ -564,8 +564,8 @@ class ExamModeTest extends TestCase
         $this->assertSame($room->code, $updatedRoom->code);
         $this->assertSame('running', $updatedRoom->status);
         $this->assertSame(1, $updatedRoom->participants()->count());
-        $expectedOpenUtc = \\Illuminate\\Support\\Carbon::parse($opensAt, 'America/Lima')->utc();
-        $expectedCloseUtc = \\Illuminate\\Support\\Carbon::parse($closesAt, 'America/Lima')->utc();
+        $expectedOpenUtc = Carbon::parse($opensAt, 'America/Lima')->utc();
+        $expectedCloseUtc = Carbon::parse($closesAt, 'America/Lima')->utc();
         $this->assertTrue($updatedRoom->exam_opens_at->equalTo($expectedOpenUtc));
         $this->assertTrue($updatedRoom->exam_closes_at->equalTo($expectedCloseUtc));
     }
