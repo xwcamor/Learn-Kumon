@@ -45,3 +45,46 @@ import '../css/dashboard-redesign.css';
 
     elements.forEach((element) => observer.observe(element));
 })();
+
+// Dropdown navigation: close on outside click, Escape, navigation, or when
+// another dropdown opens. Native <details> continues to handle its own toggle.
+(() => {
+    const dropdowns = [...document.querySelectorAll('.nav-dropdown, .account-dropdown')];
+    if (!dropdowns.length) return;
+
+    const closeOtherDropdowns = (current) => {
+        dropdowns.forEach((dropdown) => {
+            if (dropdown !== current && dropdown.open) dropdown.open = false;
+        });
+    };
+
+    dropdowns.forEach((dropdown) => {
+        dropdown.addEventListener('toggle', () => {
+            if (dropdown.open) closeOtherDropdowns(dropdown);
+        });
+
+        dropdown.addEventListener('click', (event) => {
+            if (event.target.closest('.nav-dropdown-menu a, .account-dropdown-menu a')) {
+                dropdown.open = false;
+            }
+        });
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+        if (!(event.target instanceof Element)) return;
+
+        dropdowns.forEach((dropdown) => {
+            if (dropdown.open && !dropdown.contains(event.target)) {
+                dropdown.open = false;
+            }
+        });
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+
+        const activeDropdown = dropdowns.find((dropdown) => dropdown.open);
+        dropdowns.forEach((dropdown) => { dropdown.open = false; });
+        activeDropdown?.querySelector(':scope > summary')?.focus();
+    });
+})();
