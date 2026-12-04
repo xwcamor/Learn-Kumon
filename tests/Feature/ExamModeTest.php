@@ -39,6 +39,97 @@ class ExamModeTest extends TestCase
         ]);
     }
 
+    public function test_exam_creation_normalizes_and_saves_the_authorized_email_list(): void
+    {
+        [$teacher, $existingRoom] = $this->makeExamRoom('lobby');
+        $quiz = $existingRoom->quiz()->firstOrFail();
+        $opensAt = now('America/Lima')->addMinutes(5)->format('Y-m-d\\TH:i');
+        $closesAt = now('America/Lima')->addHours(4)->format('Y-m-d\\TH:i');
+
+        $this->actingAs($teacher)->post(route('rooms.store'), [
+            'quiz_id' => $quiz->id,
+            'title' => 'Examen con lista de invitados',
+            'visibility' => 'private',
+            'max_players' => 50,
+            'fullscreen_exit_limit' => 3,
+            'mode' => 'exam',
+            'grade_max' => 20,
+            'exam_attempt_limit' => 2,
+            'exam_opens_at' => $opensAt,
+            'exam_closes_at' => $closesAt,
+            'allowed_emails' => "Alumno1@Example.test, alumno2@example.test\nALUMNO1@example.test",
+        ])->assertSessionHasNoErrors();
+
+        $createdRoom = GameRoom::query()
+            ->where('host_id', $teacher->id)
+            ->where('title', 'Examen con lista de invitados')
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertDatabaseHas('exam_invitations', [
+            'game_room_id' => $createdRoom->id,
+            'invited_by' => $teacher->id,
+            'email' => 'alumno1@example.test',
+        ]);
+        $this->assertDatabaseHas('exam_invitations', [
+            'game_room_id' => $createdRoom->id,
+            'invited_by' => $teacher->id,
+            'email' => 'alumno2@example.test',
+        ]);
+        $this->assertSame(2, $createdRoom->examInvitations()->count());
+    }
+
+    public function test_exam_link_denies_a_logged_in_student_whose_email_is_not_invited(): void
+    {
+        [$teacher, $room] = $this->makeExamRoom('lobby');
+        $room->examInvitations()->create([
+            'invited_by' => $teacher->id,
+            'email' => 'authorized@example.test',
+        ]);
+        $student = User::factory()->create(['email' => 'not-authorized@example.test']);
+
+        $this->actingAs($student)
+            ->get(route('rooms.show', $room->code))
+            ->assertOk()
+            ->assertSee('Este examen es por invitación')
+            ->assertDontSee('Comenzar examen');
+
+        $this->actingAs($student)
+            ->from(route('rooms.show', $room->code))
+            ->post(route('rooms.join'), [
+                'code' => $room->code,
+                'display_name' => $student->name,
+                'avatar' => '🎓',
+            ])
+            ->assertRedirect(route('rooms.show', $room->code))
+            ->assertSessionHasErrors('email');
+
+        $this->assertSame(0, $room->participants()->count());
+    }
+
+    public function test_exam_link_allows_an_invited_student_after_signing_in_with_the_matching_email(): void
+    {
+        [$teacher, $room] = $this->makeExamRoom('lobby');
+        $room->examInvitations()->create([
+            'invited_by' => $teacher->id,
+            'email' => 'authorized@example.test',
+        ]);
+        $student = User::factory()->create(['email' => 'authorized@example.test']);
+
+        $this->actingAs($student)
+            ->post(route('rooms.join'), [
+                'code' => $room->code,
+                'display_name' => $student->name,
+                'avatar' => '🎓',
+            ])
+            ->assertRedirect(route('rooms.show', $room->code));
+
+        $this->assertDatabaseHas('game_participants', [
+            'game_room_id' => $room->id,
+            'user_id' => $student->id,
+        ]);
+    }
+
     public function test_exam_answer_does_not_use_game_points_or_speed_bonus(): void
     {
         [$host, $room, $question, $correctOption] = $this->makeExamRoom('running');
