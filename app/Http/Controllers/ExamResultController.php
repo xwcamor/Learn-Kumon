@@ -255,6 +255,15 @@ class ExamResultController
         $room = $this->closeIfExpired($this->room($code));
         $results = $this->rows($room);
         $filename = 'notas-' . Str::slug($room->title) . '-' . $room->code . '.csv';
+        AuditTrail::record(
+            'exam.results.exported',
+            'exam',
+            (int) $room->id,
+            $room->title . ' (' . $room->code . ')',
+            'El docente exportó las calificaciones del examen.',
+            null,
+            ['result_count' => count($results)]
+        );
 
         return response()->streamDownload(function () use ($results): void {
             $output = fopen('php://output', 'w');
@@ -325,6 +334,16 @@ class ExamResultController
                 $failed++;
             }
         }
+
+        AuditTrail::record(
+            'exam.grades.emailed',
+            'exam',
+            (int) $room->id,
+            $room->title . ' (' . $room->code . ')',
+            'Se procesó el envío de calificaciones por correo.',
+            null,
+            ['sent' => $sent, 'skipped' => $skipped, 'failed' => $failed]
+        );
 
         return back()->with('success', "Notas enviadas: {$sent}. Sin correo registrado: {$skipped}. Fallidas: {$failed}.");
     }
