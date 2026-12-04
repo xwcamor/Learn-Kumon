@@ -23,7 +23,7 @@
                     <div class="quiz-card-icon">▤</div>
                     <div class="quiz-card-main">
                         <h3>{{ $quiz->title }}</h3>
-                        <p>Archivado: {{ $quiz->archived_at?->format('d/m/Y H:i') }} · {{ $quiz->questions()->count() }} preguntas</p>
+                        <p>Archivado: {{ $quiz->archived_at?->copy()->timezone($timezone)->format('d/m/Y H:i') }} · {{ $quiz->questions()->count() }} preguntas</p>
                     </div>
                     <form method="POST" action="{{ route('archive.quiz.restore', $quiz) }}">
                         @csrf
@@ -44,7 +44,7 @@
                     <div class="quiz-card-icon">{{ $room->mode === 'exam' ? '📝' : '🎮' }}</div>
                     <div class="quiz-card-main">
                         <h3>{{ $room->title }}</h3>
-                        <p>{{ $room->mode === 'exam' ? 'Examen' : 'Partida' }} · Código {{ $room->code }} · {{ $room->participants_count }} participantes · Archivado {{ $room->archived_at?->format('d/m/Y H:i') }}</p>
+                        <p>{{ $room->mode === 'exam' ? 'Examen' : 'Partida' }} · Código {{ $room->code }} · {{ $room->participants_count }} participantes · Archivado {{ $room->archived_at?->copy()->timezone($timezone)->format('d/m/Y H:i') }}</p>
                     </div>
                     <form method="POST" action="{{ route('archive.room.restore', $room->code) }}">
                         @csrf
