@@ -45,6 +45,12 @@
                 @endunless
             @endif
 
+            @if ($room->mode === 'exam' && $invitationOnly && ! $emailAllowed)
+                <p class="notice notice-warning">
+                    Este examen es por invitación. La cuenta con la que has iniciado sesión no está en la lista autorizada.
+                    Cierra sesión e ingresa con el correo que el docente registró, o solicita que agregue tu dirección.
+                </p>
+            @else
             <form method="POST" action="{{ route('rooms.join') }}" class="room-join-form">
                 @csrf
                 <input type="hidden" name="code" value="{{ $room->code }}">
@@ -69,9 +75,11 @@
                     @error('password') <span class="field-error">{{ $message }}</span> @enderror
                 @endif
 
+                @error('email') <span class="field-error">{{ $message }}</span> @enderror
                 @error('code') <span class="field-error">{{ $message }}</span> @enderror
                 <button class="btn btn-primary btn-block btn-lg" type="submit" @if($room->mode === 'exam' && ! $examAvailable) disabled @endif>{{ $room->mode === 'exam' ? 'Comenzar examen' : 'Entrar a la sala' }} <span>→</span></button>
             </form>
+            @endif
 
             <p class="room-join-footnote">{{ $room->mode === 'exam' ? 'El examen requiere una cuenta. Tu nombre y correo se usarán para registrar y enviar tu calificación.' : 'Al ingresar, tu nombre y avatar serán visibles para el anfitrión y los demás participantes.' }}</p>
         </div>
