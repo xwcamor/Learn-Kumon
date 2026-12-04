@@ -12,12 +12,12 @@ return new class extends Migration {
         });
 
         Schema::table('quizzes', function (Blueprint $table) {
-            $table->timestamp('archived_at')->nullable()->after('is_shared');
+            $table->dateTime('archived_at')->nullable()->after('is_shared');
             $table->index('archived_at');
         });
 
         Schema::table('game_rooms', function (Blueprint $table) {
-            $table->timestamp('archived_at')->nullable()->after('exam_closes_at');
+            $table->dateTime('archived_at')->nullable()->after('exam_closes_at');
             $table->index(['mode', 'archived_at']);
         });
 
@@ -33,7 +33,7 @@ return new class extends Migration {
             $table->json('metadata')->nullable();
             $table->string('ip_address', 45)->nullable();
             $table->text('user_agent')->nullable();
-            $table->timestamp('created_at')->useCurrent();
+            $table->dateTime('created_at')->useCurrent();
             $table->index(['subject_type', 'subject_id']);
             $table->index(['actor_user_id', 'created_at']);
             $table->index(['action', 'created_at']);
