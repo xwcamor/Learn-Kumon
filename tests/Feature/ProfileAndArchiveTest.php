@@ -14,10 +14,8 @@ class ProfileAndArchiveTest extends TestCase
 
     public function test_user_can_update_name_and_personal_timezone_without_changing_official_exam_timezone(): void
     {
-        $user = User::factory()->create([
-            'name' => 'Nombre anterior',
-            'timezone' => 'America/Lima',
-        ]);
+        $user = User::factory()->create(['name' => 'Nombre anterior']);
+        DB::table('users')->where('id', $user->id)->update(['timezone' => 'America/Lima']);
 
         $this->actingAs($user)
             ->put(route('profile.update'), [
@@ -75,6 +73,67 @@ class ProfileAndArchiveTest extends TestCase
 
         $this->assertNull($quiz->fresh()->archived_at);
         $this->assertSame(2, DB::table('audit_logs')->where('subject_type', 'quiz')->where('subject_id', $quiz->id)->count());
+    }
+
+    public function test_archiving_a_room_finishes_it_and_preserves_the_room_for_restoration(): void
+    {
+        $owner = User::factory()->create(['role' => 'teacher']);
+        $quiz = Quiz::create([
+            'user_id' => $owner->id,
+            'title' => 'Banco para sala de archivo',
+            'description' => 'Prueba de conservación.',
+            'time_limit_seconds' => 20,
+            'randomize_questions' => false,
+            'randomize_answers' => false,
+            'is_published' => true,
+            'is_template' => false,
+            'purpose' => 'quiz',
+            'is_shared' => false,
+        ]);
+
+        $code = strtoupper(\\Illuminate\\Support\\Str::random(6));
+        $room = \\App\\Models\\GameRoom::create([
+            'quiz_id' => $quiz->id,
+            'host_id' => $owner->id,
+            'title' => 'Sala para archivar',
+            'code' => $code,
+            'visibility' => 'private',
+            'max_players' => 50,
+            'lock_keyboard' => false,
+            'require_fullscreen' => false,
+            'fullscreen_exit_limit' => 3,
+            'mode' => 'game',
+            'grade_max' => 20,
+            'status' => 'running',
+            'question_phase' => 'question',
+            'current_question_index' => 0,
+            'question_order' => [],
+            'option_orders' => [],
+        ]);
+
+        $this->actingAs($owner)
+            ->post(route('archive.room', $room->code), [
+                'reason' => 'La actividad terminó y se retira de las listas activas.',
+            ])
+            ->assertRedirect();
+
+        $archived = $room->fresh();
+        $this->assertNotNull($archived->archived_at);
+        $this->assertSame('finished', $archived->status);
+        $this->assertDatabaseHas('audit_logs', [
+            'actor_user_id' => $owner->id,
+            'action' => 'room.archived',
+            'subject_id' => $room->id,
+            'reason' => 'La actividad terminó y se retira de las listas activas.',
+        ]);
+
+        $this->actingAs($owner)
+            ->post(route('archive.room.restore', $room->code))
+            ->assertRedirect();
+
+        $restored = $room->fresh();
+        $this->assertNull($restored->archived_at);
+        $this->assertSame('finished', $restored->status);
     }
 
     public function test_admin_can_view_all_audit_entries_but_students_only_see_their_own_actions(): void
