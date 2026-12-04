@@ -102,7 +102,8 @@ body.lk-authenticated {
 .lk-art-float strong, .lk-art-float small { display: block; white-space: nowrap; }
 .lk-art-float strong { font-size: 9px; }
 .lk-art-float small { margin-top: 2px; color: #8d87a6; font-size: 8px; }
-.lk-welcome-actions { position: absolute; right: 30px; top: 24px; display: flex; gap: 8px; z-index: 4; }
+.lk-welcome-actions { position: relative; inset: auto; display: flex; flex: 0 0 168px; flex-direction: column; align-self: flex-end; gap: 8px; z-index: 4; margin-bottom: 3px; }
+.lk-welcome-actions .lk-button { width: 100%; }
 .lk-button {
     min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 13px;
     padding: 9px 14px; border-radius: 11px; font-size: 10px; font-weight: 850;
