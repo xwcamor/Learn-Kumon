@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Papelera | Learn Fun')
+@section('title', 'Papelera | Learn Kumon')
 
 @section('content')
 <div class="workspace-page">

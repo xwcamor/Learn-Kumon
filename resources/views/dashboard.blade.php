@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Panel | Learn Fun')
+@section('title', 'Panel | Learn Kumon')
 @section('content')
 <div class="workspace-page">
     <header class="workspace-heading">
