@@ -173,11 +173,17 @@
                             </div>
                             <div class="workspace-question-actions">
                                 <a href="{{ route('questions.edit', $question) }}" class="btn btn-secondary btn-xs">Editar</a>
-                                <form method="POST" action="{{ route('questions.destroy', $question) }}" onsubmit="return confirm('¿Eliminar esta pregunta?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-danger-soft btn-xs" type="submit">Eliminar</button>
-                                </form>
+                                <details class="archive-details">
+                                    <summary class="btn btn-danger-soft btn-xs">Eliminar</summary>
+                                    <form method="POST" action="{{ route('questions.destroy', $question) }}" class="archive-form">
+                                        @csrf
+                                        @method('DELETE')
+                                        <label>Motivo de eliminación
+                                            <textarea name="reason" rows="2" minlength="5" maxlength="1000" placeholder="Indica por qué se elimina esta pregunta..." required></textarea>
+                                        </label>
+                                        <button class="btn btn-danger-ghost btn-sm" type="submit">Confirmar eliminación</button>
+                                    </form>
+                                </details>
                             </div>
                         </article>
                     @empty
