@@ -7,6 +7,7 @@ use App\Models\GameParticipant;
 use App\Models\GameRoom;
 use App\Models\Question;
 use App\Models\Quiz;
+use App\Support\AuditTrail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,8 +24,24 @@ class RoomController
 {
     public function index(): View
     {
-        $rooms=GameRoom::with(['quiz','host'])->withCount('participants')->where('mode', 'game')->where('visibility','public')->where('status','lobby')->latest()->limit(30)->get();
+        $rooms=GameRoom::with(['quiz','host'])->withCount('participants')->whereNull('archived_at')->where('mode', 'game')->where('visibility','public')->where('status','lobby')->latest()->limit(30)->get();
         return view('rooms.index',compact('rooms'));
+    }
+
+    public function manage(): View
+    {
+        $user = Auth::user();
+        abort_unless(in_array($user->role ?? '', ['admin', 'teacher'], true), 403);
+
+        $rooms = GameRoom::query()
+            ->with('quiz')
+            ->withCount('participants')
+            ->whereNull('archived_at')
+            ->when(($user->role ?? '') !== 'admin', fn ($query) => $query->where('host_id', $user->id))
+            ->latest()
+            ->paginate(20);
+
+        return view('rooms.manage', compact('rooms'));
     }
 
     public function create(): View
@@ -34,6 +51,7 @@ class RoomController
 
         $quizzes = Quiz::query()
             ->where('is_published', true)
+            ->whereNull('archived_at')
             ->where('is_template', false)
             ->where(fn ($query) => $query->where('user_id', $user->id)->orWhere('is_shared', true))
             ->withCount('questions')
@@ -218,6 +236,24 @@ class RoomController
 
             return $room;
         });
+        AuditTrail::record(
+            $room->mode === 'exam' ? 'exam.created' : 'room.created',
+            $room->mode === 'exam' ? 'exam' : 'room',
+            (int) $room->id,
+            $room->title . ' (' . $room->code . ')',
+            $room->mode === 'exam'
+                ? 'Examen creado con horario, intentos e invitaciones configuradas.'
+                : 'Sala de juego creada.',
+            null,
+            [
+                'code' => $room->code,
+                'quiz_id' => $quiz->id,
+                'mode' => $room->mode,
+                'exam_attempt_limit' => $room->exam_attempt_limit,
+                'allowed_email_count' => count($allowedEmails),
+            ]
+        );
+
         return redirect()->route('rooms.show',$room->code)->with('success','Sala creada. Comparte el código con tus participantes.');
     }
 
@@ -1363,7 +1399,7 @@ class RoomController
             ->exists();
     }
 
-    private function findRoom(string $code): GameRoom { return GameRoom::with('quiz')->where('code',Str::upper($code))->firstOrFail(); }
+    private function findRoom(string $code): GameRoom { return GameRoom::with('quiz')->whereNull('archived_at')->where('code',Str::upper($code))->firstOrFail(); }
     private function isHost(GameRoom $room): bool
     {
         if (! Auth::check()) {
