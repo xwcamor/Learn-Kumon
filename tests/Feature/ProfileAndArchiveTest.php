@@ -93,8 +93,8 @@ class ProfileAndArchiveTest extends TestCase
             'is_shared' => false,
         ]);
 
-        $code = strtoupper(\\Illuminate\\Support\\Str::random(6));
-        $room = \\App\\Models\\GameRoom::create([
+        $code = strtoupper(Str::random(6));
+        $room = GameRoom::create([
             'quiz_id' => $quiz->id,
             'host_id' => $owner->id,
             'title' => 'Sala para archivar',
