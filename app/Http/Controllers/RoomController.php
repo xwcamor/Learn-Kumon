@@ -41,7 +41,8 @@ class RoomController
             ->latest()
             ->paginate(20);
 
-        return view('rooms.manage', compact('rooms'));
+        $timezone = $user->timezone ?: 'America/Lima';
+        return view('rooms.manage', compact('rooms', 'timezone'));
     }
 
     public function create(): View
