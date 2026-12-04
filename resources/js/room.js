@@ -406,6 +406,14 @@
         ).join('') + '</tbody></table></div>'
       : '<p class="muted">Todavía no hay alumnos inscritos. Los estudiantes podrán comenzar cuando se abra el horario.</p>';
 
+    const invitationSummary = state.invitation_only
+      ? '<div class="room-summary-line"><span>Acceso por invitación</span><strong>' + (state.allowed_emails || []).length + ' correos autorizados</strong></div>' +
+        '<details class="room-invitation-list" style="margin:12px 0"><summary>Ver correos autorizados</summary><ul>' +
+        (state.allowed_emails || []).map(email => '<li>' + esc(email) + '</li>').join('') +
+        '</ul></details>'
+      : '<div class="room-summary-line"><span>Acceso por invitación</span><strong>Sin restricción por correo</strong></div>' +
+        '<p class="muted">Cualquier usuario con cuenta podrá ingresar con el enlace dentro del horario.</p>';
+
     const scheduleEditor =
       (finished ? '<p class="notice notice-warning">El examen figura como cerrado. Guarda un nuevo horario futuro para reabrirlo sin borrar intentos ni respuestas entregadas.</p>' : '') +
       '<form data-exam-schedule-form class="room-exam-schedule-editor" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0">' +
@@ -432,6 +440,7 @@
       '<div class="workspace-metric"><div><strong>' + Number(state.total_questions || 0) + '</strong><small>Preguntas</small></div></div></div>' +
       '<div class="room-summary-line"><span>Disponible desde</span><strong>' + esc(opens) + '</strong></div>' +
       '<div class="room-summary-line"><span>Disponible hasta</span><strong>' + esc(closes) + '</strong></div>' +
+      invitationSummary +
       '<p class="notice ' + (finished ? 'notice-warning' : (available ? 'notice-info' : 'notice-warning')) + '">' +
       (finished ? 'El examen está cerrado. Ya puedes revisar y exportar las calificaciones.' :
         (available ? 'El examen está abierto. Los alumnos pueden ingresar con su cuenta.' :
