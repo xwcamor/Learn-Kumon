@@ -16,7 +16,7 @@ class ExamResultController
 {
     private function room(string $code): GameRoom
     {
-        $room = GameRoom::with('quiz')->where('code', Str::upper($code))->firstOrFail();
+        $room = GameRoom::with('quiz')->whereNull('archived_at')->where('code', Str::upper($code))->firstOrFail();
         abort_unless($room->mode === 'exam', 404);
         $role = Auth::user()->role ?? '';
         abort_unless(
@@ -137,6 +137,7 @@ class ExamResultController
 
         // Close expired windows even if nobody has the exam page open at that moment.
         GameRoom::query()
+            ->whereNull('archived_at')
             ->where('mode', 'exam')
             ->when(($user->role ?? '') !== 'admin', fn ($builder) => $builder->where('host_id', $user->id))
             ->where('status', '!=', 'finished')
@@ -204,6 +205,20 @@ class ExamResultController
             'exam_closes_at' => $closesAt,
             'exam_attempt_limit' => (int) $data['exam_attempt_limit'],
         ])->save();
+
+        AuditTrail::record(
+            'exam.schedule.updated',
+            'exam',
+            (int) $room->id,
+            $room->title . ' (' . $room->code . ')',
+            'Se actualizaron las fechas de disponibilidad y el número de intentos.',
+            null,
+            [
+                'opens_at_utc' => $opensAt->toIso8601String(),
+                'closes_at_utc' => $closesAt->toIso8601String(),
+                'attempt_limit' => (int) $data['exam_attempt_limit'],
+            ]
+        );
 
         // Reprogramar con una fecha de cierre futura permite recuperar una sala
         // que se cerró anticipadamente por el desfase de zona horaria.
