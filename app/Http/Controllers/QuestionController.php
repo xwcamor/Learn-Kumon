@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Question;
 use App\Models\Quiz;
+use App\Support\AuditTrail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,6 +40,15 @@ class QuestionController
             ]);
         }
         $this->syncExamRoomQuestionOrders($quiz);
+        AuditTrail::record(
+            'question.created',
+            'question',
+            (int) $question->id,
+            $question->question_text,
+            'Se agregó una pregunta al cuestionario.',
+            null,
+            ['quiz_id' => $quiz->id, 'quiz_title' => $quiz->title]
+        );
         return redirect()->route('quizzes.edit',$quiz)->with('success','Pregunta agregada.');
     }
 
@@ -52,6 +62,7 @@ class QuestionController
     public function update(Request $request, Question $question): RedirectResponse
     {
         $this->authorizeQuiz($question->quiz);
+        $beforeText = $question->question_text;
         $data=$this->validateQuestion($request);
         $question->update([
             'category'=>$data['category'] ?? 'General','question_text'=>$data['question_text'],
@@ -70,17 +81,42 @@ class QuestionController
         // Apply image/audio uploads and removals on edits as well as on creation.
         $this->saveQuestionMedia($request, $question);
         $this->syncExamRoomQuestionOrders($question->quiz);
+        AuditTrail::record(
+            'question.updated',
+            'question',
+            (int) $question->id,
+            $question->question_text,
+            'Se actualizó el contenido de una pregunta.',
+            null,
+            ['quiz_id' => $question->quiz->id, 'quiz_title' => $question->quiz->title, 'before' => $beforeText]
+        );
 
         return redirect()->route('quizzes.edit',$question->quiz)->with('success','Pregunta actualizada.');
     }
 
-    public function destroy(Question $question): RedirectResponse
+    public function destroy(Request $request, Question $question): RedirectResponse
     {
         $this->authorizeQuiz($question->quiz);
-        $quiz=$question->quiz;
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'min:5', 'max:1000'],
+        ]);
+        $quiz = $question->quiz;
+        $questionName = $question->question_text;
+        $questionId = (int) $question->id;
         $question->delete();
         $this->syncExamRoomQuestionOrders($quiz);
-        return back()->with('success','Pregunta eliminada.');
+
+        AuditTrail::record(
+            'question.deleted',
+            'question',
+            $questionId,
+            $questionName,
+            'Se eliminó una pregunta del cuestionario.',
+            $data['reason'],
+            ['quiz_id' => $quiz->id, 'quiz_title' => $quiz->title]
+        );
+
+        return back()->with('success','Pregunta eliminada. La acción quedó registrada en auditoría.');
     }
 
     public function importAi(Request $request, Quiz $quiz): RedirectResponse
@@ -336,10 +372,11 @@ class QuestionController
     private function authorizeQuiz(Quiz $quiz): void
     {
         abort_unless($quiz->user_id===Auth::id() || (Auth::user()->role ?? '')==='admin',403);
+        abort_if($quiz->archived_at, 409, 'El cuestionario está archivado. Restáuralo desde Papelera para editar sus preguntas.');
         abort_if(
-            $quiz->rooms()->where('mode', 'exam')->whereHas('answers')->exists(),
+            $quiz->rooms()->whereHas('answers')->exists(),
             409,
-            'El banco de preguntas está protegido porque un alumno ya respondió. No se puede modificar sin poner en riesgo los intentos registrados.'
+            'El banco de preguntas está protegido porque ya existen respuestas registradas en una sala. No se puede modificar sin poner en riesgo el historial.'
         );
     }
 
