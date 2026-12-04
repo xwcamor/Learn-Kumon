@@ -89,7 +89,7 @@ echo "Conexion MySQL: OK ({$database})" . PHP_EOL;
 $requiredTables = [
     'users', 'password_reset_tokens', 'sessions', 'cache', 'cache_locks',
     'jobs', 'job_batches', 'failed_jobs', 'migrations', 'quizzes',
-    'questions', 'question_options', 'game_rooms', 'game_participants', 'game_answers',
+    'questions', 'question_options', 'game_rooms', 'game_participants', 'game_answers', 'exam_invitations',
 ];
 
 $existingTables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
@@ -112,6 +112,7 @@ $requiredColumns = [
     'game_rooms' => ['lock_keyboard', 'require_fullscreen', 'fullscreen_exit_limit', 'mode', 'grade_max', 'exam_opens_at', 'exam_closes_at', 'exam_attempt_limit'],
     'game_participants' => ['fullscreen_exit_count', 'is_disqualified', 'disqualified_at', 'exam_started_at', 'exam_current_index', 'exam_submitted_at', 'attempt_number'],
     'game_answers' => ['selected_option_ids'],
+    'exam_invitations' => ['game_room_id', 'invited_by', 'email'],
 ];
 
 $columnCheck = $pdo->prepare(
