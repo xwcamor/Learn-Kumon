@@ -44,7 +44,7 @@ class QuestionController
             'question.created',
             'question',
             (int) $question->id,
-            $question->question_text,
+            Str::limit($question->question_text, 185),
             'Se agregó una pregunta al cuestionario.',
             null,
             ['quiz_id' => $quiz->id, 'quiz_title' => $quiz->title]
@@ -85,7 +85,7 @@ class QuestionController
             'question.updated',
             'question',
             (int) $question->id,
-            $question->question_text,
+            Str::limit($question->question_text, 185),
             'Se actualizó el contenido de una pregunta.',
             null,
             ['quiz_id' => $question->quiz->id, 'quiz_title' => $question->quiz->title, 'before' => $beforeText]
@@ -110,7 +110,7 @@ class QuestionController
             'question.deleted',
             'question',
             $questionId,
-            $questionName,
+            Str::limit($questionName, 185),
             'Se eliminó una pregunta del cuestionario.',
             $data['reason'],
             ['quiz_id' => $quiz->id, 'quiz_title' => $quiz->title]
