@@ -1432,14 +1432,8 @@ class RoomController
     {
         $room = GameRoom::with('quiz')->whereNull('archived_at')->where('code', Str::upper($code))->firstOrFail();
 
-        if ($expireAbandoned) {
-            $lifecycle = app(RoomLifecycle::class);
-            $expired = $lifecycle->expireIfAbandoned($room);
-            $lifecycle->closeOverdueExams();
-
-            if ($expired || ($room->mode === 'exam' && $room->exam_closes_at && now('UTC')->greaterThanOrEqualTo($room->exam_closes_at))) {
-                $room->refresh()->load('quiz');
-            }
+        if ($expireAbandoned && app(RoomLifecycle::class)->expireIfAbandoned($room)) {
+            $room->refresh()->load('quiz');
         }
 
         return $room;
