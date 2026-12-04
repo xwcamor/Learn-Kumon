@@ -75,7 +75,7 @@
                 <span class="pill" style="background:#dbeafe;color:#1d4ed8">BANCO COMPARTIDO</span>
             </div>
             <div class="quiz-list">
-                @foreach ($quizzes->filter(fn ($item) => $item->is_shared) as $quiz)
+                @foreach ($sharedQuizzes as $quiz)
                     <article class="quiz-card">
                         <div class="quiz-card-icon">▤</div>
                         <div class="quiz-card-main">
@@ -107,6 +107,9 @@
                     </article>
                 @endforeach
             </div>
+            @if ($sharedQuizzes->hasPages())
+                {{ $sharedQuizzes->links('vendor.pagination.learn-kumon') }}
+            @endif
         </section>
     @endif
 
@@ -119,7 +122,7 @@
             </div>
         </div>
         <div class="quiz-list">
-            @forelse ($quizzes->filter(fn ($item) => ! $item->is_shared) as $quiz)
+            @forelse ($quizzes as $quiz)
                 <article class="quiz-card">
                     <div class="quiz-card-icon">▤</div>
                     <div class="quiz-card-main">
@@ -177,7 +180,9 @@
                 </div>
             @endforelse
         </div>
+        @if ($quizzes->hasPages())
+            {{ $quizzes->links('vendor.pagination.learn-kumon') }}
+        @endif
     </section>
-    {{ $quizzes->links() }}
 </div>
 @endsection
