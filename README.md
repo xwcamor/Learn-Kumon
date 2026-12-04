@@ -246,3 +246,14 @@ Los archivos `index.html`, `index_v2.html` y `aula_quiz_live_profesional_partici
 ## Importante
 
 El repositorio contiene el código de Learn Fun, el catálogo público de cuentas iniciales y un instalador que prepara Laravel en esta carpeta. No se suben `vendor/` ni el archivo `.env`. La primera ejecución requiere Composer, MySQL y Node.js.
+
+## Perfil, papelera y auditoría
+
+- Cada cuenta tiene una preferencia de zona horaria para mostrar fechas generales y registros de actividad. La zona horaria oficial de todos los exámenes sigue siendo **America/Lima (UTC−05:00)**; cambiar la preferencia del perfil no modifica la hora de apertura ni de cierre de una evaluación.
+- El menú superior agrupa las herramientas en **Gestión** para reducir la cantidad de enlaces visibles. El menú de cuenta contiene el perfil, la actividad personal y el cierre de sesión.
+- **Mis salas** permite revisar las partidas y evaluaciones creadas por el profesor. Los administradores pueden consultar las de todos los profesores.
+- Los cuestionarios, exámenes y salas se **archivan**, no se eliminan físicamente desde la interfaz. Archivar un examen/sala activa la cierra y la retira de las listas de trabajo; sus participantes, intentos y respuestas permanecen en MySQL. La Papelera permite restaurarla para consultar el historial.
+- Para archivar un cuestionario, examen o sala se exige un motivo. Un cuestionario no se puede archivar mientras tenga salas activas. Los bancos institucionales y las dos plantillas base están protegidos.
+- La tabla `audit_logs` conserva actor, acción, elemento, fecha UTC, dirección IP, agente de usuario y motivo. El administrador consulta la bitácora institucional; profesores y estudiantes consultan las acciones propias. La interfaz no ofrece edición ni borrado de entradas de auditoría.
+- Las acciones auditadas incluyen creación/edición de cuestionarios y preguntas, eliminación de preguntas con motivo, creación y programación de exámenes, exportación y envío de calificaciones, cambios de perfil, archivo y restauración.
+- Si una pregunta ya tiene respuestas registradas en una sala, el banco queda protegido para evitar que los resultados históricos cambien.
