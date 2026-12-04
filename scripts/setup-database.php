@@ -5,6 +5,11 @@ declare(strict_types=1);
 $projectRoot = dirname(__DIR__);
 $envPath = $projectRoot . DIRECTORY_SEPARATOR . '.env';
 
+$pendingImportMarker = $projectRoot . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'playlab-sqlite-import-source.txt';
+if (is_file($pendingImportMarker)) {
+    @unlink($pendingImportMarker);
+}
+
 if (!is_file($envPath)) {
     fwrite(STDERR, "ERROR: No existe el archivo .env en la raiz del proyecto.\n");
     exit(1);
@@ -56,22 +61,19 @@ writeEnvValue($envContents, 'APP_TIMEZONE', 'UTC');
 $connection = strtolower(readEnvValue($envContents, 'DB_CONNECTION', 'sqlite'));
 
 if ($connection === 'sqlite' || $connection === '') {
-    // Guardar la ruta de la SQLite anterior para importar sus usuarios y cuestionarios
-    // a MySQL despues de crear las tablas nuevas.
+    // El demo se reconstruye con su catalogo inicial; no importar datos SQLite antiguos.
     $sqliteDatabase = readEnvValue($envContents, 'DB_DATABASE', 'database/database.sqlite');
     $sqlitePath = $sqliteDatabase;
+    $isAbsolutePath = str_starts_with($sqlitePath, '/') ||
+        str_starts_with($sqlitePath, '\\\\') ||
+        preg_match('/^[A-Za-z]:[\\\\\\/]/', $sqlitePath) === 1;
 
-    if ($sqlitePath !== '' && !preg_match('/^(?:[A-Za-z]:[\\\\\/]|\\\\\\\\|\/)/', $sqlitePath)) {
-        $sqlitePath = $projectRoot . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $sqlitePath);
+    if ($sqlitePath !== '' && !$isAbsolutePath) {
+        $sqlitePath = $projectRoot . DIRECTORY_SEPARATOR . str_replace(['/', '\\\\'], DIRECTORY_SEPARATOR, $sqlitePath);
     }
 
     if ($sqlitePath !== '' && is_file($sqlitePath)) {
-        $markerDirectory = $projectRoot . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'app';
-        if (!is_dir($markerDirectory)) {
-            mkdir($markerDirectory, 0775, true);
-        }
-        file_put_contents($markerDirectory . DIRECTORY_SEPARATOR . 'playlab-sqlite-import-source.txt', realpath($sqlitePath) ?: $sqlitePath, LOCK_EX);
-        echo 'Se encontro una base SQLite anterior. Se conservara y sus datos se importaran a MySQL.' . PHP_EOL;
+        echo 'Se encontro una SQLite anterior. Se conservara como respaldo, pero no se importara al demo.' . PHP_EOL;
     }
 
     // Convertimos SQLite a MySQL y conservamos host/usuario/clave si el usuario

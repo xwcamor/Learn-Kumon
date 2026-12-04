@@ -103,11 +103,11 @@ Learn Fun utiliza **MySQL como base principal**. El archivo `.env.example` ya co
 - Usuario predeterminado: `root`
 - Contraseña predeterminada: vacía (configuración habitual de Laragon)
 
-No tienes que crear la base manualmente. `INSTALAR.bat` llama a `REPARAR_BD.bat`, que ejecuta `scripts/setup-database.php`, crea la base configurada en `.env` si falta, ejecuta todas las migraciones pendientes, importa SQLite pendiente, ejecuta `php artisan db:seed --force` y verifica la columna `student_id`, las 22 cuentas, los cuatro bancos por curso, la evaluación final y el examen. El archivo SQLite original se conserva como respaldo.
+No tienes que crear la base manualmente. `INSTALAR.bat` llama a `REPARAR_BD.bat`, que crea o verifica la base configurada en `.env` y, tras tu confirmación, ejecuta `php artisan migrate:fresh --database=mysql --seed --force`. Esto elimina todas las tablas y registros anteriores, reconstruye el esquema completo y carga las cuentas, bancos y plantillas iniciales. Las bases SQLite antiguas no se importan; sus archivos se conservan como respaldo.
 
 Si tu instalación de MySQL tiene una contraseña distinta, coloca ese valor en `DB_PASSWORD` dentro de `.env` y ejecuta `REPARAR_BD.bat`. También puedes volver a ejecutar `INSTALAR.bat`; el instalador conserva una `APP_KEY` ya existente. No publiques el archivo `.env`.
 
-El instalador también reconoce el `.env` antiguo que Laravel creó con SQLite y lo convierte al perfil MySQL predeterminado de Laragon. Si encuentra `database/database.sqlite`, importa sus datos de aplicación a MySQL sin borrar el archivo original.
+El instalador también reconoce un `.env` antiguo configurado con SQLite y lo convierte al perfil MySQL predeterminado de Laragon. Si encuentra `database/database.sqlite`, conserva ese archivo como respaldo, pero no importa sus datos porque el demo siempre se inicializa desde cero.
 
 Abre `http://127.0.0.1:8000`.
 
@@ -135,30 +135,21 @@ Cuando falten tablas, columnas o cuestionarios, ejecuta desde Windows/Laragon:
 REPARAR_BD.bat
 ```
 
-El reparador crea la base MySQL si falta, ejecuta `php artisan migrate --force`, importa SQLite pendiente, ejecuta `php artisan db:seed --force` y verifica el resultado. Es seguro volver a ejecutarlo: no utiliza `migrate:fresh` ni elimina tablas. Deja activos los seis bancos solicitados; los cuestionarios antiguos sin salas se eliminan y los que tienen salas se archivan para preservar sus intentos históricos.
+**Este proceso es destructivo:** solicita confirmación y luego ejecuta `php artisan migrate:fresh --database=mysql --seed --force`. Elimina todas las tablas y los datos anteriores de la base configurada, las crea nuevamente y carga los registros iniciales del demo. Cada vez que confirmes, se perderán los usuarios añadidos, cuestionarios, exámenes, salas, intentos, notas y auditoría acumulados desde la última instalación. No importa datos SQLite antiguos.
 
-También puedes ejecutar los comandos manualmente desde la raíz del proyecto:
-
-```bat
-php scripts\setup-database.php
-php artisan config:clear
-php artisan migrate --force
-php scripts\import-sqlite.php
-php artisan db:seed --force
-php scripts\verify-database.php
-```
+Para mantener el demo consistente, utiliza `INSTALAR.bat` o `REPARAR_BD.bat`; ambos ejecutan la reconstrucción completa después de pedir confirmación. No ejecutes `migrate:fresh` manualmente contra una base que contenga información que quieras conservar.
 
 Quedan publicados seis **bancos institucionales compartidos**: cuatro bancos de 20 preguntas por curso, una evaluación final mixta y un examen formal. No son plantillas: pertenecen a `camorales@senati.pe`, cuyo perfil es Docente. Además, existen dos plantillas base vacías, una **QUIZ** y otra **EXAMEN**. La evaluación final y el examen institucional contienen las mismas 20 preguntas (cinco por curso), con seis alternativas por pregunta. El profesor crea una copia propia del banco institucional antes de programar el examen, establece la nota máxima en **20**, configura la disponibilidad y el número de intentos. Los alumnos ingresan con su cuenta y cada uno avanza de forma independiente al registrar sus respuestas. El modo **Partida** conserva el flujo Kahoot.
 
 ## Actualizar una instalación existente
 
-Después de descargar cambios nuevos desde GitHub, ejecuta desde la raíz del proyecto:
+Después de descargar cambios nuevos desde GitHub, utiliza siempre tu flujo habitual. `INSTALAR.bat` reconstruirá la base de datos demo (previa confirmación), instalará dependencias y compilará los recursos:
 
 ```bat
 git pull origin main
-php artisan migrate --force
-npm run build
+INSTALAR.bat
 php artisan optimize:clear
+php artisan serve
 ```
 
 Para compartir una sala en la LAN, abre Learn Fun en el equipo anfitrión usando su dirección de red (por ejemplo, `http://172.16.20.5:8000`) y pulsa **Copiar enlace** dentro de la sala. El enlace copiado utiliza el origen con el que abriste Learn Fun; no compartas una dirección `localhost` con otros equipos.
@@ -252,7 +243,7 @@ Consulta la IPv4 con `ipconfig` y abre en el celular conectado al mismo Wi-Fi `h
 - El examen calcula porcentaje y nota sobre la escala configurada (por ejemplo, 20 o 100). El docente consulta el avance y las notas desde **Exámenes y calificaciones**, descarga CSV y, al cerrar el examen, puede enviar las notas al correo de cada cuenta.
 - El envío de correos requiere configurar SMTP en `.env` (`MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`).
 
-Después de actualizar el repositorio en Laragon, ejecuta `REPARAR_BD.bat` para aplicar migraciones, cargar las cuentas integradas y seis bancos, y comprobar la estructura MySQL.
+Después de actualizar el repositorio en Laragon, ejecuta `INSTALAR.bat`; confirmando la reconstrucción, se recrean las tablas y se cargan las cuentas integradas y los seis bancos del demo.
 
 La exportación actual es CSV con BOM UTF-8 y separador punto y coma para abrirse directamente en Excel; no requiere instalar un paquete adicional de hojas de cálculo.
 

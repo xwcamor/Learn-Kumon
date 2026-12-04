@@ -109,12 +109,13 @@ if errorlevel 1 (
 )
 
 echo.
-echo [5/7] Creando/verificando MySQL, ejecutando migraciones y seeders...
+echo [5/7] Reconstruyendo MySQL desde cero y cargando el demo...
 if not exist "%ROOT%REPARAR_BD.bat" (
   echo ERROR: No se encontro REPARAR_BD.bat.
   goto error
 )
 call "%ROOT%REPARAR_BD.bat" /nopause
+if errorlevel 2 goto cancelled
 if errorlevel 1 goto error
 
 echo.
@@ -138,7 +139,7 @@ echo       LEARN FUN QUEDO PREPARADO EN LA RAIZ
 echo  ============================================
 echo.
 echo La base de datos MySQL configurada en .env fue creada y verificada.
-echo Las migraciones, 22 cuentas (administrador, docente y 20 estudiantes) y los seis bancos fueron verificados.
+echo Las tablas se reconstruyeron desde cero y se cargaron las 22 cuentas y los seis bancos del demo.
 echo.
 echo SIGUIENTE:
 echo Ejecuta: php artisan serve
@@ -149,6 +150,11 @@ echo Las 22 cuentas iniciales comparten la contraseña de demostración indicada
 echo La carpeta old y tus archivos personalizados se conservaron.
 pause
 exit /b 0
+
+:cancelled
+echo.
+echo La instalacion fue cancelada; la base de datos no fue modificada.
+exit /b 2
 
 :error
 echo.
