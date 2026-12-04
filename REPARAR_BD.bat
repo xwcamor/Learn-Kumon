@@ -1,4 +1,5 @@
 @echo off
+rem Enforce Windows CMD-compatible line endings via .gitattributes.
 setlocal EnableExtensions
 title Learn Fun - Reconstruir base de datos demo
 
