@@ -1,7 +1,7 @@
 import './room';
 import './help';
-import './experience.css';
-import './dashboard-redesign.css';
+import '../css/experience.css';
+import '../css/dashboard-redesign.css';
 
 // Progressive, lightweight entrance effects. The interface remains fully visible
 // when JavaScript or IntersectionObserver is unavailable.
