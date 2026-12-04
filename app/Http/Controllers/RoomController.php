@@ -24,8 +24,19 @@ class RoomController
 {
     public function index(): View
     {
-        $rooms=GameRoom::with(['quiz','host'])->withCount('participants')->whereNull('archived_at')->where('mode', 'game')->where('visibility','public')->where('status','lobby')->latest()->limit(30)->get();
-        return view('rooms.index',compact('rooms'));
+        $rooms = GameRoom::query()
+            ->select(['id', 'quiz_id', 'host_id', 'title', 'code', 'max_players', 'created_at'])
+            ->with(['quiz:id,title', 'host:id,name'])
+            ->withCount('participants')
+            ->whereNull('archived_at')
+            ->where('mode', 'game')
+            ->where('visibility', 'public')
+            ->where('status', 'lobby')
+            ->latest('created_at')
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('rooms.index', compact('rooms'));
     }
 
     public function manage(): View
@@ -34,12 +45,14 @@ class RoomController
         abort_unless(in_array($user->role ?? '', ['admin', 'teacher'], true), 403);
 
         $rooms = GameRoom::query()
-            ->with('quiz')
+            ->select(['id', 'quiz_id', 'host_id', 'title', 'code', 'mode', 'status', 'created_at'])
+            ->with('quiz:id,title')
             ->withCount('participants')
             ->whereNull('archived_at')
             ->when(($user->role ?? '') !== 'admin', fn ($query) => $query->where('host_id', $user->id))
-            ->latest()
-            ->paginate(20);
+            ->latest('created_at')
+            ->paginate(20)
+            ->withQueryString();
 
         $timezone = $user->timezone ?: 'America/Lima';
         return view('rooms.manage', compact('rooms', 'timezone'));
