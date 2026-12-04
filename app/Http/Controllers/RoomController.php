@@ -1138,7 +1138,15 @@ class RoomController
                 ];
             })->values();
 
+            $allowedEmails = $room->examInvitations()
+                ->orderBy('email')
+                ->pluck('email')
+                ->values()
+                ->all();
+
             return response()->json($base + [
+                'invitation_only' => $allowedEmails !== [],
+                'allowed_emails' => $allowedEmails,
                 'current_index' => 0,
                 'participants' => $attempts->map(fn ($attempt) => [
                     'id' => $attempt['id'],
