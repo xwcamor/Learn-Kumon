@@ -34,14 +34,30 @@ class AuthController
         $data = $request->validate([
             'name'=>['required','string','max:120'],
             'email'=>['required','email','max:190','unique:users,email'],
+            'role'=>['required','in:student,teacher'],
             'password'=>['required','confirmed',PasswordRule::min(10)],
+        ], [
+            'role.required' => 'Selecciona si usarás Learn Kumon como docente o estudiante.',
+            'role.in' => 'El tipo de cuenta seleccionado no es válido.',
         ]);
-        $user = User::create(['name'=>$data['name'],'email'=>$data['email'],'password'=>Hash::make($data['password']),'role'=>'student']);
+
+        // Public registration can create only student or teacher accounts.
+        // The administrator role is provisioned internally and is never accepted here.
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => mb_strtolower(trim($data['email'])),
+            'password' => Hash::make($data['password']),
+            'role' => $data['role'],
+        ]);
+
         Auth::login($user);
         $request->session()->regenerate();
-        // A registration is a new student account. Do not honor an old intended URL:
-        // it may point to teacher-only routes and return 403 even though login succeeded.
-        return redirect()->route('dashboard')->with('success','Tu cuenta está lista.');
+
+        $welcomeMessage = $user->role === 'teacher'
+            ? 'Tu cuenta docente está lista. Ya puedes crear cuestionarios, organizar salas y programar exámenes.'
+            : 'Tu cuenta de estudiante está lista. Ya puedes crear cuestionarios, practicar y rendir los exámenes a los que te inviten.';
+
+        return redirect()->route('dashboard')->with('success', $welcomeMessage);
     }
 
     public function sendResetLink(Request $request): RedirectResponse
