@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Mi perfil | Learn Fun')
+@section('title', 'Mi perfil | Learn Kumon')
 
 @section('content')
 <div class="workspace-page">
@@ -12,7 +12,7 @@
         <div class="workspace-heading-copy">
             <span class="eyebrow">CUENTA Y PREFERENCIAS</span>
             <h1>Mi perfil</h1>
-            <p>Administra tus datos y cómo se muestran las fechas en Learn Fun.</p>
+            <p>Administra tus datos y cómo se muestran las fechas en Learn Kumon.</p>
         </div>
     </header>
 
