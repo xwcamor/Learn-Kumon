@@ -23,7 +23,7 @@
                     <div class="quiz-card-icon">▤</div>
                     <div class="quiz-card-main">
                         <h3>{{ $quiz->title }}</h3>
-                        <p>Archivado: {{ $quiz->archived_at?->copy()->timezone($timezone)->format('d/m/Y H:i') }} · {{ $quiz->questions()->count() }} preguntas</p>
+                        <p>Archivado: {{ $quiz->archived_at?->copy()->timezone($timezone)->format('d/m/Y H:i') }} · {{ $quiz->questions_count }} preguntas</p>
                     </div>
                     <form method="POST" action="{{ route('archive.quiz.restore', $quiz) }}">
                         @csrf
@@ -34,6 +34,9 @@
                 <p class="muted">No tienes cuestionarios archivados.</p>
             @endforelse
         </div>
+        @if ($quizzes->hasPages())
+            {{ $quizzes->links('vendor.pagination.learn-kumon') }}
+        @endif
     </section>
 
     <section class="workspace-panel">
@@ -55,6 +58,9 @@
                 <p class="muted">No tienes salas archivadas.</p>
             @endforelse
         </div>
+        @if ($rooms->hasPages())
+            {{ $rooms->links('vendor.pagination.learn-kumon') }}
+        @endif
     </section>
 </div>
 @endsection
