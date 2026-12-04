@@ -39,7 +39,17 @@ class UserManagementController
             'role' => ['required', 'in:teacher,student'],
         ]);
 
+        $oldRole = $user->role;
         $user->forceFill(['role' => $data['role']])->save();
+        AuditTrail::record(
+            'user.role.updated',
+            'user',
+            (int) $user->id,
+            $user->name . ' (' . $user->email . ')',
+            'El administrador cambió el perfil de la cuenta.',
+            null,
+            ['from' => $oldRole, 'to' => $data['role']]
+        );
 
         return back()->with('success', 'Perfil actualizado para ' . $user->name . '.');
     }
