@@ -14,4 +14,5 @@ class GameRoom extends Model
     public function host(): BelongsTo { return $this->belongsTo(User::class, 'host_id'); }
     public function participants(): HasMany { return $this->hasMany(GameParticipant::class); }
     public function answers(): HasMany { return $this->hasMany(GameAnswer::class); }
+    public function examInvitations(): HasMany { return $this->hasMany(ExamInvitation::class, 'game_room_id'); }
 }
