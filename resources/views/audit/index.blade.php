@@ -50,7 +50,7 @@
                 </div>
             @endforelse
         </div>
-        {{ $logs->links() }}
+        {{ $logs->links('vendor.pagination.learn-kumon') }}
     </section>
 </div>
 @endsection
