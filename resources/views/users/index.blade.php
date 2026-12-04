@@ -21,7 +21,7 @@
             <div>
                 <span class="workspace-section-kicker">CUENTAS REGISTRADAS</span>
                 <h2>Perfiles de acceso</h2>
-                <p>Los estudiantes pueden crear cuestionarios. Los profesores pueden crear cuestionarios y programar exámenes. El administrador gestiona todos los perfiles.</p>
+                <p>Al registrarse, cada persona elige si utilizará Learn Kumon como docente o estudiante; la cuenta queda habilitada sin solicitud ni aprobación. Desde aquí puedes corregir el perfil cuando sea necesario. El administrador es un perfil interno.</p>
             </div>
         </div>
 
