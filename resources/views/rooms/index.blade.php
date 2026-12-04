@@ -49,5 +49,8 @@
             </div>
         @endforelse
     </div>
+    @if ($rooms->hasPages())
+        {{ $rooms->links('vendor.pagination.learn-kumon') }}
+    @endif
 </div>
 @endsection
