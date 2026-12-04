@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Crear sala | Learn Fun')
+@section('title', 'Crear sala | Learn Kumon')
 
 @section('content')
 <div class="workspace-page">
@@ -258,7 +258,7 @@
 
                 <div class="room-browser-note">
                     <span>ⓘ</span>
-                    <p>El navegador no permite bloquear atajos reservados por Windows, como Alt+Tab o Escape. Learn Fun registra los cambios de pantalla completa que puede detectar.</p>
+                    <p>El navegador no permite bloquear atajos reservados por Windows, como Alt+Tab o Escape. Learn Kumon registra los cambios de pantalla completa que puede detectar.</p>
                 </div>
             </section>
 
