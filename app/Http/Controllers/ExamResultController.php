@@ -151,13 +151,17 @@ class ExamResultController
             ]);
 
         $query = GameRoom::query()
+            ->select([
+                'id', 'quiz_id', 'host_id', 'title', 'code', 'status',
+                'grade_max', 'exam_opens_at', 'exam_closes_at', 'mode', 'created_at',
+            ])
             ->whereNull('archived_at')
-            ->with('quiz')
+            ->with('quiz:id,title')
             ->withCount('participants')
             ->where('mode', 'exam')
             ->when(($user->role ?? '') !== 'admin', fn ($builder) => $builder->where('host_id', $user->id));
 
-        $rooms = $query->latest()->paginate(15);
+        $rooms = $query->latest('created_at')->paginate(15)->withQueryString();
         $rooms->getCollection()->transform(function (GameRoom $room): GameRoom {
             if ($room->status === 'finished') {
                 $room->setAttribute('exam_status_label', 'Cerrado');
