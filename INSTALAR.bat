@@ -138,14 +138,14 @@ echo       LEARN FUN QUEDO PREPARADO EN LA RAIZ
 echo  ============================================
 echo.
 echo La base de datos MySQL configurada en .env fue creada y verificada.
-echo Las migraciones, 21 cuentas y los seis cuestionarios fueron verificados.
+echo Las migraciones, 22 cuentas (administrador, docente y 20 estudiantes) y los seis bancos fueron verificados.
 echo.
 echo SIGUIENTE:
 echo Ejecuta: php artisan serve
 echo.
 echo Configuracion predeterminada: MySQL de Laragon (root sin contrasena).
 echo Si tu MySQL usa otra clave, ajusta DB_PASSWORD en .env y vuelve a ejecutar INSTALAR.bat.
-echo La clave de cada estudiante es su ID, conservando los ceros iniciales.
+echo Las 22 cuentas iniciales comparten la contraseña de demostración indicada en el catálogo de cuentas.
 echo La carpeta old y tus archivos personalizados se conservaron.
 pause
 exit /b 0

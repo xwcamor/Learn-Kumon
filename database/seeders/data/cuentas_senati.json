@@ -1,8 +1,12 @@
 {
+  "default_password": "123456789",
   "admin": {
+    "name": "ADMINISTRADOR LEARN KUMON",
+    "email": "admin@test.com"
+  },
+  "teacher": {
     "name": "CARLOS MORALES",
-    "email": "camorales@senati.pe",
-    "password": "1234567891"
+    "email": "camorales@senati.pe"
   },
   "students": [
     {

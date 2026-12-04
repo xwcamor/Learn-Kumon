@@ -45,15 +45,21 @@ class KahootDemoSeeder extends Seeder
         );
 
         $adminData = $accounts['admin'] ?? null;
+        $teacherData = $accounts['teacher'] ?? null;
         $studentData = $accounts['students'] ?? null;
+        $defaultPassword = (string) ($accounts['default_password'] ?? '');
 
         if (
             ! is_array($adminData) ||
             ! filter_var($adminData['email'] ?? null, FILTER_VALIDATE_EMAIL) ||
             ! filled($adminData['name'] ?? null) ||
-            ! filled($adminData['password'] ?? null)
+            ! is_array($teacherData) ||
+            ! filter_var($teacherData['email'] ?? null, FILTER_VALIDATE_EMAIL) ||
+            ! filled($teacherData['name'] ?? null) ||
+            strtolower(trim($adminData['email'])) === strtolower(trim($teacherData['email'])) ||
+            $defaultPassword === ''
         ) {
-            throw new RuntimeException('La cuenta administradora del catálogo integrado está incompleta.');
+            throw new RuntimeException('Las cuentas de administrador, docente o la contraseña inicial del catálogo están incompletas.');
         }
 
         if (! is_array($studentData) || count($studentData) !== 20) {
@@ -127,22 +133,43 @@ class KahootDemoSeeder extends Seeder
             'questions' => $mixedQuestions,
         ];
 
-        DB::transaction(function () use ($adminData, $studentData, $quizDefinitions): void {
-            $teacher = User::firstOrCreate(
+        DB::transaction(function () use ($adminData, $teacherData, $studentData, $defaultPassword, $quizDefinitions): void {
+            $administrator = User::firstOrCreate(
                 ['email' => strtolower(trim($adminData['email']))],
                 [
                     'name' => trim($adminData['name']),
-                    'password' => Hash::make((string) $adminData['password']),
+                    'password' => Hash::make($defaultPassword),
+                ]
+            );
+
+            // La cuenta administrativa es independiente del profesor que administra los bancos.
+            $administrator->forceFill([
+                'name' => trim($adminData['name']),
+                'role' => 'admin',
+                'student_id' => null,
+                'password' => Hash::make($defaultPassword),
+            ])->save();
+
+            $teacher = User::firstOrCreate(
+                ['email' => strtolower(trim($teacherData['email']))],
+                [
+                    'name' => trim($teacherData['name']),
+                    'password' => Hash::make($defaultPassword),
                 ]
             );
 
             $teacher->forceFill([
-                'name' => trim($adminData['name']),
-                'role' => 'admin',
+                'name' => trim($teacherData['name']),
+                'role' => 'teacher',
                 'student_id' => null,
+                'password' => Hash::make($defaultPassword),
             ])->save();
 
-            $seenEmails = [];
+            // Reservar las dos direcciones institucionales para evitar duplicados en el catálogo.
+            $seenEmails = [
+                strtolower(trim($adminData['email'])) => true,
+                strtolower(trim($teacherData['email'])) => true,
+            ];
             $seenStudentIds = [];
 
             foreach ($studentData as $index => $student) {
@@ -174,7 +201,7 @@ class KahootDemoSeeder extends Seeder
                     ['email' => $email],
                     [
                         'name' => $fullName,
-                        'password' => Hash::make($studentId),
+                        'password' => Hash::make($defaultPassword),
                     ]
                 );
 
@@ -183,12 +210,13 @@ class KahootDemoSeeder extends Seeder
                     // Preserve a teacher promotion made by the administrator.
                     'role' => in_array($user->role, ['admin', 'teacher'], true) ? $user->role : 'student',
                     'student_id' => $studentId,
+                    'password' => Hash::make($defaultPassword),
                 ])->save();
             }
 
             // Desactivar la cuenta de demostración antigua, cuyas credenciales eran públicas.
             $legacyAdmin = User::where('email', 'admin@kahoot.local')->first();
-            if ($legacyAdmin && $legacyAdmin->id !== $teacher->id) {
+            if ($legacyAdmin && $legacyAdmin->id !== $administrator->id && $legacyAdmin->id !== $teacher->id) {
                 $legacyAdmin->forceFill([
                     'role' => 'student',
                     'password' => Hash::make(bin2hex(random_bytes(32))),

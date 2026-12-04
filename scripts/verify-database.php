@@ -45,10 +45,17 @@ if (! is_file($accountsPath)) {
 
 $accounts = json_decode((string) file_get_contents($accountsPath), true, 512, JSON_THROW_ON_ERROR);
 $adminData = $accounts['admin'] ?? [];
+$teacherData = $accounts['teacher'] ?? [];
 $students = $accounts['students'] ?? [];
+$defaultPassword = (string) ($accounts['default_password'] ?? '');
 
-if (! is_array($students) || count($students) !== 20) {
-    fail('El catálogo integrado debe incluir exactamente 20 estudiantes.');
+if (
+    ! is_array($students) || count($students) !== 20 ||
+    ! filter_var($adminData['email'] ?? null, FILTER_VALIDATE_EMAIL) ||
+    ! filter_var($teacherData['email'] ?? null, FILTER_VALIDATE_EMAIL) ||
+    $defaultPassword === ''
+) {
+    fail('El catálogo integrado debe incluir administrador, docente, contraseña inicial y exactamente 20 estudiantes.');
 }
 
 $connection = strtolower(envValue($contents, 'DB_CONNECTION', 'mysql'));
@@ -132,29 +139,39 @@ foreach ($requiredColumns as $table => $columns) {
 
 echo 'Columnas de funcionalidades actuales: OK.' . PHP_EOL;
 
-$teacherEmail = strtolower(trim((string) ($adminData['email'] ?? '')));
-$teacherQuery = $pdo->prepare('SELECT id, role FROM users WHERE email = ? LIMIT 1');
-$teacherQuery->execute([$teacherEmail]);
-$teacher = $teacherQuery->fetch();
+$adminEmail = strtolower(trim((string) ($adminData['email'] ?? '')));
+$teacherEmail = strtolower(trim((string) ($teacherData['email'] ?? '')));
+$accountQuery = $pdo->prepare('SELECT id, role, password FROM users WHERE email = ? LIMIT 1');
 
-if (! $teacher || $teacher['role'] !== 'admin') {
-    fail('No se encontro la cuenta administradora configurada o no tiene rol admin.');
+$accountQuery->execute([$adminEmail]);
+$administrator = $accountQuery->fetch();
+if (! $administrator || $administrator['role'] !== 'admin' || ! password_verify($defaultPassword, $administrator['password'])) {
+    fail('No se encontro admin@test.com con rol admin y la contraseña inicial configurada.');
 }
 
-$studentQuery = $pdo->prepare('SELECT student_id FROM users WHERE email = ? LIMIT 1');
+$accountQuery->execute([$teacherEmail]);
+$teacher = $accountQuery->fetch();
+if (! $teacher || $teacher['role'] !== 'teacher' || ! password_verify($defaultPassword, $teacher['password'])) {
+    fail('No se encontro camorales@senati.pe con rol teacher y la contraseña inicial configurada.');
+}
+
+$studentQuery = $pdo->prepare('SELECT student_id, password FROM users WHERE email = ? LIMIT 1');
 foreach ($students as $index => $student) {
     $email = strtolower(trim((string) ($student['email'] ?? '')));
     $studentId = (string) ($student['student_id'] ?? '');
     $studentQuery->execute([$email]);
-    $storedId = $studentQuery->fetchColumn();
+    $storedStudent = $studentQuery->fetch();
 
-    if ($storedId === false || (string) $storedId !== $studentId) {
-        fail('No se encontro la cuenta ' . ($index + 1) . ' o su ID no coincide con el catálogo integrado.');
+    if (
+        ! $storedStudent ||
+        (string) $storedStudent['student_id'] !== $studentId ||
+        ! password_verify($defaultPassword, $storedStudent['password'])
+    ) {
+        fail('No se encontro la cuenta ' . ($index + 1) . ', su ID no coincide o su contraseña inicial no es correcta.');
     }
 }
 
-$teacherCount = (int) $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'teacher'")->fetchColumn();
-echo 'Cuentas SENATI: 1 administradora y 20 cuentas verificadas; ' . $teacherCount . ' perfil(es) profesor asignado(s).' . PHP_EOL;
+echo 'Cuentas iniciales verificadas: 1 administrador, 1 docente y 20 estudiantes con la contraseña común.' . PHP_EOL;
 
 $quizTitles = [
     'ORACLE DATABASE — 20 PREGUNTAS',

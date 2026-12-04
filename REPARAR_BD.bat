@@ -100,7 +100,7 @@ echo  ============================================
 echo       BASE DE DATOS VERIFICADA CORRECTAMENTE
 echo  ============================================
 echo.
-echo La cuenta administradora y las 20 cuentas SENATI fueron verificadas.
+echo Las cuentas de administrador, docente y los 20 estudiantes SENATI fueron verificadas.
 echo Los seis bancos compartidos conservan sus 20 preguntas.
 echo Las plantillas base QUIZ y EXAMEN estan disponibles.
 echo Los examenes usan fechas UTC y se muestran en hora de Lima.

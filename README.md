@@ -81,7 +81,7 @@ git clone https://github.com/xwcamor/game_questions.git
 cd game_questions
 ```
 
-Las 21 cuentas iniciales están incluidas en `database/seeders/data/cuentas_senati.json`, dentro del propio repositorio. No necesitas descargar ni copiar un archivo adicional.
+Las 22 cuentas iniciales están incluidas en `database/seeders/data/cuentas_senati.json`, dentro del propio repositorio. No necesitas descargar ni copiar un archivo adicional.
 
 Abre la terminal de Laragon **como administrador solo si tu instalación lo requiere** y ejecuta:
 
@@ -103,7 +103,7 @@ Learn Fun utiliza **MySQL como base principal**. El archivo `.env.example` ya co
 - Usuario predeterminado: `root`
 - Contraseña predeterminada: vacía (configuración habitual de Laragon)
 
-No tienes que crear la base manualmente. `INSTALAR.bat` llama a `REPARAR_BD.bat`, que ejecuta `scripts/setup-database.php`, crea la base configurada en `.env` si falta, ejecuta todas las migraciones pendientes, importa SQLite pendiente, ejecuta `php artisan db:seed --force` y verifica la columna `student_id`, las 21 cuentas, los cuatro bancos por curso, la evaluación final y el examen. El archivo SQLite original se conserva como respaldo.
+No tienes que crear la base manualmente. `INSTALAR.bat` llama a `REPARAR_BD.bat`, que ejecuta `scripts/setup-database.php`, crea la base configurada en `.env` si falta, ejecuta todas las migraciones pendientes, importa SQLite pendiente, ejecuta `php artisan db:seed --force` y verifica la columna `student_id`, las 22 cuentas, los cuatro bancos por curso, la evaluación final y el examen. El archivo SQLite original se conserva como respaldo.
 
 Si tu instalación de MySQL tiene una contraseña distinta, coloca ese valor en `DB_PASSWORD` dentro de `.env` y ejecuta `REPARAR_BD.bat`. También puedes volver a ejecutar `INSTALAR.bat`; el instalador conserva una `APP_KEY` ya existente. No publiques el archivo `.env`.
 
@@ -113,14 +113,19 @@ Abre `http://127.0.0.1:8000`.
 
 ## Cuentas iniciales
 
-El catálogo público `database/seeders/data/cuentas_senati.json` crea una cuenta administradora y 20 cuentas de estudiantes.
+El catálogo público `database/seeders/data/cuentas_senati.json` crea 22 cuentas iniciales: un administrador, un docente y 20 estudiantes.
 
 | Perfil | Usuario | Clave inicial |
 |---|---|---|
-| Administrador | `camorales@senati.pe` | `1234567891` |
-| Estudiante | Su correo SENATI | Su ID de estudiante, incluidos los ceros iniciales |
+| Administrador | `admin@test.com` | La contraseña común de las cuentas iniciales |
+| Docente | `camorales@senati.pe` | La misma contraseña común |
+| Estudiantes | Los correos SENATI del catálogo | La misma contraseña común |
 
-Los IDs se almacenan como texto en `users.student_id`; no se rellenan ni se fuerzan a diez dígitos. Las 20 cuentas SENATI comienzan como **Estudiante**. Las cuentas creadas mediante el formulario público seleccionan **Docente** o **Estudiante** y reciben ese perfil inmediatamente. El administrador puede corregir el perfil de una cuenta desde **Panel → Usuarios**; esa modificación se conserva al volver a ejecutar `INSTALAR.bat`. **El repositorio es público, por lo que los nombres, correos, IDs y claves iniciales del catálogo también son públicos.** El seeder vuelve a establecer esas claves cuando se ejecuta `db:seed`; cambia este mecanismo antes de usar el sistema con información o resultados que deban permanecer privados.
+**Camorales es docente, no administrador.** Los seis bancos institucionales y las dos plantillas base pertenecen a su cuenta docente. El administrador es una cuenta independiente: `admin@test.com`.
+
+Los IDs de estudiante se almacenan como texto en `users.student_id`; no se rellenan ni se fuerzan a diez dígitos. Las 20 cuentas SENATI comienzan como **Estudiante**. Las cuentas creadas mediante el formulario público seleccionan **Docente** o **Estudiante** y reciben ese perfil inmediatamente. El administrador puede corregir perfiles desde **Panel → Usuarios**.
+
+**Advertencia de seguridad:** el repositorio es público y contiene la contraseña inicial común para estas cuentas de demostración. Cualquier persona que conozca los correos del catálogo podrá intentar iniciar sesión. No uses estas credenciales en una instalación pública o con información privada; cambia las contraseñas antes de producción. Al ejecutar `db:seed` o `REPARAR_BD.bat`, el seeder vuelve a establecer la contraseña inicial de las 22 cuentas integradas.
 
 ## Reparar o actualizar la base de datos
 
@@ -143,7 +148,7 @@ php artisan db:seed --force
 php scripts\verify-database.php
 ```
 
-Quedan publicados seis **bancos institucionales compartidos**: cuatro bancos de 20 preguntas por curso, una evaluación final mixta y un examen formal. No son plantillas: pertenecen a `camorales@senati.pe`. Además, existen dos plantillas base vacías, una **QUIZ** y otra **EXAMEN**. La evaluación final y el examen institucional contienen las mismas 20 preguntas (cinco por curso), con seis alternativas por pregunta. El profesor crea una copia propia del banco institucional antes de programar el examen, establece la nota máxima en **20**, configura la disponibilidad y el número de intentos. Los alumnos ingresan con su cuenta y cada uno avanza de forma independiente al registrar sus respuestas. El modo **Partida** conserva el flujo Kahoot.
+Quedan publicados seis **bancos institucionales compartidos**: cuatro bancos de 20 preguntas por curso, una evaluación final mixta y un examen formal. No son plantillas: pertenecen a `camorales@senati.pe`, cuyo perfil es Docente. Además, existen dos plantillas base vacías, una **QUIZ** y otra **EXAMEN**. La evaluación final y el examen institucional contienen las mismas 20 preguntas (cinco por curso), con seis alternativas por pregunta. El profesor crea una copia propia del banco institucional antes de programar el examen, establece la nota máxima en **20**, configura la disponibilidad y el número de intentos. Los alumnos ingresan con su cuenta y cada uno avanza de forma independiente al registrar sus respuestas. El modo **Partida** conserva el flujo Kahoot.
 
 ## Actualizar una instalación existente
 
