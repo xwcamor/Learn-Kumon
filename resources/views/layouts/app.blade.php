@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Learn Fun | Aprende jugando')</title>
+    <meta name="theme-color" content="#6848dc">
+    <title>@yield('title', 'Learn Kumon | Aprende jugando')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -13,9 +14,9 @@
 <body>
 <div class="app-shell">
     <header class="topbar topbar-clean">
-        <a class="brand" href="{{ route('home') }}" aria-label="Learn Fun, inicio">
+        <a class="brand" href="{{ route('home') }}" aria-label="Learn Kumon, inicio">
             <span class="brand-mark">✦</span>
-            <span>Learn<span class="brand-accent"> Fun</span></span>
+            <span>Learn<span class="brand-accent"> Kumon</span></span>
         </a>
 
         @auth
@@ -107,7 +108,7 @@
 
     <main class="page-content">@yield('content')</main>
     <footer class="site-footer">
-        <span>✦ Learn Fun</span>
+        <span>✦ Learn Kumon</span>
         <span>Aprender también puede ser una competencia divertida.</span>
     </footer>
 </div>
