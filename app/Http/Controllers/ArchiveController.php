@@ -42,7 +42,8 @@ class ArchiveController
             ->latest('archived_at')
             ->get();
 
-        return view('archive.index', compact('quizzes', 'rooms'));
+        $timezone = $user->timezone ?: 'America/Lima';
+        return view('archive.index', compact('quizzes', 'rooms', 'timezone'));
     }
 
     public function archiveQuiz(Request $request, Quiz $quiz): RedirectResponse
@@ -85,6 +86,7 @@ class ArchiveController
 
         $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:1000']]);
 
+        $previousStatus = $room->status;
         if ($room->status !== 'finished') {
             $room->forceFill([
                 'status' => 'finished',
@@ -102,7 +104,7 @@ class ArchiveController
             $room->title . ' (' . $room->code . ')',
             'Sala archivada y retirada de las listas activas. Participantes, respuestas e intentos se conservaron.',
             $data['reason'],
-            ['code' => $room->code, 'mode' => $room->mode]
+            ['code' => $room->code, 'mode' => $room->mode, 'previous_status' => $previousStatus]
         );
 
         return back()->with('success', 'La sala fue archivada. Sus respuestas e intentos se conservaron.');
@@ -135,6 +137,6 @@ class ArchiveController
             ['code' => $room->code, 'mode' => $room->mode]
         );
 
-        return back()->with('success', 'Sala restaurada. Su estado anterior y sus resultados se conservaron.');
+        return back()->with('success', 'Sala restaurada. Sus resultados se conservaron; las salas que estaban activas se mantienen cerradas para evitar reabrir un examen por accidente.');
     }
 }
