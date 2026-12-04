@@ -68,7 +68,7 @@
             </table>
         </div>
         @if ($users->hasPages())
-            <div class="workspace-pagination">{{ $users->links('vendor.pagination.learn-kumon') }}</div>
+            {{ $users->links('vendor.pagination.learn-kumon') }}
         @endif
     </section>
 </div>
