@@ -31,11 +31,15 @@
         <a class="action-card" href="{{ route('rooms.index') }}"><span>🌎</span><strong>Salas públicas</strong><small>Descubre partidas abiertas</small><b>Explorar →</b></a>
         @if ($canTeach)
             <a class="action-card" href="{{ route('exams.index') }}"><span>📝</span><strong>Exámenes y calificaciones</strong><small>Programar evaluaciones y revisar notas</small><b>Ver exámenes →</b></a>
+            <a class="action-card" href="{{ route('rooms.manage') }}"><span>▤</span><strong>Mis salas</strong><small>Consultar, abrir y archivar tus salas</small><b>Administrar salas →</b></a>
             <a class="action-card" href="{{ route('rooms.create', ['mode' => 'exam']) }}"><span>📅</span><strong>Programar examen</strong><small>Selecciona un banco y configura fechas, nota e intentos</small><b>Preparar examen →</b></a>
         @endif
+        <a class="action-card" href="{{ route('archive.index') }}"><span>▱</span><strong>Papelera</strong><small>Restaurar cuestionarios y salas archivadas</small><b>Ver archivados →</b></a>
+        <a class="action-card" href="{{ route('audit.index') }}"><span>◎</span><strong>Registro de actividad</strong><small>Revisar quién hizo cambios y por qué</small><b>Ver actividad →</b></a>
         @if ($isAdmin)
             <a class="action-card" href="{{ route('users.index') }}"><span>👥</span><strong>Usuarios y perfiles</strong><small>Designar profesores y gestionar estudiantes</small><b>Administrar usuarios →</b></a>
         @endif
+        <a class="action-card" href="{{ route('profile.edit') }}"><span>⚙</span><strong>Mi perfil</strong><small>Datos, contraseña y zona horaria de visualización</small><b>Configurar perfil →</b></a>
     </div>
 </div>
 @endsection
