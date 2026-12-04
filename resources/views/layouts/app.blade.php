@@ -11,9 +11,9 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css','resources/js/app.js'])
 </head>
-<body>
+<body class="{{ auth()->check() ? 'lk-authenticated' : 'lk-public' }}">
 <div class="app-shell">
-    <header class="topbar topbar-clean">
+    <header class="topbar topbar-clean lk-topbar">
         <a class="brand" href="{{ route('home') }}" aria-label="Learn Kumon, inicio">
             <span class="brand-mark">✦</span>
             <span>Learn<span class="brand-accent"> Kumon</span></span>
