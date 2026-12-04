@@ -149,6 +149,16 @@
                         <a class="btn btn-secondary btn-sm" href="{{ route('quizzes.edit', $quiz) }}">
                             {{ $quiz->is_published ? 'Editar' : 'Editar borrador' }}
                         </a>
+                        <details class="archive-details">
+                            <summary class="btn btn-danger-ghost btn-sm">Archivar</summary>
+                            <form method="POST" action="{{ route('archive.quiz', $quiz) }}" class="archive-form">
+                                @csrf
+                                <label>Motivo del archivo
+                                    <textarea name="reason" rows="2" minlength="5" maxlength="1000" placeholder="Indica por qué archivas este cuestionario..." required></textarea>
+                                </label>
+                                <button class="btn btn-danger-ghost btn-sm" type="submit">Confirmar archivo</button>
+                            </form>
+                        </details>
                         @if ($isManager && $quiz->is_published && $quiz->questions_count > 0)
                             @if ($quiz->purpose === 'exam')
                                 <a class="btn btn-primary btn-sm" href="{{ route('rooms.create', ['quiz_id' => $quiz->id, 'mode' => 'exam']) }}">Programar examen</a>
