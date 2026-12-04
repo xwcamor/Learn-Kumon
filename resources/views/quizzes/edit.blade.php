@@ -157,10 +157,36 @@
                     <span>{{ $quiz->questions->count() }} en total</span>
                 </div>
 
+                @if ($quiz->questions->isNotEmpty())
+                    <form id="bulk-question-delete" method="POST" action="{{ route('questions.bulk-destroy', $quiz) }}" class="question-bulk-form">
+                        @csrf
+                        @method('DELETE')
+                        <div class="question-bulk-toolbar">
+                            <label class="question-select-all">
+                                <input type="checkbox" id="question-select-all">
+                                <span>Seleccionar todas</span>
+                            </label>
+                            <span class="question-selection-count" data-selected-count>0 seleccionadas</span>
+                            <button class="btn btn-danger-ghost btn-sm" type="submit" data-bulk-delete disabled>Eliminar seleccionadas</button>
+                        </div>
+                        <label class="question-bulk-reason">
+                            Motivo de eliminación
+                            <textarea name="reason" rows="2" minlength="5" maxlength="1000" placeholder="Ej. Preguntas duplicadas, contenido desactualizado..." required></textarea>
+                        </label>
+                        @error('question_ids') <span class="field-error">{{ $message }}</span> @enderror
+                        @error('reason') <span class="field-error">{{ $message }}</span> @enderror
+                    </form>
+                @endif
+
                 <div class="workspace-question-list">
                     @forelse ($quiz->questions as $question)
                         <article class="workspace-question-row">
-                            <span class="workspace-question-number">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                            <div class="question-select-leading">
+                                <label>
+                                    <input type="checkbox" name="question_ids[]" value="{{ $question->id }}" form="bulk-question-delete" data-question-select aria-label="Seleccionar pregunta {{ $loop->iteration }}">
+                                </label>
+                                <span class="workspace-question-number">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                            </div>
                             <div class="workspace-question-content">
                                 <strong>{{ $question->question_text }}</strong>
                                 <div class="workspace-question-meta">
@@ -198,4 +224,41 @@
             </section>
         </div>
     </div>
+
+    <script>
+        (() => {
+            const form = document.getElementById('bulk-question-delete');
+            if (!form) return;
+
+            const checkboxes = [...document.querySelectorAll('[data-question-select]')];
+            const selectAll = document.getElementById('question-select-all');
+            const button = form.querySelector('[data-bulk-delete]');
+            const countLabel = form.querySelector('[data-selected-count]');
+
+            const updateSelection = () => {
+                const selected = checkboxes.filter((checkbox) => checkbox.checked).length;
+                if (countLabel) countLabel.textContent = selected + (selected === 1 ? ' seleccionada' : ' seleccionadas');
+                if (button) button.disabled = selected === 0;
+                if (selectAll) {
+                    selectAll.checked = selected > 0 && selected === checkboxes.length;
+                    selectAll.indeterminate = selected > 0 && selected < checkboxes.length;
+                }
+            };
+
+            checkboxes.forEach((checkbox) => checkbox.addEventListener('change', updateSelection));
+            selectAll?.addEventListener('change', () => {
+                checkboxes.forEach((checkbox) => { checkbox.checked = selectAll.checked; });
+                updateSelection();
+            });
+
+            form.addEventListener('submit', (event) => {
+                const selected = checkboxes.filter((checkbox) => checkbox.checked).length;
+                if (selected === 0 || !window.confirm('¿Eliminar ' + selected + ' pregunta(s)? Esta acción no se puede deshacer.')) {
+                    event.preventDefault();
+                }
+            });
+
+            updateSelection();
+        })();
+    </script>
 @endsection

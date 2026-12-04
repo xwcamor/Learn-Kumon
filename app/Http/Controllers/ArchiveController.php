@@ -92,7 +92,7 @@ class ArchiveController
         $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:1000']]);
 
         $previousStatus = $room->status;
-        if ($room->status !== 'finished') {
+        if (! in_array($room->status, ['finished', 'expired'], true)) {
             $room->forceFill([
                 'status' => 'finished',
                 'question_phase' => 'finished',

@@ -103,6 +103,11 @@ class QuestionController
         $quiz = $question->quiz;
         $questionName = $question->question_text;
         $questionId = (int) $question->id;
+        foreach ([$question->image_path, $question->audio_path] as $mediaPath) {
+            if ($mediaPath) {
+                File::delete(public_path($mediaPath));
+            }
+        }
         $question->delete();
         $this->syncExamRoomQuestionOrders($quiz);
 
@@ -117,6 +122,63 @@ class QuestionController
         );
 
         return back()->with('success','Pregunta eliminada. La acción quedó registrada en auditoría.');
+    }
+
+    public function bulkDestroy(Request $request, Quiz $quiz): RedirectResponse
+    {
+        $this->authorizeQuiz($quiz);
+
+        $data = $request->validate([
+            'question_ids' => ['required', 'array', 'min:1', 'max:200'],
+            'question_ids.*' => ['required', 'integer', 'distinct', 'min:1'],
+            'reason' => ['required', 'string', 'min:5', 'max:1000'],
+        ]);
+
+        $ids = array_map('intval', $data['question_ids']);
+        $questions = $quiz->questions()->whereIn('id', $ids)->get();
+
+        if ($questions->count() !== count($ids)) {
+            throw ValidationException::withMessages([
+                'question_ids' => 'Una o más preguntas no pertenecen a este cuestionario. Actualiza la página e inténtalo de nuevo.',
+            ]);
+        }
+
+        $deletedCount = $questions->count();
+
+        DB::transaction(function () use ($questions, $quiz, $data, $deletedCount): void {
+            foreach ($questions as $question) {
+                $questionName = $question->question_text;
+                $questionId = (int) $question->id;
+
+                foreach ([$question->image_path, $question->audio_path] as $mediaPath) {
+                    if ($mediaPath) {
+                        File::delete(public_path($mediaPath));
+                    }
+                }
+
+                $question->delete();
+
+                AuditTrail::record(
+                    'question.deleted',
+                    'question',
+                    $questionId,
+                    Str::limit($questionName, 185),
+                    'Se eliminó una pregunta mediante una operación de eliminación múltiple.',
+                    $data['reason'],
+                    [
+                        'quiz_id' => $quiz->id,
+                        'quiz_title' => $quiz->title,
+                        'bulk' => true,
+                        'bulk_count' => $deletedCount,
+                    ]
+                );
+            }
+        });
+
+        $this->syncExamRoomQuestionOrders($quiz);
+
+        return redirect()->route('quizzes.edit', $quiz)
+            ->with('success', $deletedCount . ' pregunta(s) eliminada(s). Cada eliminación quedó registrada en auditoría.');
     }
 
     public function importAi(Request $request, Quiz $quiz): RedirectResponse
@@ -386,7 +448,7 @@ class QuestionController
 
         $quiz->rooms()
             ->where('mode', 'exam')
-            ->where('status', '!=', 'finished')
+            ->whereNotIn('status', ['finished', 'expired'])
             ->get()
             ->each(function ($room) use ($quiz, $questions): void {
                 $questionIds = $questions->pluck('id')->all();

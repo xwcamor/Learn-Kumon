@@ -45,7 +45,11 @@
                 @endunless
             @endif
 
-            @if ($room->mode === 'exam' && $invitationOnly && ! $emailAllowed)
+            @if ($room->status === 'expired')
+                <p class="notice notice-warning">
+                    Esta sala expiró automáticamente por inactividad. Ya no admite participantes; los resultados que se registraron se conservaron en el historial del docente.
+                </p>
+            @elseif ($room->mode === 'exam' && $invitationOnly && ! $emailAllowed)
                 <p class="notice notice-warning">
                     Este examen es por invitación. La cuenta con la que has iniciado sesión no está en la lista autorizada.
                     Cierra sesión e ingresa con el correo que el docente registró, o solicita que agregue tu dirección.

@@ -4,6 +4,18 @@
 
 Learn Fun permite crear cuestionarios, diseñar preguntas, abrir salas públicas o privadas con código de acceso, recibir participantes y competir con cronómetro, puntuación y ranking.
 
+## Vencimiento automático de salas
+
+Las partidas normales se marcan como `expired` cuando una sala de espera supera 2 horas sin actividad del anfitrión ni participantes activos, o cuando una partida en curso acumula 30 minutos sin actividad (con un límite máximo de 12 horas desde el inicio). La actividad del anfitrión y de los participantes mantiene viva la sala. Los exámenes no usan esos límites: se cierran con su fecha y hora `exam_closes_at`. Una sala expirada conserva participantes, respuestas, puntajes y auditoría; nunca se elimina automáticamente.
+
+La tarea `rooms:expire-abandoned` se ejecuta cada 5 minutos. En producción configura una tarea cron de Laravel:
+
+```cron
+* * * * * cd /ruta/a/game_questions && php artisan schedule:run >> /dev/null 2>&1
+```
+
+En cPanel, configura el mismo comando desde **Cron Jobs**, reemplazando la ruta por la carpeta real de la aplicación. Abrir la lista de salas o una sala antigua también comprueba su vencimiento como respaldo.
+
 ## Funcionalidades
 
 - Registro, inicio, cierre y recuperación de cuentas.

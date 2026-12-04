@@ -34,7 +34,7 @@
                         <td>{{ $room->mode === 'exam' ? 'Examen' : 'Partida' }}</td>
                         <td>{{ $room->quiz?->title ?? 'Cuestionario no disponible' }}</td>
                         <td>{{ $room->participants_count }}</td>
-                        <td><span class="status-pill {{ $room->status === 'finished' ? 'status-published' : 'status-draft' }}">{{ $room->status === 'finished' ? 'Finalizada' : ($room->status === 'running' ? 'En curso' : 'En espera') }}</span></td>
+                        <td><span class="status-pill {{ $room->status === 'finished' ? 'status-published' : 'status-draft' }}">{{ $room->status === 'finished' ? 'Finalizada' : ($room->status === 'expired' ? 'Expirada' : ($room->status === 'running' ? 'En curso' : 'En espera')) }}</span></td>
                         <td>{{ $room->created_at?->copy()->timezone($timezone)->format('d/m/Y H:i') }}</td>
                         <td>
                             <div class="table-actions">

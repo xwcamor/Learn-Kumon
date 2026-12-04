@@ -662,6 +662,7 @@
 
   function renderFinished() {
     const isExam = state.mode === 'exam';
+    const expired = state.status === 'expired';
     const top = (state.leaderboard || []).slice(0, 3);
     const finalResults = Array.isArray(state.final_results) ? state.final_results : [];
     const podiumPlaces = [
@@ -746,9 +747,9 @@
     }).join('');
 
     stage.innerHTML = '<section class="game-panel final-screen" style="text-align:center">' +
-      '<span class="eyebrow">' + (isExam ? 'EXAMEN FINALIZADO' : 'PARTIDA FINALIZADA') + '</span>' +
-      '<h1 class="final-title">' + (isExam ? 'Resultados del examen' : '¡Tenemos ganadores!') + '</h1>' +
-      '<p class="muted">' + (isExam ? 'Calificación automática sobre ' + Number(state.grade_max || 20).toFixed(2) + ' puntos.' : 'Así quedó la clasificación de esta partida.') + '</p>' +
+      '<span class="eyebrow">' + (isExam ? 'EXAMEN FINALIZADO' : (expired ? 'SALA EXPIRADA' : 'PARTIDA FINALIZADA')) + '</span>' +
+      '<h1 class="final-title">' + (isExam ? 'Resultados del examen' : (expired ? 'La sala expiró por inactividad' : '¡Tenemos ganadores!')) + '</h1>' +
+      '<p class="muted">' + (isExam ? 'Calificación automática sobre ' + Number(state.grade_max || 20).toFixed(2) + ' puntos.' : (expired ? 'La sala se cerró automáticamente. Los puntajes y respuestas registrados se conservaron.' : 'Así quedó la clasificación de esta partida.')) + '</p>' +
       winnerCelebration +
       (podium ? '<div class="podium">' + podium + '</div>' : '') +
       personalResult +

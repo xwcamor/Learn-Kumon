@@ -461,3 +461,78 @@ a.lk-page-link:hover {
 @media (prefers-reduced-motion: reduce) {
     .lk-role-card { transition: none !important; }
 }
+
+/* Selección y eliminación múltiple del banco de preguntas */
+.question-bulk-form {
+    display: grid;
+    gap: 10px;
+    margin: 12px 0 16px;
+    padding: 13px 15px;
+    border: 1px solid #e9e5f2;
+    border-radius: 13px;
+    background: #fbfaff;
+}
+.question-bulk-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+}
+.question-select-all,
+.question-select-leading label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+.question-select-all {
+    color: #514b69;
+    font-size: 12px;
+    font-weight: 750;
+}
+.question-selection-count {
+    margin-right: auto;
+    color: #858096;
+    font-size: 11px;
+    font-weight: 700;
+}
+.question-select-leading {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.question-select-leading input,
+.question-select-all input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #7058cf;
+    cursor: pointer;
+}
+.question-bulk-reason {
+    display: grid;
+    gap: 6px;
+    color: #69647b;
+    font-size: 11px;
+    font-weight: 750;
+}
+.question-bulk-reason textarea {
+    width: 100%;
+    min-height: 58px;
+    padding: 9px 11px;
+    border: 1px solid #e5e1ed;
+    border-radius: 9px;
+    background: #fff;
+    color: #39354b;
+    font: inherit;
+    font-weight: 500;
+    resize: vertical;
+}
+.question-bulk-form button:disabled {
+    cursor: not-allowed;
+    opacity: .45;
+}
+@media (max-width: 620px) {
+    .question-bulk-toolbar { align-items: flex-start; }
+    .question-selection-count { width: 100%; margin-right: 0; }
+}

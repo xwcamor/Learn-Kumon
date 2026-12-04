@@ -8,6 +8,7 @@ use App\Models\GameRoom;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Support\AuditTrail;
+use App\Support\RoomLifecycle;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,8 @@ class RoomController
 {
     public function index(): View
     {
+        app(RoomLifecycle::class)->expireAbandonedRooms();
+        app(RoomLifecycle::class)->closeOverdueExams();
         $rooms = GameRoom::query()
             ->select(['id', 'quiz_id', 'host_id', 'title', 'code', 'max_players', 'created_at'])
             ->with(['quiz:id,title', 'host:id,name'])
@@ -41,6 +44,8 @@ class RoomController
 
     public function manage(): View
     {
+        app(RoomLifecycle::class)->expireAbandonedRooms();
+        app(RoomLifecycle::class)->closeOverdueExams();
         $user = Auth::user();
         abort_unless(in_array($user->role ?? '', ['admin', 'teacher'], true), 403);
 
@@ -470,7 +475,7 @@ class RoomController
 
     public function state(Request $request,string $code): JsonResponse
     {
-        $room=$this->findRoom($code);
+        $room=$this->findRoom($code, false);
         $isHost=$this->isHost($room);
         $participant=$this->participantFor($room);
         abort_unless($isHost || $participant,403);
@@ -536,6 +541,16 @@ class RoomController
                 $room->refresh();
                 $room->load('quiz');
             }
+        }
+
+        // La actividad del anfitrión mantiene viva la sala; se limita a una escritura cada 20 segundos.
+        if (
+            $isHost
+            && $room->mode === 'game'
+            && in_array($room->status, ['lobby', 'running'], true)
+            && (! $room->updated_at || $room->updated_at->lte(now('UTC')->subSeconds(20)))
+        ) {
+            $room->touch();
         }
 
         // Evita una escritura por cada sondeo (1,5 s) y reduce la contención en MySQL.
@@ -1413,7 +1428,22 @@ class RoomController
             ->exists();
     }
 
-    private function findRoom(string $code): GameRoom { return GameRoom::with('quiz')->whereNull('archived_at')->where('code',Str::upper($code))->firstOrFail(); }
+    private function findRoom(string $code, bool $expireAbandoned = true): GameRoom
+    {
+        $room = GameRoom::with('quiz')->whereNull('archived_at')->where('code', Str::upper($code))->firstOrFail();
+
+        if ($expireAbandoned) {
+            $lifecycle = app(RoomLifecycle::class);
+            $expired = $lifecycle->expireIfAbandoned($room);
+            $lifecycle->closeOverdueExams();
+
+            if ($expired || ($room->mode === 'exam' && $room->exam_closes_at && now('UTC')->greaterThanOrEqualTo($room->exam_closes_at))) {
+                $room->refresh()->load('quiz');
+            }
+        }
+
+        return $room;
+    }
     private function isHost(GameRoom $room): bool
     {
         if (! Auth::check()) {
