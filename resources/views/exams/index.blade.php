@@ -82,7 +82,7 @@
         </div>
 
         @if ($rooms->hasPages())
-            <div class="workspace-pagination">{{ $rooms->links('vendor.pagination.learn-kumon') }}</div>
+            {{ $rooms->links('vendor.pagination.learn-kumon') }}
         @endif
     </section>
 </div>
