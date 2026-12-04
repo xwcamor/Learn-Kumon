@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Quiz;
+use App\Support\AuditTrail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,6 +22,7 @@ class QuizController
         $quizzes = Quiz::query()
             ->with(['user'])
             ->withCount('questions')
+            ->whereNull('archived_at')
             ->where('is_template', false)
             ->where(function ($query) use ($user, $isManager): void {
                 $query->where('user_id', $user->id);
@@ -33,6 +35,7 @@ class QuizController
 
         $templates = Quiz::query()
             ->withCount('questions')
+            ->whereNull('archived_at')
             ->where('is_template', true)
             ->where(function ($query) use ($isManager): void {
                 $query->where('purpose', 'quiz');
@@ -66,6 +69,7 @@ class QuizController
         $data['is_published']=false;
         $quiz = Quiz::create($data);
         $this->saveQuizBackground($request, $quiz);
+        AuditTrail::record('quiz.created', 'quiz', (int) $quiz->id, $quiz->title, 'Cuestionario creado.');
 
         return redirect()->route('quizzes.edit', $quiz)
             ->with('success', 'Cuestionario creado. Puedes agregar preguntas manualmente o generarlas con el asistente de IA.');
@@ -74,6 +78,7 @@ class QuizController
     public function edit(Quiz $quiz): View
     {
         abort_unless($quiz->user_id === Auth::id() || (Auth::user()->role ?? '') === 'admin', 403);
+        abort_if($quiz->archived_at, 409, 'Este cuestionario está archivado. Restáuralo desde Papelera para editarlo.');
 
         $quiz->load('questions.options');
 
@@ -83,6 +88,8 @@ class QuizController
     public function update(Request $request, Quiz $quiz): RedirectResponse
     {
         abort_unless($quiz->user_id===Auth::id() || (Auth::user()->role ?? '')==='admin',403);
+        abort_if($quiz->archived_at, 409, 'Este cuestionario está archivado.');
+        $before = $quiz->only(['title', 'description', 'is_published', 'time_limit_seconds']);
         $data=$request->validate([
             'title'=>['required','string','max:160'],'description'=>['nullable','string','max:2000'],
             'time_limit_seconds'=>['required','integer','min:5','max:300'],
@@ -97,6 +104,15 @@ class QuizController
         unset($data['background'], $data['remove_background']);
         $quiz->update($data);
         $this->saveQuizBackground($request, $quiz);
+        AuditTrail::record(
+            'quiz.updated',
+            'quiz',
+            (int) $quiz->id,
+            $quiz->title,
+            'Se actualizaron los datos del cuestionario.',
+            null,
+            ['before' => $before, 'after' => $quiz->only(['title', 'description', 'is_published', 'time_limit_seconds'])]
+        );
         return redirect()->route('quizzes.index')->with('success','Cuestionario actualizado.');
     }
 
@@ -202,11 +218,37 @@ class QuizController
         }
     }
 
-    public function destroy(Quiz $quiz): RedirectResponse
+    public function destroy(Request $request, Quiz $quiz): RedirectResponse
     {
         abort_unless($quiz->user_id===Auth::id() || (Auth::user()->role ?? '')==='admin',403);
         abort_if($quiz->is_template || $quiz->is_shared,403,'Los bancos compartidos y las plantillas institucionales están protegidos.');
-        $quiz->delete();
-        return back()->with('success','Cuestionario eliminado.');
+        abort_if($quiz->archived_at, 409, 'El cuestionario ya está archivado.');
+
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'min:5', 'max:1000'],
+        ]);
+
+        $activeRooms = $quiz->rooms()
+            ->whereNull('archived_at')
+            ->whereIn('status', ['lobby', 'running'])
+            ->count();
+
+        if ($activeRooms > 0) {
+            return back()->withErrors([
+                'archive' => 'No puedes archivar este cuestionario porque tiene salas activas. Cierra o archiva primero esas salas.',
+            ]);
+        }
+
+        $quiz->forceFill(['archived_at' => now('UTC')])->save();
+        AuditTrail::record(
+            'quiz.archived',
+            'quiz',
+            (int) $quiz->id,
+            $quiz->title,
+            'Cuestionario archivado; sus preguntas y referencias históricas se conservaron.',
+            $data['reason']
+        );
+
+        return back()->with('success','Cuestionario archivado. Puedes restaurarlo desde Papelera.');
     }
 }
