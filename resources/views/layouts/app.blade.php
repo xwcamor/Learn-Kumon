@@ -23,7 +23,7 @@
                 <a class="{{ request()->routeIs('dashboard') ? 'is-active' : '' }}" href="{{ route('dashboard') }}">Panel</a>
                 <a class="{{ request()->routeIs('quizzes.*','questions.*') ? 'is-active' : '' }}" href="{{ route('quizzes.index') }}">Cuestionarios</a>
                 @if(in_array(auth()->user()->role ?? '', ['admin','teacher'], true))
-                    <details class="nav-dropdown" @if(request()->routeIs('rooms.manage','rooms.create','exams.*','users.*','audit.*','archive.*')) open @endif>
+                    <details class="nav-dropdown">
                         <summary class="{{ request()->routeIs('rooms.manage','rooms.create','exams.*','users.*','audit.*','archive.*') ? 'is-active' : '' }}">
                             Gestión <span aria-hidden="true">⌄</span>
                         </summary>
