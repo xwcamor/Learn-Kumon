@@ -28,6 +28,7 @@
             <form method="POST" action="{{ route('profile.update') }}" class="workspace-form">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="timezone" value="{{ $timezone }}">
                 <div class="workspace-field">
                     <label for="name">Nombre para mostrar</label>
                     <input id="name" class="room-create-input" name="name" value="{{ old('name', $user->name) }}" maxlength="120" required>
