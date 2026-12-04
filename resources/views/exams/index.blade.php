@@ -61,6 +61,16 @@
                                 <div class="workspace-heading-actions">
                                     <a class="btn btn-secondary btn-sm" href="{{ route('rooms.show', $room->code) }}">Abrir</a>
                                     <a class="btn btn-primary btn-sm" href="{{ route('exams.results', $room->code) }}">Ver notas</a>
+                                    <details class="archive-details">
+                                        <summary class="btn btn-danger-ghost btn-sm">Archivar</summary>
+                                        <form method="POST" action="{{ route('archive.room', $room->code) }}" class="archive-form">
+                                            @csrf
+                                            <label>Motivo del archivo
+                                                <textarea name="reason" rows="2" minlength="5" maxlength="1000" placeholder="Indica por qué se archiva este examen..." required></textarea>
+                                            </label>
+                                            <button class="btn btn-danger-ghost btn-sm" type="submit">Confirmar archivo</button>
+                                        </form>
+                                    </details>
                                 </div>
                             </td>
                         </tr>
