@@ -1,6 +1,13 @@
 @extends('layouts.app')
 @section('title', 'Panel | Learn Kumon')
 @section('content')
+@php
+    $dashboardRoleLabel = match(auth()->user()->role ?? 'student') {
+        'admin' => 'Administrador',
+        'teacher' => 'Profesor',
+        default => 'Estudiante',
+    };
+@endphp
 <div class="lk-dashboard">
     <section class="lk-welcome">
         <div class="lk-welcome-copy">
@@ -118,7 +125,7 @@
             </section>
             <section class="lk-aside-card lk-aside-profile">
                 <div class="lk-profile-avatar">{{ mb_substr(auth()->user()->name, 0, 1) }}</div>
-                <div><strong>{{ auth()->user()->name }}</strong><small>{{ match(auth()->user()->role ?? 'student') { 'admin' => 'Administrador', 'teacher' => 'Profesor', default => 'Estudiante' } }}</small></div>
+                <div><strong>{{ auth()->user()->name }}</strong><small>{{ $dashboardRoleLabel }}</small></div>
                 <a href="{{ route('profile.edit') }}" aria-label="Editar perfil">↗</a>
             </section>
         </aside>
