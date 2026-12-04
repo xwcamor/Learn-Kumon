@@ -89,7 +89,7 @@ echo "Conexion MySQL: OK ({$database})" . PHP_EOL;
 $requiredTables = [
     'users', 'password_reset_tokens', 'sessions', 'cache', 'cache_locks',
     'jobs', 'job_batches', 'failed_jobs', 'migrations', 'quizzes',
-    'questions', 'question_options', 'game_rooms', 'game_participants', 'game_answers', 'exam_invitations',
+    'questions', 'question_options', 'game_rooms', 'game_participants', 'game_answers', 'exam_invitations', 'audit_logs',
 ];
 
 $existingTables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
@@ -106,13 +106,14 @@ if ($missingTables !== []) {
 echo 'Tablas principales: ' . count($requiredTables) . '/' . count($requiredTables) . ' encontradas.' . PHP_EOL;
 
 $requiredColumns = [
-    'users' => ['role', 'student_id'],
-    'quizzes' => ['background_path', 'purpose', 'is_shared'],
+    'users' => ['role', 'student_id', 'timezone'],
+    'quizzes' => ['background_path', 'purpose', 'is_shared', 'archived_at'],
     'questions' => ['image_path', 'audio_path', 'youtube_video_id', 'youtube_start_seconds', 'youtube_end_seconds'],
-    'game_rooms' => ['lock_keyboard', 'require_fullscreen', 'fullscreen_exit_limit', 'mode', 'grade_max', 'exam_opens_at', 'exam_closes_at', 'exam_attempt_limit'],
+    'game_rooms' => ['lock_keyboard', 'require_fullscreen', 'fullscreen_exit_limit', 'mode', 'grade_max', 'exam_opens_at', 'exam_closes_at', 'exam_attempt_limit', 'archived_at'],
     'game_participants' => ['fullscreen_exit_count', 'is_disqualified', 'disqualified_at', 'exam_started_at', 'exam_current_index', 'exam_submitted_at', 'attempt_number'],
     'game_answers' => ['selected_option_ids'],
     'exam_invitations' => ['game_room_id', 'invited_by', 'email'],
+    'audit_logs' => ['actor_user_id', 'action', 'subject_type', 'subject_id', 'subject_name', 'reason', 'created_at'],
 ];
 
 $columnCheck = $pdo->prepare(
