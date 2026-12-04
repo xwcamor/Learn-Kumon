@@ -28,12 +28,13 @@ class ProfileController
     public function edit(): View
     {
         $user = auth()->user();
-        $timezone = $user->timezone ?: 'America/Lima';
+        $storedTimezone = $user->timezone ?: 'America/Lima';
+        $timezone = array_key_exists($storedTimezone, self::TIMEZONES) ? $storedTimezone : 'America/Lima';
 
         return view('profile.edit', [
             'user' => $user,
             'timezones' => self::TIMEZONES,
-            'timezone' => array_key_exists($timezone, self::TIMEZONES) ? $timezone : 'America/Lima',
+            'timezone' => $timezone,
             'currentTime' => now($timezone),
             'officialTimezone' => 'America/Lima',
         ]);
