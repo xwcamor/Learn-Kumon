@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\GameRoom;
+use App\Support\AuditTrail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -150,6 +151,7 @@ class ExamResultController
             ]);
 
         $query = GameRoom::query()
+            ->whereNull('archived_at')
             ->with('quiz')
             ->withCount('participants')
             ->where('mode', 'exam')
