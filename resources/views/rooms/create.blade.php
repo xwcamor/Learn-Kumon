@@ -174,6 +174,14 @@
                     <small>El alumno podrá volver a rendir mientras el horario esté abierto. El sistema conservará automáticamente su nota más alta.</small>
                     @error('exam_attempt_limit') <span class="field-error">{{ $message }}</span> @enderror
                 </div>
+                <div id="exam-invitations-field" class="workspace-field" hidden>
+                    <label for="exam-allowed-emails">Correos autorizados para rendir</label>
+                    <textarea id="exam-allowed-emails" class="room-create-input" name="allowed_emails" rows="5"
+                        maxlength="20000" placeholder="alumno1@correo.com&#10;alumno2@correo.com&#10;alumno3@correo.com">{{ old('allowed_emails') }}</textarea>
+                    <small>Escribe un correo por línea o sepáralos con coma o punto y coma. Solo podrán ingresar quienes inicien sesión con uno de estos correos.</small>
+                    <small>Déjalo vacío para que cualquier usuario con cuenta y enlace pueda acceder. Puedes invitar hasta 200 correos.</small>
+                    @error('allowed_emails') <span class="field-error">{{ $message }}</span> @enderror
+                </div>
                 <div id="exam-schedule-fields" class="workspace-panel" hidden style="margin-top:18px">
                     <div class="workspace-section-kicker">HORARIO DE DISPONIBILIDAD</div>
                     <h3>¿Cuándo podrán rendir el examen?</h3>
@@ -384,13 +392,17 @@
     const scheduleField = document.getElementById('exam-schedule-fields');
     const attemptLimitField = document.getElementById('exam-attempt-limit-field');
     const attemptLimitSelect = document.getElementById('exam-attempt-limit');
+    const invitationsField = document.getElementById('exam-invitations-field');
+    const invitationsInput = document.getElementById('exam-allowed-emails');
     const modes = document.querySelectorAll('input[name="mode"]');
     const sync = () => {
         const isExam = document.querySelector('input[name="mode"]:checked')?.value === 'exam';
         gradeField.hidden = !isExam;
         scheduleField.hidden = !isExam;
         attemptLimitField.hidden = !isExam;
+        invitationsField.hidden = !isExam;
         attemptLimitSelect.disabled = !isExam;
+        invitationsInput.disabled = !isExam;
         scheduleField.querySelectorAll('input').forEach(input => {
             input.disabled = !isExam;
             input.required = isExam;
