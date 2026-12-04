@@ -18,6 +18,7 @@ echo   4. Ejecuta los seeders de forma segura.
 echo   5. Mantiene seis bancos institucionales compartidos, cada uno con 20 preguntas.
 echo   6. Verifica los perfiles, las dos plantillas base y la configuracion de intentos.
 echo   7. Mantiene horarios de examen con hora interna UTC y horario visible de Lima.
+echo   8. Verifica perfil, preferencia de zona horaria, papelera y bitacora de auditoria.
 echo.
 echo No utiliza migrate:fresh ni elimina tablas.
 echo Los cuestionarios antiguos con salas se archivan para conservar sus intentos.
@@ -103,6 +104,9 @@ echo La cuenta administradora y las 20 cuentas SENATI fueron verificadas.
 echo Los seis bancos compartidos conservan sus 20 preguntas.
 echo Las plantillas base QUIZ y EXAMEN estan disponibles.
 echo Los examenes usan fechas UTC y se muestran en hora de Lima.
+echo Cada perfil tiene una zona horaria de visualizacion; el examen sigue en hora oficial Lima.
+echo La papelera conserva cuestionarios, salas, intentos y calificaciones archivados.
+echo La tabla audit_logs conserva usuario, fecha, accion y motivo de los cambios.
 echo Los intentos permitidos y la mejor nota se guardan por estudiante.
 echo Puedes iniciar con: php artisan serve
 echo.
