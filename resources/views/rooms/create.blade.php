@@ -179,7 +179,7 @@
                     <textarea id="exam-allowed-emails" class="room-create-input" name="allowed_emails" rows="5"
                         maxlength="20000" placeholder="alumno1@correo.com&#10;alumno2@correo.com&#10;alumno3@correo.com">{{ old('allowed_emails') }}</textarea>
                     <small>Escribe un correo por línea o sepáralos con coma o punto y coma. Solo podrán ingresar quienes inicien sesión con uno de estos correos.</small>
-                    <small>Déjalo vacío para que cualquier usuario con cuenta y enlace pueda acceder. Puedes invitar hasta 200 correos.</small>
+                    <small>Déjalo vacío para que cualquier usuario con cuenta y enlace pueda acceder. Si configuraste contraseña para la sala, también deberán ingresarla. Puedes autorizar hasta 200 correos.</small>
                     @error('allowed_emails') <span class="field-error">{{ $message }}</span> @enderror
                 </div>
                 <div id="exam-schedule-fields" class="workspace-panel" hidden style="margin-top:18px">
