@@ -29,18 +29,23 @@ class ArchiveController
         $isAdmin = ($user->role ?? '') === 'admin';
 
         $quizzes = Quiz::query()
+            ->select(['id', 'user_id', 'title', 'archived_at'])
+            ->withCount('questions')
             ->whereNotNull('archived_at')
             ->when(! $isAdmin, fn ($query) => $query->where('user_id', $user->id))
             ->latest('archived_at')
-            ->get();
+            ->paginate(10, ['*'], 'quiz_page')
+            ->withQueryString();
 
         $rooms = GameRoom::query()
-            ->with('quiz')
+            ->select(['id', 'quiz_id', 'host_id', 'title', 'code', 'mode', 'archived_at'])
+            ->with('quiz:id,title')
             ->withCount('participants')
             ->whereNotNull('archived_at')
             ->when(! $isAdmin, fn ($query) => $query->where('host_id', $user->id))
             ->latest('archived_at')
-            ->get();
+            ->paginate(10, ['*'], 'room_page')
+            ->withQueryString();
 
         $timezone = $user->timezone ?: 'America/Lima';
         return view('archive.index', compact('quizzes', 'rooms', 'timezone'));
