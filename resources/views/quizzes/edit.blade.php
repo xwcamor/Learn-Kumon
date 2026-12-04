@@ -30,6 +30,18 @@
                     <a class="btn btn-primary" href="{{ route('rooms.create', ['quiz_id' => $quiz->id]) }}">Crear sala <span>→</span></a>
                 @endif
                 <a class="btn btn-secondary" href="{{ route('quizzes.index') }}">Volver a biblioteca</a>
+                @if (! $quiz->is_template && ! $quiz->is_shared && ($quiz->user_id === auth()->id() || (auth()->user()->role ?? '') === 'admin'))
+                    <details class="archive-details">
+                        <summary class="btn btn-danger-ghost">Archivar cuestionario</summary>
+                        <form method="POST" action="{{ route('archive.quiz', $quiz) }}" class="archive-form">
+                            @csrf
+                            <label>Motivo del archivo
+                                <textarea name="reason" rows="2" minlength="5" maxlength="1000" placeholder="Indica por qué archivas este cuestionario..." required></textarea>
+                            </label>
+                            <button class="btn btn-danger-ghost btn-sm" type="submit">Confirmar archivo</button>
+                        </form>
+                    </details>
+                @endif
             </div>
         </header>
 
