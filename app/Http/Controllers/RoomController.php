@@ -68,6 +68,7 @@ class RoomController
             'exam_attempt_limit'=>['required_if:mode,exam','nullable','integer','min:1','max:5'],
             'exam_opens_at'=>['required_if:mode,exam','nullable','date'],
             'exam_closes_at'=>['required_if:mode,exam','nullable','date','after:exam_opens_at'],
+            'allowed_emails'=>['nullable','string','max:20000'],
         ]);
         $quiz=Quiz::with('questions.options')->findOrFail($data['quiz_id']);
         $isOfficialExam = $quiz->purpose === 'exam'
@@ -105,6 +106,29 @@ class RoomController
             throw ValidationException::withMessages([
                 'exam_closes_at' => 'La hora de cierre debe ser posterior a la hora de apertura.',
             ]);
+        }
+
+        $allowedEmails = [];
+        if ($data['mode'] === 'exam') {
+            $rawEmails = trim((string) ($data['allowed_emails'] ?? ''));
+            if ($rawEmails !== '') {
+                $emailTokens = preg_split('/[\\s,;]+/', $rawEmails, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                foreach ($emailTokens as $email) {
+                    $normalizedEmail = mb_strtolower(trim($email));
+                    if (! filter_var($normalizedEmail, FILTER_VALIDATE_EMAIL) || mb_strlen($normalizedEmail) > 190) {
+                        throw ValidationException::withMessages([
+                            'allowed_emails' => 'Revisa el correo inválido: ' . $email,
+                        ]);
+                    }
+                    $allowedEmails[$normalizedEmail] = $normalizedEmail;
+                }
+
+                if (count($allowedEmails) > 200) {
+                    throw ValidationException::withMessages([
+                        'allowed_emails' => 'Puedes autorizar como máximo 200 correos por examen.',
+                    ]);
+                }
+            }
         }
 
         // Cada examen debe ser un cuestionario propio del docente, nunca una plantilla compartida.
@@ -163,21 +187,37 @@ class RoomController
             $optionOrders[(string)$question->id]=$ids;
         }
         do{$code=Str::upper(Str::random(6));}while(GameRoom::where('code',$code)->exists());
-        $room=GameRoom::create([
-            'quiz_id'=>$quiz->id,'host_id'=>Auth::id(),'title'=>$data['title'],'code'=>$code,
-            'visibility'=>$data['visibility'],'password_hash'=>$data['visibility']==='private' && filled($data['password'] ?? null)?Hash::make($data['password']):null,
-            'max_players'=>$data['max_players'],
-            'lock_keyboard'=>$request->boolean('lock_keyboard'),
-            'require_fullscreen'=>$request->boolean('require_fullscreen'),
-            'fullscreen_exit_limit'=>$request->boolean('require_fullscreen') ? (int)$data['fullscreen_exit_limit'] : 3,
-            'mode'=>$data['mode'],
-            'grade_max'=>$data['mode']==='exam' ? ($isOfficialExam ? 20 : $data['grade_max']) : 20,
-            'exam_attempt_limit'=>$data['mode']==='exam' ? (int) ($data['exam_attempt_limit'] ?? 1) : 1,
-            'exam_opens_at'=>$examOpensAt,
-            'exam_closes_at'=>$examClosesAt,
-            'status'=>'lobby','question_phase'=>'question',
-            'current_question_index'=>0,'question_order'=>$questionIds,'option_orders'=>$optionOrders,
-        ]);
+        $room = DB::transaction(function () use ($quiz, $data, $request, $isOfficialExam, $examOpensAt, $examClosesAt, $questionIds, $optionOrders, $code, $allowedEmails): GameRoom {
+            $room = GameRoom::create([
+                'quiz_id'=>$quiz->id,'host_id'=>Auth::id(),'title'=>$data['title'],'code'=>$code,
+                'visibility'=>$data['visibility'],'password_hash'=>$data['visibility']==='private' && filled($data['password'] ?? null)?Hash::make($data['password']):null,
+                'max_players'=>$data['max_players'],
+                'lock_keyboard'=>$request->boolean('lock_keyboard'),
+                'require_fullscreen'=>$request->boolean('require_fullscreen'),
+                'fullscreen_exit_limit'=>$request->boolean('require_fullscreen') ? (int)$data['fullscreen_exit_limit'] : 3,
+                'mode'=>$data['mode'],
+                'grade_max'=>$data['mode']==='exam' ? ($isOfficialExam ? 20 : $data['grade_max']) : 20,
+                'exam_attempt_limit'=>$data['mode']==='exam' ? (int) ($data['exam_attempt_limit'] ?? 1) : 1,
+                'exam_opens_at'=>$examOpensAt,
+                'exam_closes_at'=>$examClosesAt,
+                'status'=>'lobby','question_phase'=>'question',
+                'current_question_index'=>0,'question_order'=>$questionIds,'option_orders'=>$optionOrders,
+            ]);
+
+            if ($data['mode'] === 'exam' && $allowedEmails !== []) {
+                $room->examInvitations()->createMany(
+                    array_map(
+                        fn (string $email): array => [
+                            'invited_by' => Auth::id(),
+                            'email' => $email,
+                        ],
+                        array_values($allowedEmails)
+                    )
+                );
+            }
+
+            return $room;
+        });
         return redirect()->route('rooms.show',$room->code)->with('success','Sala creada. Comparte el código con tus participantes.');
     }
 
@@ -192,6 +232,11 @@ class RoomController
         }
         $isHost=$this->isHost($room);
         $participant=$this->participantFor($room);
+        $invitationOnly = $room->mode === 'exam'
+            && $room->examInvitations()->exists();
+        $emailAllowed = ! $invitationOnly
+            || $isHost
+            || (Auth::check() && $this->examEmailAllowed($room, (string) Auth::user()->email));
         $canEditQuiz = $isHost
             && ($room->quiz?->user_id === Auth::id() || (Auth::user()->role ?? '') === 'admin')
             && ! $room->answers()->exists();
@@ -204,7 +249,7 @@ class RoomController
                 && $nowUtc->greaterThanOrEqualTo($room->exam_opens_at)
                 && $nowUtc->lessThan($room->exam_closes_at)
             );
-            return view('rooms.join',compact('room','examAvailable'));
+            return view('rooms.join', compact('room', 'examAvailable', 'invitationOnly', 'emailAllowed'));
         }
         return view('rooms.show',compact('room','isHost','participant','canEditQuiz'));
     }
@@ -242,6 +287,13 @@ class RoomController
             if ($lockedRoom->mode === 'exam') {
                 if (! Auth::check()) {
                     return ['error' => 'auth', 'message' => 'Debes ingresar con tu cuenta para rendir este examen.'];
+                }
+
+                if (! $this->examEmailAllowed($lockedRoom, (string) Auth::user()->email)) {
+                    return [
+                        'error' => 'email',
+                        'message' => 'Este examen está restringido a los correos invitados. Inicia sesión con el correo que el docente autorizó.',
+                    ];
                 }
 
                 $studentAttempts = $lockedRoom->participants()
@@ -1287,6 +1339,20 @@ class RoomController
         File::copy(public_path($path), public_path($destination));
 
         return $destination;
+    }
+
+    private function examEmailAllowed(GameRoom $room, string $email): bool
+    {
+        $invitations = DB::table('exam_invitations')
+            ->where('game_room_id', $room->id);
+
+        if (! (clone $invitations)->exists()) {
+            return true;
+        }
+
+        return (clone $invitations)
+            ->where('email', mb_strtolower(trim($email)))
+            ->exists();
     }
 
     private function findRoom(string $code): GameRoom { return GameRoom::with('quiz')->where('code',Str::upper($code))->firstOrFail(); }
