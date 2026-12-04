@@ -26,7 +26,6 @@ class RoomController
     public function index(): View
     {
         app(RoomLifecycle::class)->expireAbandonedRooms();
-        app(RoomLifecycle::class)->closeOverdueExams();
         $rooms = GameRoom::query()
             ->select(['id', 'quiz_id', 'host_id', 'title', 'code', 'max_players', 'created_at'])
             ->with(['quiz:id,title', 'host:id,name'])
