@@ -39,7 +39,9 @@ class AuthController
         $user = User::create(['name'=>$data['name'],'email'=>$data['email'],'password'=>Hash::make($data['password']),'role'=>'student']);
         Auth::login($user);
         $request->session()->regenerate();
-        return redirect()->intended(route('dashboard'))->with('success','Tu cuenta está lista.');
+        // A registration is a new student account. Do not honor an old intended URL:
+        // it may point to teacher-only routes and return 403 even though login succeeded.
+        return redirect()->route('dashboard')->with('success','Tu cuenta está lista.');
     }
 
     public function sendResetLink(Request $request): RedirectResponse
