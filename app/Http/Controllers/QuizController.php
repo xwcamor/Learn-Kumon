@@ -19,34 +19,50 @@ class QuizController
         $user = Auth::user();
         $isManager = in_array($user->role ?? '', ['admin', 'teacher'], true);
 
+        // Paginate the owner's collection in SQL. Never fetch all quizzes and filter a
+        // Collection afterwards: the database returns only the current page (12 rows).
         $quizzes = Quiz::query()
-            ->with(['user'])
+            ->select([
+                'id', 'user_id', 'title', 'description', 'time_limit_seconds',
+                'is_published', 'is_template', 'purpose', 'is_shared', 'created_at',
+            ])
             ->withCount('questions')
+            ->where('user_id', $user->id)
             ->whereNull('archived_at')
             ->where('is_template', false)
-            ->where(function ($query) use ($user, $isManager): void {
-                $query->where('user_id', $user->id);
-                if ($isManager) {
-                    $query->orWhere('is_shared', true);
-                }
-            })
-            ->latest()
-            ->paginate(12);
+            ->where('is_shared', false)
+            ->latest('created_at')
+            ->paginate(12)
+            ->withQueryString();
+
+        // Institutional shared banks are a separate, independently paginated list.
+        // Students do not receive this query at all.
+        $sharedQuizzes = $isManager
+            ? Quiz::query()
+                ->select([
+                    'id', 'user_id', 'title', 'description', 'time_limit_seconds',
+                    'is_published', 'is_template', 'purpose', 'is_shared', 'created_at',
+                ])
+                ->with(['user:id,name'])
+                ->withCount('questions')
+                ->whereNull('archived_at')
+                ->where('is_template', false)
+                ->where('is_shared', true)
+                ->latest('created_at')
+                ->paginate(6, ['*'], 'shared_page')
+                ->withQueryString()
+            : collect();
 
         $templates = Quiz::query()
             ->withCount('questions')
             ->whereNull('archived_at')
             ->where('is_template', true)
-            ->where(function ($query) use ($isManager): void {
-                $query->where('purpose', 'quiz');
-                if ($isManager) {
-                    $query->orWhere('purpose', 'exam');
-                }
-            })
+            ->whereIn('purpose', $isManager ? ['quiz', 'exam'] : ['quiz'])
             ->orderBy('purpose')
+            ->limit(2)
             ->get();
 
-        return view('quizzes.index', compact('quizzes', 'templates', 'isManager'));
+        return view('quizzes.index', compact('quizzes', 'sharedQuizzes', 'templates', 'isManager'));
     }
 
     public function create(): View { return view('quizzes.create'); }
