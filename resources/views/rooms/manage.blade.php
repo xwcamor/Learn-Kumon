@@ -61,7 +61,7 @@
                 </tbody>
             </table>
         </div>
-        {{ $rooms->links() }}
+        {{ $rooms->links('vendor.pagination.learn-kumon') }}
     </section>
 </div>
 @endsection
