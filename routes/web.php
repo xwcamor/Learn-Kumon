@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ArchiveController;
+use App\Http\Controllers\AuditController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExamResultController;
 use App\Http\Controllers\QuestionController;
@@ -35,6 +38,14 @@ Route::middleware('guest')->group(function(){
 });
 
 Route::middleware('auth')->group(function(){
+    Route::get('/perfil',[ProfileController::class,'edit'])->name('profile.edit');
+    Route::put('/perfil',[ProfileController::class,'update'])->name('profile.update');
+    Route::get('/auditoria',[AuditController::class,'index'])->name('audit.index');
+    Route::get('/papelera',[ArchiveController::class,'index'])->name('archive.index');
+    Route::post('/cuestionarios/{quiz}/archivar',[ArchiveController::class,'archiveQuiz'])->name('archive.quiz');
+    Route::post('/cuestionarios/{quiz}/restaurar',[ArchiveController::class,'restoreQuiz'])->name('archive.quiz.restore');
+    Route::post('/salas/{code}/archivar',[ArchiveController::class,'archiveRoom'])->name('archive.room');
+    Route::post('/salas/{code}/restaurar',[ArchiveController::class,'restoreRoom'])->name('archive.room.restore');
     Route::post('/salir',[AuthController::class,'logout'])->name('logout');
     Route::get('/panel',DashboardController::class)->name('dashboard');
     Route::get('/usuarios',[UserManagementController::class,'index'])->name('users.index');
@@ -57,6 +68,7 @@ Route::middleware('auth')->group(function(){
     Route::get('/preguntas/{question}/editar',[QuestionController::class,'edit'])->name('questions.edit');
     Route::put('/preguntas/{question}',[QuestionController::class,'update'])->name('questions.update');
     Route::delete('/preguntas/{question}',[QuestionController::class,'destroy'])->name('questions.destroy');
+    Route::get('/mis-salas',[RoomController::class,'manage'])->name('rooms.manage');
     Route::get('/salas/crear',[RoomController::class,'create'])->name('rooms.create');
     Route::post('/salas',[RoomController::class,'store'])->name('rooms.store');
     Route::post('/salas/{code}/iniciar',[RoomController::class,'start'])->name('rooms.start');
