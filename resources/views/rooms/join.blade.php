@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Unirse a ' . $room->title . ' | Learn Fun')
+@section('title', 'Unirse a ' . $room->title . ' | Learn Kumon')
 
 @section('content')
     <div class="room-join-layout">
