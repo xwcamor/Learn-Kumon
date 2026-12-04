@@ -20,7 +20,7 @@ Learn Fun permite crear cuestionarios, diseñar preguntas, abrir salas públicas
 - Cuatro bancos por curso: Oracle Database, Algoritmos, Sistemas Operativos y Frontend Developer Web, cada uno con 20 preguntas y seis alternativas.
 - Una evaluación final mixta de 20 preguntas, con cinco preguntas tomadas de cada banco de curso.
 - Un banco para examen formal de 20 preguntas que reutiliza exactamente las mismas preguntas de la evaluación final; no agrega preguntas nuevas.
-- Tres perfiles: **Administrador**, **Profesor** y **Estudiante**. El administrador asigna profesores desde **Usuarios**; el estudiante puede crear y editar cuestionarios, pero no crear salas ni programar exámenes.
+- Tres perfiles: **Administrador**, **Docente** y **Estudiante**. Durante el registro público, la persona elige directamente entre Docente o Estudiante; la cuenta queda habilitada sin solicitud ni aprobación. El administrador es interno y nunca aparece como opción pública. El estudiante puede crear y editar cuestionarios, practicar, participar en salas y rendir exámenes asignados; no puede crear salas ni programar exámenes.
 - Dos plantillas base reales y vacías: **QUIZ** (turquesa) y **EXAMEN** (violeta). Los bancos de `camorales@senati.pe` se muestran aparte como **recursos institucionales compartidos**, no como plantillas.
 - Los profesores crean salas y programan exámenes con bancos propios o copias de bancos institucionales. La plantilla original compartida no se modifica.
 - Salas públicas y privadas con interfaz de invitación y enlace directo para compartir.
@@ -108,7 +108,7 @@ El catálogo público `database/seeders/data/cuentas_senati.json` crea una cuent
 | Administrador | `camorales@senati.pe` | `1234567891` |
 | Estudiante | Su correo SENATI | Su ID de estudiante, incluidos los ceros iniciales |
 
-Los IDs se almacenan como texto en `users.student_id`; no se rellenan ni se fuerzan a diez dígitos. Las 20 cuentas SENATI comienzan como **Estudiante**. El administrador puede promover cualquiera a **Profesor** desde **Panel → Usuarios**; esa promoción se conserva al volver a ejecutar `INSTALAR.bat`. **El repositorio es público, por lo que los nombres, correos, IDs y claves iniciales del catálogo también son públicos.** El seeder vuelve a establecer esas claves cuando se ejecuta `db:seed`; cambia este mecanismo antes de usar el sistema con información o resultados que deban permanecer privados.
+Los IDs se almacenan como texto en `users.student_id`; no se rellenan ni se fuerzan a diez dígitos. Las 20 cuentas SENATI comienzan como **Estudiante**. Las cuentas creadas mediante el formulario público seleccionan **Docente** o **Estudiante** y reciben ese perfil inmediatamente. El administrador puede corregir el perfil de una cuenta desde **Panel → Usuarios**; esa modificación se conserva al volver a ejecutar `INSTALAR.bat`. **El repositorio es público, por lo que los nombres, correos, IDs y claves iniciales del catálogo también son públicos.** El seeder vuelve a establecer esas claves cuando se ejecuta `db:seed`; cambia este mecanismo antes de usar el sistema con información o resultados que deban permanecer privados.
 
 ## Reparar o actualizar la base de datos
 
