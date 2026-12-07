@@ -54,7 +54,7 @@ class ArchiveController
     public function archiveQuiz(Request $request, Quiz $quiz): RedirectResponse
     {
         abort_unless($this->canManageQuiz($quiz), 403);
-        abort_if($quiz->is_template || $quiz->is_shared, 403, 'Las plantillas y los bancos institucionales están protegidos.');
+        abort_if($quiz->is_template || $quiz->is_shared, 403, 'Las plantillas base y los bancos compartidos están protegidos.');
         abort_if($quiz->archived_at, 409, 'El cuestionario ya está archivado.');
 
         $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:1000']]);
