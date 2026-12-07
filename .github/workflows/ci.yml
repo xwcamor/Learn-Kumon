@@ -1,0 +1,78 @@
+name: Learn Kumon CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, bcmath, pdo_sqlite, fileinfo, gd
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Prepare Laravel 13 test project
+        run: composer create-project --prefer-dist laravel/laravel "$RUNNER_TEMP/learn-kumon" "13.*" --no-interaction
+
+      - name: Overlay Learn Kumon source
+        run: |
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='vendor/' \
+            --exclude='node_modules/' \
+            --exclude='.env' \
+            --exclude='composer.json' \
+            --exclude='composer.lock' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='phpunit.xml' \
+            --exclude='vite.config.js' \
+            ./ "$RUNNER_TEMP/learn-kumon/"
+
+      - name: Install PHP dependencies
+        working-directory: ${{ runner.temp }}/learn-kumon
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Configure application
+        working-directory: ${{ runner.temp }}/learn-kumon
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          mkdir -p database
+          touch database/database.sqlite
+
+      - name: Install and build frontend assets
+        working-directory: ${{ runner.temp }}/learn-kumon
+        run: |
+          npm install
+          npm run build
+
+      - name: Run feature tests
+        working-directory: ${{ runner.temp }}/learn-kumon
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+          MAIL_MAILER: array
+        run: php artisan test
