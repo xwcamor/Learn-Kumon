@@ -228,7 +228,7 @@ foreach ($quizTitles as $title) {
         || (int) $quizMeta['is_shared'] !== 1
         || $quizMeta['purpose'] !== $expectedPurpose
     ) {
-        fail($title . ' debe estar publicado como banco institucional compartido (' . $expectedPurpose . ').');
+        fail($title . ' debe estar publicado como banco compartido de demostración (' . $expectedPurpose . ').');
     }
 
     $quizIds[$title] = (int) $quizId;
