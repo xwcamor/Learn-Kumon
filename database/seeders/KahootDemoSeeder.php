@@ -165,7 +165,7 @@ class KahootDemoSeeder extends Seeder
                 'password' => Hash::make($defaultPassword),
             ])->save();
 
-            // Reservar las dos direcciones institucionales para evitar duplicados en el catálogo.
+            // Reservar las cuentas principales para evitar duplicados en el catálogo.
             $seenEmails = [
                 strtolower(trim($adminData['email'])) => true,
                 strtolower(trim($teacherData['email'])) => true,
