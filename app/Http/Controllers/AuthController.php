@@ -59,7 +59,13 @@ class AuthController
             ? 'Tu cuenta docente está lista. Ya puedes crear cuestionarios, organizar salas y programar exámenes.'
             : 'Tu cuenta de estudiante está lista. Ya puedes crear cuestionarios, practicar y rendir los exámenes a los que te inviten.';
 
-        return redirect()->intended(route('dashboard'))->with('success', $welcomeMessage);
+        $examReturn = $request->session()->pull('exam_registration_return');
+
+        if ($user->role === 'student' && is_string($examReturn) && $examReturn !== '') {
+            return redirect()->to($examReturn)->with('success', $welcomeMessage);
+        }
+
+        return redirect()->route('dashboard')->with('success', $welcomeMessage);
     }
 
     public function sendResetLink(Request $request): RedirectResponse
