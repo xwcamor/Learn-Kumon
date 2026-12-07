@@ -43,12 +43,14 @@ class AuthController
 
         // Public registration can create only student or teacher accounts.
         // The administrator role is provisioned internally and is never accepted here.
+        // The Laravel base User model may not include role in its fillable list.
+        // Apply the validated public role explicitly so teacher registrations stay teachers.
         $user = User::create([
             'name' => $data['name'],
             'email' => mb_strtolower(trim($data['email'])),
             'password' => Hash::make($data['password']),
-            'role' => $data['role'],
         ]);
+        $user->forceFill(['role' => $data['role']])->save();
 
         Auth::login($user);
         $request->session()->regenerate();
