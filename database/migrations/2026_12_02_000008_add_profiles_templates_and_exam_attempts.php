@@ -40,7 +40,7 @@ return new class extends Migration {
         });
 
         // The six demo question banks were previously mislabeled as templates.
-        // Convert them into shared institutional banks, while retaining their ownership.
+        // Convert them into shared demo banks, while retaining their ownership.
         DB::table('quizzes')->where('is_template', true)->update([
             'is_template' => false,
             'is_shared' => true,
