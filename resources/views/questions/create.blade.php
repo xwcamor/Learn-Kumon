@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Agregar pregunta | Learn Fun')
+@section('title', 'Agregar pregunta | Learn Kumon')
 @section('content')
 <div class="workspace-page">
     <nav class="workspace-breadcrumb" aria-label="Ruta de navegación">
