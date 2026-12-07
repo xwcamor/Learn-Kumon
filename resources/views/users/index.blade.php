@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Usuarios y perfiles | Learn Fun')
+@section('title', 'Usuarios y perfiles | Learn Kumon')
 
 @section('content')
 <div class="workspace-page">
@@ -28,7 +28,7 @@
         <div class="exam-results-table-wrap">
             <table class="exam-results-table">
                 <thead>
-                    <tr><th>Usuario</th><th>Correo</th><th>ID SENATI</th><th>Perfil actual</th><th>Cambiar perfil</th></tr>
+                    <tr><th>Usuario</th><th>Correo</th><th>ID de estudiante</th><th>Perfil actual</th><th>Cambiar perfil</th></tr>
                 </thead>
                 <tbody>
                     @forelse ($users as $user)
