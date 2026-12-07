@@ -281,6 +281,8 @@ class RoomController
         if ($room->mode === 'exam') {
             $room = $this->syncExamWindow($room);
             if (! Auth::check()) {
+                session()->put('exam_registration_return', route('rooms.show', $room->code));
+
                 return redirect()->guest(route('login'));
             }
         }
