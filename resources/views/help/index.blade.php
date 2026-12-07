@@ -5,7 +5,7 @@
     <nav class="workspace-breadcrumb" aria-label="Ruta de navegación"><a href="{{ route('home') }}">Inicio</a><span>/</span><strong>Centro de ayuda</strong></nav>
     <header class="help-hero help-hero-v2">
         <div class="help-hero-copy">
-            <span class="help-kicker"><span class="help-kicker-dot"></span> CENTRO DE AYUDA · LEARN FUN</span>
+            <span class="help-kicker"><span class="help-kicker-dot"></span> CENTRO DE AYUDA · LEARN KUMON</span>
             <h1>Aprende a sacarle el máximo a <span>Learn Kumon.</span></h1>
             <p>Todo lo que necesitas para crear cuestionarios, dirigir partidas, aplicar exámenes y revisar calificaciones. Encuentra una respuesta o sigue la guía paso a paso.</p>
             <div class="help-hero-actions">
