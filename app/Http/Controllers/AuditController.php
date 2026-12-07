@@ -18,7 +18,7 @@ class AuditController
                 'actors.email as actor_email',
             ]);
 
-        // Administrators can see the institutional log; other roles only see their own actions.
+        // Administrators can see the full application log; other roles only see their own actions.
         if (($user->role ?? '') !== 'admin') {
             $query->where('audit_logs.actor_user_id', $user->id);
         }
