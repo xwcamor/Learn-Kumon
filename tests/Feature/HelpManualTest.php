@@ -10,7 +10,7 @@ class HelpManualTest extends TestCase
     {
         $this->get(route('help'))
             ->assertOk()
-            ->assertSee('Bienvenido a Learn Fun')
+            ->assertSee('Aprende a sacarle el máximo a')
             ->assertSee('Crear y organizar un cuestionario')
             ->assertSee('Crear preguntas con ayuda de IA')
             ->assertSee('Crear una sala e invitar participantes')
