@@ -1,8 +1,8 @@
-# Learn Fun — Kahoot multijugador
+# Learn Kumon — Kahoot multijugador
 
-**Este repositorio contiene el código fuente de Learn Fun directamente en la carpeta principal.** Los archivos antiguos de evaluaciones se conservan en `old/`.
+**Este repositorio contiene el código fuente de Learn Kumon directamente en la carpeta principal.** Los archivos antiguos de evaluaciones se conservan en `old/`.
 
-Learn Fun permite crear cuestionarios, diseñar preguntas, abrir salas públicas o privadas con código de acceso, recibir participantes y competir con cronómetro, puntuación y ranking.
+Learn Kumon permite crear cuestionarios, diseñar preguntas, abrir salas públicas o privadas con código de acceso, recibir participantes y competir con cronómetro, puntuación y ranking.
 
 ## Vencimiento automático de salas
 
@@ -33,8 +33,8 @@ En cPanel, configura el mismo comando desde **Cron Jobs**, reemplazando la ruta 
 - Una evaluación final mixta de 20 preguntas, con cinco preguntas tomadas de cada banco de curso.
 - Un banco para examen formal de 20 preguntas que reutiliza exactamente las mismas preguntas de la evaluación final; no agrega preguntas nuevas.
 - Tres perfiles: **Administrador**, **Docente** y **Estudiante**. Durante el registro público, la persona elige directamente entre Docente o Estudiante; la cuenta queda habilitada sin solicitud ni aprobación. El administrador es interno y nunca aparece como opción pública. El estudiante puede crear y editar cuestionarios, practicar, participar en salas y rendir exámenes asignados; no puede crear salas ni programar exámenes.
-- Dos plantillas base reales y vacías: **QUIZ** (turquesa) y **EXAMEN** (violeta). Los bancos de `camorales@senati.pe` se muestran aparte como **recursos institucionales compartidos**, no como plantillas.
-- Los profesores crean salas y programan exámenes con bancos propios o copias de bancos institucionales. La plantilla original compartida no se modifica.
+- Dos plantillas base reales y vacías: **QUIZ** (turquesa) y **EXAMEN** (violeta). Los bancos de `docente@test.com` se muestran aparte como **recursos compartidos de demostración**, no como plantillas.
+- Los profesores crean salas y programan exámenes con bancos propios o copias de bancos compartidos de demostración. La plantilla original compartida no se modifica.
 - Salas públicas y privadas con interfaz de invitación y enlace directo para compartir.
 - Modo examen programable con fecha y hora de apertura y cierre (zona horaria Lima), ingreso con cuenta y avance independiente por estudiante; cada respuesta registrada abre automáticamente su siguiente pregunta. Laravel y MySQL almacenan los instantes en UTC y la interfaz captura/muestra la hora de Lima.
 - En el modo examen no hay temporizador ni revelación de respuestas al estilo Kahoot. El profesor permite de 1 a 5 intentos por alumno; cada intento queda separado y el acta, la exportación y el correo conservan automáticamente la **nota más alta**. Al llegar la hora de cierre se bloquean nuevas respuestas; las preguntas sin responder cuentan como pendientes.
@@ -46,7 +46,7 @@ En cPanel, configura el mismo comando desde **Cron Jobs**, reemplazando la ruta 
 
 ```text
 game_questions/
-├── app/                  # Controladores y modelos de Learn Fun
+├── app/                  # Controladores y modelos de Learn Kumon
 ├── database/
 │   ├── migrations/       # Usuarios, preguntas, salas y respuestas
 │   └── seeders/          # Catálogo público de cuentas y bancos de seis cuestionarios
@@ -81,7 +81,7 @@ git clone https://github.com/xwcamor/game_questions.git
 cd game_questions
 ```
 
-Las 22 cuentas iniciales están incluidas en `database/seeders/data/cuentas_senati.json`, dentro del propio repositorio. No necesitas descargar ni copiar un archivo adicional.
+Las 22 cuentas iniciales están incluidas en `database/seeders/data/cuentas_demo.json`, dentro del propio repositorio. No necesitas descargar ni copiar un archivo adicional.
 
 Abre la terminal de Laragon **como administrador solo si tu instalación lo requiere** y ejecuta:
 
@@ -89,13 +89,13 @@ Abre la terminal de Laragon **como administrador solo si tu instalación lo requ
 INSTALAR.bat
 ```
 
-El instalador crea una base limpia de Laravel 13 en una carpeta temporal y combina sus archivos de framework con este código, sin sobrescribir las vistas, rutas, estilos, seeders ni controladores de Learn Fun. El resultado queda en **esta misma carpeta principal**.
+El instalador crea una base limpia de Laravel 13 en una carpeta temporal y combina sus archivos de framework con este código, sin sobrescribir las vistas, rutas, estilos, seeders ni controladores de Learn Kumon. El resultado queda en **esta misma carpeta principal**.
 
 Si prefieres hacerlo manualmente, crea una instalación limpia de Laravel 13 en una carpeta temporal y combina sus archivos de framework con este repositorio. No reemplaces los archivos personalizados indicados arriba.
 
 ## Base de datos MySQL automática
 
-Learn Fun utiliza **MySQL como base principal**. El archivo `.env.example` ya contiene la configuración de MySQL para Laragon:
+Learn Kumon utiliza **MySQL como base principal**. El archivo `.env.example` ya contiene la configuración de MySQL para Laragon:
 
 - Host: `127.0.0.1`
 - Puerto: `3306`
@@ -113,17 +113,17 @@ Abre `http://127.0.0.1:8000`.
 
 ## Cuentas iniciales
 
-El catálogo público `database/seeders/data/cuentas_senati.json` crea 22 cuentas iniciales: un administrador, un docente y 20 estudiantes.
+El catálogo público `database/seeders/data/cuentas_demo.json` crea 22 cuentas iniciales: un administrador, un docente y 20 estudiantes.
 
 | Perfil | Usuario | Clave inicial |
 |---|---|---|
-| Administrador | `admin@test.com` | La contraseña común de las cuentas iniciales |
-| Docente | `camorales@senati.pe` | La misma contraseña común |
-| Estudiantes | Los correos SENATI del catálogo | La misma contraseña común |
+| Administrador | `admin@test.com` | `123456789` |
+| Docente | `docente@test.com` | `123456789` |
+| Estudiantes | `estudiante01@test.com` a `estudiante20@test.com` | `123456789` |
 
-**Camorales es docente, no administrador.** Los seis bancos institucionales y las dos plantillas base pertenecen a su cuenta docente. El administrador es una cuenta independiente: `admin@test.com`.
+**La cuenta docente de demostración no es administradora.** Los seis bancos compartidos y las dos plantillas base pertenecen a `docente@test.com`; la cuenta administradora es independiente.
 
-Los IDs de estudiante se almacenan como texto en `users.student_id`; no se rellenan ni se fuerzan a diez dígitos. Las 20 cuentas SENATI comienzan como **Estudiante**. Las cuentas creadas mediante el formulario público seleccionan **Docente** o **Estudiante** y reciben ese perfil inmediatamente. El administrador puede corregir perfiles desde **Panel → Usuarios**.
+Los IDs de estudiante son valores numéricos ficticios de demostración, almacenados como texto en `users.student_id`. Las 20 cuentas ficticias de demostración comienzan como **Estudiante**. Las cuentas creadas mediante el formulario público seleccionan **Docente** o **Estudiante** y reciben ese perfil inmediatamente. El administrador puede corregir perfiles desde **Panel → Usuarios**.
 
 **Advertencia de seguridad:** el repositorio es público y contiene la contraseña inicial común para estas cuentas de demostración. Cualquier persona que conozca los correos del catálogo podrá intentar iniciar sesión. No uses estas credenciales en una instalación pública o con información privada; cambia las contraseñas antes de producción. Al ejecutar `db:seed` o `REPARAR_BD.bat`, el seeder vuelve a establecer la contraseña inicial de las 22 cuentas integradas.
 
@@ -139,7 +139,7 @@ REPARAR_BD.bat
 
 Para mantener el demo consistente, utiliza `INSTALAR.bat` o `REPARAR_BD.bat`; ambos ejecutan la reconstrucción completa después de pedir confirmación. No ejecutes `migrate:fresh` manualmente contra una base que contenga información que quieras conservar.
 
-Quedan publicados seis **bancos institucionales compartidos**: cuatro bancos de 20 preguntas por curso, una evaluación final mixta y un examen formal. No son plantillas: pertenecen a `camorales@senati.pe`, cuyo perfil es Docente. Además, existen dos plantillas base vacías, una **QUIZ** y otra **EXAMEN**. La evaluación final y el examen institucional contienen las mismas 20 preguntas (cinco por curso), con seis alternativas por pregunta. El profesor crea una copia propia del banco institucional antes de programar el examen, establece la nota máxima en **20**, configura la disponibilidad y el número de intentos. Los alumnos ingresan con su cuenta y cada uno avanza de forma independiente al registrar sus respuestas. El modo **Partida** conserva el flujo Kahoot.
+Quedan publicados seis **bancos compartidos de demostración compartidos**: cuatro bancos de 20 preguntas por curso, una evaluación final mixta y un examen formal. No son plantillas: pertenecen a `docente@test.com`, cuyo perfil es Docente. Además, existen dos plantillas base vacías, una **QUIZ** y otra **EXAMEN**. La evaluación final y el examen institucional contienen las mismas 20 preguntas (cinco por curso), con seis alternativas por pregunta. El profesor crea una copia propia del banco institucional antes de programar el examen, establece la nota máxima en **20**, configura la disponibilidad y el número de intentos. Los alumnos ingresan con su cuenta y cada uno avanza de forma independiente al registrar sus respuestas. El modo **Partida** conserva el flujo Kahoot.
 
 ## Actualizar una instalación existente
 
@@ -152,13 +152,13 @@ php artisan optimize:clear
 php artisan serve
 ```
 
-Para compartir una sala en la LAN, abre Learn Fun en el equipo anfitrión usando su dirección de red (por ejemplo, `http://172.16.20.5:8000`) y pulsa **Copiar enlace** dentro de la sala. El enlace copiado utiliza el origen con el que abriste Learn Fun; no compartas una dirección `localhost` con otros equipos.
+Para compartir una sala en la LAN, abre Learn Kumon en el equipo anfitrión usando su dirección de red (por ejemplo, `http://172.16.20.5:8000`) y pulsa **Copiar enlace** dentro de la sala. El enlace copiado utiliza el origen con el que abriste Learn Kumon; no compartas una dirección `localhost` con otros equipos.
 
 ## Crear preguntas con ayuda de IA
 
-Desde el editor de un cuestionario abre **Crear preguntas con IA**. El asistente prepara un prompt según el tema, los subtemas, la cantidad, la dificultad y el tipo de pregunta. Copia ese prompt en ChatGPT, Gemini, Claude u otra IA; luego pega la respuesta JSON en Learn Fun y pulsa **Importar preguntas**.
+Desde el editor de un cuestionario abre **Crear preguntas con IA**. El asistente prepara un prompt según el tema, los subtemas, la cantidad, la dificultad y el tipo de pregunta. Copia ese prompt en ChatGPT, Gemini, Claude u otra IA; luego pega la respuesta JSON en Learn Kumon y pulsa **Importar preguntas**.
 
-No requiere una API key ni llamadas externas desde Learn Fun. El servidor valida el JSON, el número de alternativas y las respuestas correctas antes de guardar el lote. Acepta entre 1 y 50 preguntas por importación; si la IA devuelve el JSON dentro de un bloque Markdown ```json, también puede reconocerlo. Las preguntas quedan en el banco para que puedas revisarlas y editarlas antes de publicar o iniciar una partida.
+No requiere una API key ni llamadas externas desde Learn Kumon. El servidor valida el JSON, el número de alternativas y las respuestas correctas antes de guardar el lote. Acepta entre 1 y 50 preguntas por importación; si la IA devuelve el JSON dentro de un bloque Markdown ```json, también puede reconocerlo. Las preguntas quedan en el banco para que puedas revisarlas y editarlas antes de publicar o iniciar una partida.
 
 Estructura de salida solicitada:
 
@@ -253,7 +253,7 @@ Los archivos `index.html`, `index_v2.html` y `aula_quiz_live_profesional_partici
 
 ## Importante
 
-El repositorio contiene el código de Learn Fun, el catálogo público de cuentas iniciales y un instalador que prepara Laravel en esta carpeta. No se suben `vendor/` ni el archivo `.env`. La primera ejecución requiere Composer, MySQL y Node.js.
+El repositorio contiene el código de Learn Kumon, el catálogo público de cuentas iniciales y un instalador que prepara Laravel en esta carpeta. No se suben `vendor/` ni el archivo `.env`. La primera ejecución requiere Composer, MySQL y Node.js.
 
 ## Perfil, papelera y auditoría
 
@@ -261,7 +261,7 @@ El repositorio contiene el código de Learn Fun, el catálogo público de cuenta
 - El menú superior agrupa las herramientas en **Gestión** para reducir la cantidad de enlaces visibles. El menú de cuenta contiene el perfil, la actividad personal y el cierre de sesión.
 - **Mis salas** permite revisar las partidas y evaluaciones creadas por el profesor. Los administradores pueden consultar las de todos los profesores.
 - Los cuestionarios, exámenes y salas se **archivan**, no se eliminan físicamente desde la interfaz. Archivar un examen/sala activa la cierra y la retira de las listas de trabajo; sus participantes, intentos y respuestas permanecen en MySQL. La Papelera permite restaurarla para consultar el historial.
-- Para archivar un cuestionario, examen o sala se exige un motivo. Un cuestionario no se puede archivar mientras tenga salas activas. Los bancos institucionales y las dos plantillas base están protegidos.
+- Para archivar un cuestionario, examen o sala se exige un motivo. Un cuestionario no se puede archivar mientras tenga salas activas. Los bancos compartidos de demostración y las dos plantillas base están protegidos.
 - La tabla `audit_logs` conserva actor, acción, elemento, fecha UTC, dirección IP, agente de usuario y motivo. El administrador consulta la bitácora institucional; profesores y estudiantes consultan las acciones propias. La interfaz no ofrece edición ni borrado de entradas de auditoría.
 - Las acciones auditadas incluyen creación/edición de cuestionarios y preguntas, eliminación de preguntas con motivo, creación y programación de exámenes, exportación y envío de calificaciones, cambios de perfil, archivo y restauración.
 - Si una pregunta ya tiene respuestas registradas en una sala, el banco queda protegido para evitar que los resultados históricos cambien.
