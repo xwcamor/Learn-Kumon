@@ -141,16 +141,19 @@ Para mantener el demo consistente, utiliza `INSTALAR.bat` o `REPARAR_BD.bat`; am
 
 Quedan publicados seis **bancos de demostración compartidos**: cuatro bancos de 20 preguntas por curso, una evaluación final mixta y un examen formal. No son plantillas: pertenecen a `docente@test.com`, cuyo perfil es Docente. Además, existen dos plantillas base vacías, una **QUIZ** y otra **EXAMEN**. La evaluación final y el examen integral contienen las mismas 20 preguntas (cinco por curso), con seis alternativas por pregunta. El profesor crea una copia propia del banco compartido antes de programar el examen, establece la nota máxima en **20**, configura la disponibilidad y el número de intentos. Los alumnos ingresan con su cuenta y cada uno avanza de forma independiente al registrar sus respuestas. El modo **Partida** conserva el flujo Kahoot.
 
-## Actualizar una instalación existente
+## Actualizar una instalación existente sin perder datos
 
-Después de descargar cambios nuevos desde GitHub, utiliza siempre tu flujo habitual. `INSTALAR.bat` reconstruirá la base de datos demo (previa confirmación), instalará dependencias y compilará los recursos:
+Para recibir cambios de código sin borrar las cuentas, cuestionarios, exámenes, salas, intentos ni calificaciones:
 
 ```bat
 git pull origin main
-INSTALAR.bat
-php artisan optimize:clear
+ACTUALIZAR.bat
 php artisan serve
 ```
+
+`ACTUALIZAR.bat` sincroniza el nombre Learn Kumon en el archivo `.env`, actualiza dependencias, limpia cachés y compila los recursos web. **No ejecuta migraciones, seeders ni operaciones de borrado de base de datos.** Si una versión futura incorpora migraciones nuevas, ejecútalas de forma no destructiva con `php artisan migrate --force` después de revisar el respaldo.
+
+`INSTALAR.bat` queda reservado para instalaciones nuevas o para reconstruir voluntariamente el demo. Solicita confirmación y ejecuta `migrate:fresh --seed`, por lo que elimina los datos anteriores.
 
 Para compartir una sala en la LAN, abre Learn Kumon en el equipo anfitrión usando su dirección de red (por ejemplo, `http://172.16.20.5:8000`) y pulsa **Copiar enlace** dentro de la sala. El enlace copiado utiliza el origen con el que abriste Learn Kumon; no compartas una dirección `localhost` con otros equipos.
 
