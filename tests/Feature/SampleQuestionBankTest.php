@@ -9,11 +9,11 @@ class SampleQuestionBankTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_demo_seeder_contains_forty_six_option_questions(): void
+    public function test_demo_seeder_creates_twenty_six_option_questions_for_operating_systems(): void
     {
         $this->seed();
-        $quiz = \App\Models\Quiz::where('title', 'Evaluación de Sistemas Operativos')->firstOrFail();
-        $this->assertSame(40, $quiz->questions()->count());
+        $quiz = \App\Models\Quiz::where('title', 'SISTEMAS OPERATIVOS — 20 PREGUNTAS')->firstOrFail();
+        $this->assertSame(20, $quiz->questions()->count());
         foreach ($quiz->questions as $question) {
             $this->assertSame(6, $question->options()->count());
             $this->assertSame(1, $question->options()->where('is_correct', true)->count());
@@ -27,7 +27,7 @@ class SampleQuestionBankTest extends TestCase
 
         $quiz = \App\Models\Quiz::where(
             'title',
-            'Evaluación integral de TI: Oracle Database, Algoritmos, Sistemas Operativos y Frontend'
+            'EVALUACIÓN FINAL INTEGRAL — 4 CURSOS (20 PREGUNTAS)'
         )->firstOrFail();
 
         $questions = $quiz->questions()->get();
