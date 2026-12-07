@@ -1,41 +1,57 @@
-# Instalación de PlayLab en game_questions
+# Instalación de Learn Kumon en game_questions
 
-El código actual está en la carpeta principal del repositorio. No existe una subcarpeta `playlab-laravel13`.
+El código fuente de Learn Kumon está en la carpeta principal del repositorio y se mantiene directamente en la rama `main`.
 
-## Si ya clonaste el proyecto
+## Instalar o actualizar en Laragon
 
-Desde Laragon, en `C:\laragon\www\game_questions`:
-
-1. Actualiza el repositorio y ejecuta el instalador:
+Desde la terminal de Laragon:
 
 ```bat
+cd C:\laragon\www\game_questions
 git pull origin main
 INSTALAR.bat
 ```
 
-El instalador está corregido para Windows: utiliza `CALL` al ejecutar Composer y npm, reutiliza una descarga temporal de Laravel que haya quedado de un intento anterior y copia los archivos del framework que faltan a la raíz. Los archivos propios del proyecto, `.git` y `old/` se conservan. Las cuentas iniciales ya vienen incluidas en `database/seeders/data/cuentas_senati.json`; no se copia ningún archivo adicional.
+El instalador prepara Laravel 13, instala dependencias PHP, genera o conserva la clave de aplicación, configura MySQL, ejecuta las migraciones y carga los datos iniciales. También instala y compila los recursos web con npm.
 
-## Después de instalar
+El catálogo `database/seeders/data/cuentas_demo.json` viene incluido en Git. No necesitas descargar ni copiar archivos de cuentas.
 
-El instalador configura MySQL, crea `playlab` si no existe, ejecuta migraciones, importa SQLite si existe, crea la cuenta docente y las 20 cuentas de estudiantes a partir del catálogo que viene en Git, y carga seis cuestionarios de 20 preguntas. Cada estudiante inicia sesión con su correo; su clave inicial es el ID tal como fue proporcionado, incluidos los ceros iniciales. El archivo SQLite original se conserva. En Laragon utiliza por defecto `root` sin contraseña. Si tu MySQL usa otra contraseña, ajusta `DB_PASSWORD` en `.env` y vuelve a ejecutar `INSTALAR.bat`.
+## Cuentas iniciales de demostración
 
-Los seis cuestionarios son cuatro bancos de curso (Oracle Database, Algoritmos, Sistemas Operativos y Frontend Developer Web), una evaluación final mixta y un examen integral. La evaluación final y el examen reutilizan las mismas 20 preguntas (cinco por curso); el examen se fuerza a modalidad Examen con nota máxima 20. Los bancos anteriores sin salas se eliminan; los que tengan salas se archivan para conservar los intentos históricos.
+La instalación crea 22 cuentas ficticias: un administrador, un docente y 20 estudiantes. Todos los correos terminan en `@test.com` y comparten temporalmente la contraseña `123456789`.
 
-Al finalizar, solo ejecuta:
+- Administrador: `admin@test.com`
+- Docente: `docente@test.com`
+- Estudiantes: `estudiante01@test.com` a `estudiante20@test.com`
+
+Estas credenciales son públicas y solo sirven para pruebas locales. Cámbialas antes de exponer la aplicación en Internet o utilizar datos reales.
+
+## Base de datos
+
+La configuración predeterminada es MySQL de Laragon: host `127.0.0.1`, puerto `3306`, base `playlab`, usuario `root` y contraseña vacía. Ajusta `DB_PASSWORD` en `.env` si tu instalación usa otra contraseña.
+
+`INSTALAR.bat` invoca `REPARAR_BD.bat`. Este proceso solicita confirmación antes de ejecutar `migrate:fresh --seed`, que elimina y reconstruye todas las tablas y los datos de la base configurada. No lo ejecutes en una base que contenga información que quieras conservar. Los archivos SQLite antiguos no se importan automáticamente; consérvalos como respaldo antes de reinstalar.
+
+## Iniciar
+
+Cuando termine la instalación:
 
 ```bat
 php artisan serve
 ```
 
-Para actualizar un proyecto que ya está instalado, ejecuta:
+Abre `http://127.0.0.1:8000`.
+
+Para compartir una sala por la red local, inicia el servidor con `php artisan serve --host=0.0.0.0 --port=8000`, consulta la IPv4 del equipo y comparte esa dirección, no `localhost`.
+
+## Flujo Git
+
+Este proyecto trabaja directamente sobre `main`. Para actualizar:
 
 ```bat
 git pull origin main
-php artisan migrate --force
-npm run build
-php artisan optimize:clear
 ```
 
-Para compartir por LAN, abre PlayLab en el PC anfitrión mediante su IP local (no `localhost`) y copia el enlace desde la sala.
+Publica los cambios directamente en `main`; no crees ramas de trabajo para este repositorio.
 
-Consulta `README.md` para la estructura de bancos y la configuración completa. El catálogo de cuentas se publica junto con el código, por lo que sus credenciales iniciales son visibles para cualquiera que acceda al repositorio.
+Consulta `README.md` para las funcionalidades, bancos de preguntas, modo examen y configuración detallada.
