@@ -13,7 +13,7 @@
                 @else <a class="btn btn-primary" href="{{ route('register') }}">Crear una cuenta</a><a class="btn btn-outline" href="{{ route('login') }}">Ingresar</a> @endauth
             </div>
         </div>
-        <div class="help-hero-art" aria-hidden="true"><div class="help-art-orbit help-art-orbit-one"></div><div class="help-art-orbit help-art-orbit-two"></div><div class="help-art-main"><span>✦</span><strong>LEARN<br>FUN</strong><small>APRENDE JUGANDO</small></div><div class="help-art-chip help-art-chip-one">📝 Cuestionarios</div><div class="help-art-chip help-art-chip-two">🏆 Resultados</div><div class="help-art-chip help-art-chip-three">🎯 Evaluaciones</div></div>
+        <div class="help-hero-art" aria-hidden="true"><div class="help-art-orbit help-art-orbit-one"></div><div class="help-art-orbit help-art-orbit-two"></div><div class="help-art-main"><span>✦</span><strong>LEARN<br>KUMON</strong><small>APRENDE JUGANDO</small></div><div class="help-art-chip help-art-chip-one">📝 Cuestionarios</div><div class="help-art-chip help-art-chip-two">🏆 Resultados</div><div class="help-art-chip help-art-chip-three">🎯 Evaluaciones</div></div>
     </header>
     <section class="help-search-panel" aria-label="Buscar en el centro de ayuda">
         <div class="help-search-copy"><strong>¿Qué necesitas hacer?</strong><span>Busca por palabra clave: preguntas, audio, examen, notas, pantalla completa…</span></div>
