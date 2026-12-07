@@ -14,6 +14,6 @@ class HelpManualTest extends TestCase
             ->assertSee('Crear y organizar un cuestionario')
             ->assertSee('Crear preguntas con ayuda de IA')
             ->assertSee('Crear una sala e invitar participantes')
-            ->assertSee('¿Cómo se calculan los puntos?');
+            ->assertSee('Cómo se calculan los puntos');
     }
 }
