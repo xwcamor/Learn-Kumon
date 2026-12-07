@@ -36,8 +36,8 @@ jobs:
           rsync -a \
             --exclude='.git/' \
             --exclude='.github/' \
-            --exclude='vendor/' \
-            --exclude='node_modules/' \
+            --exclude='/vendor/' \
+            --exclude='/node_modules/' \
             --exclude='.env' \
             --exclude='composer.json' \
             --exclude='composer.lock' \
