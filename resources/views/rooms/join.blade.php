@@ -7,7 +7,7 @@
         <div class="room-join-card">
             <div class="room-join-brand">
                 <span class="room-join-brand-mark">✦</span>
-                <span>LEARN FUN <small>{{ $room->mode === 'exam' ? 'EXAMEN' : 'PARTIDA EN VIVO' }}</small></span>
+                <span>LEARN KUMON <small>{{ $room->mode === 'exam' ? 'EXAMEN' : 'PARTIDA EN VIVO' }}</small></span>
             </div>
 
             <span class="eyebrow">HAS RECIBIDO UNA INVITACIÓN</span>
