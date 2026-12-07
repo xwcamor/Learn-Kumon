@@ -31,6 +31,16 @@ if not exist "%ROOT%.env" (
   goto error
 )
 
+echo.
+echo Sincronizando el nombre de Learn Kumon en la configuracion...
+where powershell >nul 2>nul
+if errorlevel 1 (
+  echo ERROR: PowerShell no esta disponible para actualizar el nombre de la aplicacion.
+  goto error
+)
+powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT%scripts\set-app-brand.ps1" -EnvPath "%ROOT%.env"
+if errorlevel 1 goto error
+
 where php >nul 2>nul
 if errorlevel 1 (
   echo ERROR: PHP no aparece en PATH. Abre la terminal de Laragon.
