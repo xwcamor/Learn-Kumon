@@ -218,7 +218,10 @@ class KahootDemoSeeder extends Seeder
             $legacyAdmin = User::where('email', 'admin@kahoot.local')->first();
             if ($legacyAdmin && $legacyAdmin->id !== $administrator->id && $legacyAdmin->id !== $teacher->id) {
                 $legacyAdmin->forceFill([
+                    'email' => 'admin-legacy-' . $legacyAdmin->id . '@test.com',
+                    'name' => 'CUENTA DE DEMOSTRACIÓN ANTIGUA',
                     'role' => 'student',
+                    'student_id' => null,
                     'password' => Hash::make(bin2hex(random_bytes(32))),
                 ])->save();
             }
