@@ -14,7 +14,7 @@ return new class extends Migration {
                 'quizzes_owner_page_idx'
             );
 
-            // Institutional shared banks are paginated separately.
+            // Shared demo banks are paginated separately.
             $table->index(
                 ['is_shared', 'archived_at', 'is_template', 'created_at'],
                 'quizzes_shared_page_idx'
@@ -28,7 +28,7 @@ return new class extends Migration {
                 'game_rooms_host_page_idx'
             );
 
-            // Institutional/admin exam listing.
+            // Admin exam listing.
             $table->index(
                 ['mode', 'archived_at', 'created_at'],
                 'game_rooms_exam_page_idx'
