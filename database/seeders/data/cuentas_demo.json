@@ -1,0 +1,133 @@
+{
+  "default_password": "123456789",
+  "admin": {
+    "name": "ADMINISTRADOR LEARN KUMON",
+    "email": "admin@test.com"
+  },
+  "teacher": {
+    "name": "DOCENTE DEMO",
+    "email": "docente@test.com"
+  },
+  "students": [
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 01",
+      "email": "estudiante01@test.com",
+      "student_id": "9000000001"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 02",
+      "email": "estudiante02@test.com",
+      "student_id": "9000000002"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 03",
+      "email": "estudiante03@test.com",
+      "student_id": "9000000003"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 04",
+      "email": "estudiante04@test.com",
+      "student_id": "9000000004"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 05",
+      "email": "estudiante05@test.com",
+      "student_id": "9000000005"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 06",
+      "email": "estudiante06@test.com",
+      "student_id": "9000000006"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 07",
+      "email": "estudiante07@test.com",
+      "student_id": "9000000007"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 08",
+      "email": "estudiante08@test.com",
+      "student_id": "9000000008"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 09",
+      "email": "estudiante09@test.com",
+      "student_id": "9000000009"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 10",
+      "email": "estudiante10@test.com",
+      "student_id": "9000000010"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 11",
+      "email": "estudiante11@test.com",
+      "student_id": "9000000011"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 12",
+      "email": "estudiante12@test.com",
+      "student_id": "9000000012"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 13",
+      "email": "estudiante13@test.com",
+      "student_id": "9000000013"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 14",
+      "email": "estudiante14@test.com",
+      "student_id": "9000000014"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 15",
+      "email": "estudiante15@test.com",
+      "student_id": "9000000015"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 16",
+      "email": "estudiante16@test.com",
+      "student_id": "9000000016"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 17",
+      "email": "estudiante17@test.com",
+      "student_id": "9000000017"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 18",
+      "email": "estudiante18@test.com",
+      "student_id": "9000000018"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 19",
+      "email": "estudiante19@test.com",
+      "student_id": "9000000019"
+    },
+    {
+      "surnames": "DEMO",
+      "given_names": "ESTUDIANTE 20",
+      "email": "estudiante20@test.com",
+      "student_id": "9000000020"
+    }
+  ]
+}
