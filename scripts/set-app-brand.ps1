@@ -20,8 +20,7 @@ foreach ($key in $keys) {
         $contents = [System.Text.RegularExpressions.Regex]::Replace(
             $contents,
             $pattern,
-            [System.Text.RegularExpressions.MatchEvaluator]{ param($match) $line },
-            1
+            [System.Text.RegularExpressions.MatchEvaluator]{ param($match) $line }
         )
     } else {
         if (-not $contents.EndsWith("`n")) {
