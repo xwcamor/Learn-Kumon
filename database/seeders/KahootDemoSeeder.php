@@ -281,27 +281,32 @@ class KahootDemoSeeder extends Seeder
                         'exam_closes_at' => $todayClose->copy()->utc(),
                     ]);
 
-                // Repair the legacy bug: Lima wall-clock values were written as if they were UTC.
-                // A stored 17:00 UTC close actually meant 17:00 in Lima (22:00 UTC).
-                // Move both boundaries five hours forward and reopen only today's affected exam.
-                $legacyLocalClose = $todayClose->format('Y-m-d H:i:s');
-
-                GameRoom::query()
-                    ->where('host_id', $teacher->id)
-                    ->where('mode', 'exam')
-                    ->whereBetween('created_at', [$localDayStartUtc, $localDayEndUtc])
-                    ->whereNotNull('exam_opens_at')
-                    ->whereNotNull('exam_closes_at')
-                    ->where('exam_closes_at', $legacyLocalClose)
-                    // Never reopen or shift an exam after any student answer exists.
-                    ->whereDoesntHave('answers')
-                    ->update([
-                        'exam_opens_at' => DB::raw('DATE_ADD(exam_opens_at, INTERVAL 5 HOUR)'),
-                        'exam_closes_at' => DB::raw('DATE_ADD(exam_closes_at, INTERVAL 5 HOUR)'),
-                        'status' => 'running',
-                        'question_phase' => 'question',
-                        'question_closed_at' => null,
-                    ]);
+                // DATE_ADD is MySQL-specific; leave this historical repair out of SQLite test databases.
+                if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+                    // Repair the legacy bug: Lima wall-clock values were written as if they were UTC.
+                    // A stored 17:00 UTC close actually meant 17:00 in Lima (22:00 UTC).
+                    // Move both boundaries five hours forward and reopen only today's affected exam.
+                    $legacyLocalClose = $todayClose->format('Y-m-d H:i:s');
+    
+                    GameRoom::query()
+                        ->where('host_id', $teacher->id)
+                        ->where('mode', 'exam')
+                        ->whereBetween('created_at', [$localDayStartUtc, $localDayEndUtc])
+                        ->whereNotNull('exam_opens_at')
+                        ->whereNotNull('exam_closes_at')
+                        ->where('exam_closes_at', $legacyLocalClose)
+                        // Never reopen or shift an exam after any student answer exists.
+                        ->whereDoesntHave('answers')
+                        ->update([
+                            'exam_opens_at' => DB::raw('DATE_ADD(exam_opens_at, INTERVAL 5 HOUR)'),
+                            'exam_closes_at' => DB::raw('DATE_ADD(exam_closes_at, INTERVAL 5 HOUR)'),
+                            'status' => 'running',
+                            'question_phase' => 'question',
+                            'question_closed_at' => null,
+                        ]);
+    
+    
+                }
 
                 // If the old UTC/Lima mismatch already closed today's room,
                 // recover it only when closure was automatic and no answer exists.
