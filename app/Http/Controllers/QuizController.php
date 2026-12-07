@@ -35,7 +35,7 @@ class QuizController
             ->paginate(12)
             ->withQueryString();
 
-        // Institutional shared banks are a separate, independently paginated list.
+        // Shared demo banks are a separate, independently paginated list.
         // Students do not receive this query at all.
         $sharedQuizzes = $isManager
             ? Quiz::query()
