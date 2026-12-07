@@ -106,7 +106,7 @@
                 </div>
                 <div class="notice notice-info">
                     <strong>Los exámenes mantienen la hora oficial de Lima.</strong>
-                    <p>La fecha de apertura y cierre de una evaluación siempre se programa en America/Lima (UTC−05:00), independientemente de la preferencia personal de cada usuario. Así todos rinden dentro del mismo plazo institucional.</p>
+                    <p>La fecha de apertura y cierre de una evaluación siempre se programa en America/Lima (UTC−05:00), independientemente de la preferencia personal de cada usuario. Así todos rinden dentro del mismo plazo para todos los participantes.</p>
                 </div>
                 <div class="workspace-form-submit">
                     <button class="btn btn-secondary" type="submit">Guardar zona horaria</button>
