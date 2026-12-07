@@ -56,6 +56,7 @@ class ExamModeTest extends TestCase
             'mode' => 'exam',
             'grade_max' => 20,
             'exam_attempt_limit' => 2,
+            'exam_attempt_limit' => 2,
             'exam_opens_at' => $opensAt,
             'exam_closes_at' => $closesAt,
             'allowed_emails' => "Alumno1@Example.test, alumno2@example.test\nALUMNO1@example.test",
@@ -265,6 +266,7 @@ class ExamModeTest extends TestCase
         $this->post(route('register'), [
             'name' => 'Nuevo alumno',
             'email' => 'nuevo.alumno@example.test',
+            'role' => 'student',
             'password' => 'Password2026!',
             'password_confirmation' => 'Password2026!',
         ])->assertRedirect(route('rooms.show', $room->code));
@@ -307,6 +309,7 @@ class ExamModeTest extends TestCase
             'fullscreen_exit_limit' => 3,
             'mode' => 'exam',
             'grade_max' => 20,
+            'exam_attempt_limit' => 2,
             'exam_attempt_limit' => 1,
             'exam_opens_at' => $opensAt,
             'exam_closes_at' => $closesAt,
@@ -777,6 +780,7 @@ class ExamModeTest extends TestCase
             'fullscreen_exit_limit' => 3,
             'mode' => 'exam',
             'grade_max' => 20,
+            'exam_attempt_limit' => 2,
             'status' => $status,
             'question_phase' => 'question',
             'current_question_index' => 0,
