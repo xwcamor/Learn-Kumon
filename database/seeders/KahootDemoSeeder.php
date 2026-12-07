@@ -28,11 +28,11 @@ class KahootDemoSeeder extends Seeder
             DB::statement("SET time_zone = '+00:00'");
         }
 
-        $accountsPath = __DIR__ . '/data/cuentas_senati.json';
+        $accountsPath = __DIR__ . '/data/cuentas_demo.json';
 
         if (! is_file($accountsPath)) {
             throw new RuntimeException(
-                'No se encontró database/seeders/data/cuentas_senati.json. ' .
+                'No se encontró database/seeders/data/cuentas_demo.json. ' .
                 'El archivo de cuentas integrado en el repositorio no está disponible.'
             );
         }
