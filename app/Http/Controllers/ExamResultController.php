@@ -326,7 +326,7 @@ class ExamResultController
                     . "Respuestas correctas: {$result['correct']}\n"
                     . "Respuestas incorrectas: {$result['incorrect']}\n"
                     . "Sin responder: {$result['unanswered']}\n\n"
-                    . 'Learn Fun',
+                    . 'Learn Kumon',
                     function ($message) use ($result, $room): void {
                         $message->to($result['email'])
                             ->subject('Tu nota del examen: ' . $room->title);
