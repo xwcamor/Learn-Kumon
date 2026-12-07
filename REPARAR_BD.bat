@@ -1,7 +1,7 @@
 @echo off
 rem Enforce Windows CMD-compatible line endings via .gitattributes.
 setlocal EnableExtensions
-title Learn Fun - Reconstruir base de datos demo
+title Learn Kumon - Reconstruir base de datos demo
 
 set "ROOT=%~dp0"
 set "DB_NAME="
@@ -9,7 +9,7 @@ cd /d "%ROOT%"
 
 echo.
 echo  ============================================
-echo       LEARN FUN - RECONSTRUIR DEMO
+echo       LEARN KUMON - RECONSTRUIR DEMO
 echo  ============================================
 echo.
 echo ATENCION: ESTE PROCESO ELIMINA TODAS LAS TABLAS
