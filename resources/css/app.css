@@ -547,7 +547,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 
 
-/* Learn Fun help center and persistent header shortcut. */
+/* Learn Kumon help center and persistent header shortcut. */
 .help-icon{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:38px;height:38px;padding:0 10px;border:1px solid #e8e3f3;border-radius:999px;background:#fff;color:#6043c2;font-weight:800;transition:background .18s,border-color .18s,transform .18s}
 .help-icon>span:first-child{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#eee9ff;font:800 13px Outfit,sans-serif}
 .help-icon .help-label{font-size:11px}
@@ -598,7 +598,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:600px){.help-hero{padding:26px 17px}.help-card{padding:17px}.help-index{grid-template-columns:1fr 1fr}.help-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.help-type-grid,.help-score-example{grid-template-columns:1fr}.help-footer-cta{align-items:flex-start;flex-direction:column}.help-icon{height:35px;min-width:35px}.help-icon .help-label{display:none}}
 
 
-/* Learn Fun question media and quiz backgrounds */
+/* Learn Kumon question media and quiz backgrounds */
 .question-media-editor{margin:20px 0;padding:18px;border:1px solid #e9e4f4;border-radius:14px;background:#faf9fd;display:flex;flex-direction:column;gap:12px}
 .question-media-editor h3{margin:2px 0;font:800 17px Outfit,sans-serif}
 .question-media-editor>label,.quiz-background-field{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:700}
@@ -652,7 +652,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:650px){.help-hero-v2{grid-template-columns:1fr;padding:25px 19px}.help-hero-art{min-height:190px;margin-top:5px}.help-art-orbit{width:180px;height:180px}.help-art-orbit-two{width:145px;height:145px}.help-art-main{width:118px;height:118px;border-radius:29px}.help-art-main strong{font-size:21px}.help-art-chip{font-size:9px;padding:7px 9px}.help-art-chip-one{left:2%}.help-art-chip-two{right:2%}.help-search-panel{grid-template-columns:1fr;padding:15px}.help-search-feedback{grid-column:1}.help-index-v2{grid-template-columns:repeat(2,minmax(0,1fr))}.help-index-heading,.help-index-tip{grid-column:1/-1}.help-content-v2 .help-card{padding:18px}.help-card-heading h2{font-size:20px}.help-quick-links{grid-template-columns:1fr}.help-type-grid-v2,.help-media-grid{grid-template-columns:1fr}.help-check-list{grid-template-columns:1fr}.help-host-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.help-inline-stats{grid-template-columns:1fr 1fr}.help-footer-cta-v2{align-items:flex-start;flex-direction:column}.help-flow-v2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-/* Learn Fun navigation and workspace refinement */
+/* Learn Kumon navigation and workspace refinement */
 .topbar-clean{gap:clamp(14px,2.4vw,32px);padding-inline:clamp(18px,3.4vw,56px);height:72px}
 .main-nav-clean{gap:7px}
 .main-nav-clean>a,.nav-dropdown>summary{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border-radius:10px;color:#6d6a83;font-size:12px;font-weight:750;white-space:nowrap;transition:background .15s,color .15s}
