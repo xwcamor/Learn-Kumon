@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 $projectRoot = dirname(__DIR__);
 $envPath = $projectRoot . DIRECTORY_SEPARATOR . '.env';
-$accountsPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'seeders' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'cuentas_senati.json';
+$accountsPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'seeders' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'cuentas_demo.json';
 
 function envValue(string $contents, string $key, string $default = ''): string
 {
@@ -40,7 +40,7 @@ if ($contents === false) {
 }
 
 if (! is_file($accountsPath)) {
-    fail('Falta database/seeders/data/cuentas_senati.json. No se pueden verificar las cuentas solicitadas.');
+    fail('Falta database/seeders/data/cuentas_demo.json. No se pueden verificar las cuentas solicitadas.');
 }
 
 $accounts = json_decode((string) file_get_contents($accountsPath), true, 512, JSON_THROW_ON_ERROR);
@@ -152,7 +152,7 @@ if (! $administrator || $administrator['role'] !== 'admin' || ! password_verify(
 $accountQuery->execute([$teacherEmail]);
 $teacher = $accountQuery->fetch();
 if (! $teacher || $teacher['role'] !== 'teacher' || ! password_verify($defaultPassword, $teacher['password'])) {
-    fail('No se encontro camorales@senati.pe con rol teacher y la contraseña inicial configurada.');
+    fail('No se encontro la cuenta docente demo con rol teacher y la contraseña inicial configurada.');
 }
 
 $studentQuery = $pdo->prepare('SELECT student_id, password FROM users WHERE email = ? LIMIT 1');
