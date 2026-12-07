@@ -237,7 +237,7 @@ class QuizController
     public function destroy(Request $request, Quiz $quiz): RedirectResponse
     {
         abort_unless($quiz->user_id===Auth::id() || (Auth::user()->role ?? '')==='admin',403);
-        abort_if($quiz->is_template || $quiz->is_shared,403,'Los bancos compartidos y las plantillas institucionales están protegidos.');
+        abort_if($quiz->is_template || $quiz->is_shared,403,'Los bancos compartidos y las plantillas base están protegidos.');
         abort_if($quiz->archived_at, 409, 'El cuestionario ya está archivado.');
 
         $data = $request->validate([
