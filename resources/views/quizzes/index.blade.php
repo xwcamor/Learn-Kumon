@@ -24,7 +24,7 @@
             <div>
                 <span class="workspace-section-kicker">PLANTILLAS BASE</span>
                 <h2>Comienza con una estructura</h2>
-                <p>Son dos plantillas reales, distintas de los bancos oficiales que pertenecen a camorales@senati.pe.</p>
+                <p>Son dos plantillas reales, distintas de los bancos de demostración compartidos por la cuenta docente.</p>
             </div>
         </div>
 
@@ -48,7 +48,7 @@
                         <p>{{ $template->description }}</p>
                         <div class="quiz-meta">
                             <span>Estructura inicial vacía</span>
-                            <span>Propiedad de la plantilla: camorales@senati.pe</span>
+                            <span>Propiedad de la plantilla: cuenta docente de demostración</span>
                         </div>
                     </div>
                     <div class="quiz-card-actions">
@@ -68,9 +68,9 @@
         <section class="workspace-panel" style="margin-bottom:24px">
             <div class="workspace-panel-heading">
                 <div>
-                    <span class="workspace-section-kicker">RECURSOS INSTITUCIONALES</span>
+                    <span class="workspace-section-kicker">RECURSOS COMPARTIDOS</span>
                     <h2>Bancos compartidos</h2>
-                    <p>Estos cuestionarios pertenecen a camorales@senati.pe. No son plantillas; puedes consultarlos y crear una copia propia para modificarlos.</p>
+                    <p>Estos cuestionarios son bancos compartidos de demostración. No son plantillas; puedes consultarlos y crear una copia propia para modificarlos.</p>
                 </div>
                 <span class="pill" style="background:#dbeafe;color:#1d4ed8">BANCO COMPARTIDO</span>
             </div>
@@ -88,11 +88,11 @@
                                 @endif
                                 <span class="status-pill status-published">Publicado</span>
                             </div>
-                            <p>{{ $quiz->description ?: 'Banco institucional compartido.' }}</p>
+                            <p>{{ $quiz->description ?: 'Banco de demostración compartido.' }}</p>
                             <div class="quiz-meta">
                                 <span>{{ $quiz->questions_count }} preguntas</span>
                                 <span>{{ $quiz->time_limit_seconds }} s por pregunta</span>
-                                <span>Creado por {{ $quiz->user?->name ?? 'camorales@senati.pe' }}</span>
+                                <span>Creado por {{ $quiz->user?->name ?? 'cuenta docente de demostración' }}</span>
                             </div>
                         </div>
                         <div class="quiz-card-actions">
