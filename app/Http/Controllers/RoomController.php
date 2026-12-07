@@ -72,8 +72,8 @@ class RoomController
             ->whereNull('archived_at')
             ->where('is_template', false)
             ->where(fn ($query) => $query->where('user_id', $user->id)->orWhere('is_shared', true))
+            ->whereHas('questions')
             ->withCount('questions')
-            ->having('questions_count', '>', 0)
             ->orderBy('purpose')
             ->orderBy('title')
             ->get();
