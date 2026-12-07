@@ -25,21 +25,21 @@ return new class extends Migration {
         });
 
         // The old "host" role was shared by teachers and student accounts.
-        // Preserve former hosts who own rooms, unless they are known SENATI student accounts.
+        // Preserve former host accounts that own rooms and have no student identifier.
         DB::table('users')
             ->where('role', 'host')
             ->whereNull('student_id')
             ->whereIn('id', DB::table('game_rooms')->select('host_id'))
             ->update(['role' => 'teacher']);
 
-        // Known student accounts and other unclassified host accounts become students.
+        // Remaining legacy host accounts are classified as students.
         DB::table('users')->where('role', 'host')->update(['role' => 'student']);
 
         Schema::table('users', function (Blueprint $table) {
             $table->string('role', 20)->default('student')->change();
         });
 
-        // Previously, all six Camorales-owned question banks were mislabeled as templates.
+        // The six demo question banks were previously mislabeled as templates.
         // Convert them into shared institutional banks, while retaining their ownership.
         DB::table('quizzes')->where('is_template', true)->update([
             'is_template' => false,
