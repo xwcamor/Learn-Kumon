@@ -36,7 +36,7 @@
                             @if((auth()->user()->role ?? '') === 'admin')
                                 <div class="nav-dropdown-divider"></div>
                                 <a href="{{ route('users.index') }}">Usuarios y perfiles</a>
-                                <a href="{{ route('audit.index') }}">Auditoría institucional</a>
+                                <a href="{{ route('audit.index') }}">Auditoría general</a>
                             @else
                                 <a href="{{ route('audit.index') }}">Mi actividad</a>
                             @endif
