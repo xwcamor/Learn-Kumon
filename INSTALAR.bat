@@ -97,8 +97,13 @@ if not exist "%ROOT%.env" (
 echo.
 echo Sincronizando el nombre de Learn Kumon en la configuracion...
 where powershell >nul 2>nul
-if not errorlevel 1 (
-  powershell -NoProfile -ExecutionPolicy Bypass -Command "$p='%ROOT%.env'; $c=[IO.File]::ReadAllText($p); $c=[regex]::Replace($c,'(?m)^APP_NAME=\"?(Learn Fun|PlayLab|Laravel)\"?\s*
+if errorlevel 1 (
+  echo ERROR: PowerShell no esta disponible para actualizar el nombre de la aplicacion.
+  goto error
+)
+powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT%scripts\set-app-brand.ps1" -EnvPath "%ROOT%.env"
+if errorlevel 1 goto error
+
 echo.
 echo [4/7] Instalando dependencias PHP...
 call composer install --no-interaction --prefer-dist
