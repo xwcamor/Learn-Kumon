@@ -25,7 +25,7 @@ class SampleQuestionBankTest extends TestCase
         $this->seed();
         $this->seed(\Database\Seeders\KahootDemoSeeder::class);
 
-        $quiz = \\App\\Models\\Quiz::where(
+        $quiz = \App\Models\Quiz::where(
             'title',
             'Evaluación integral de TI: Oracle Database, Algoritmos, Sistemas Operativos y Frontend'
         )->firstOrFail();
