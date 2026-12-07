@@ -44,14 +44,21 @@ Abre `http://127.0.0.1:8000`.
 
 Para compartir una sala por la red local, inicia el servidor con `php artisan serve --host=0.0.0.0 --port=8000`, consulta la IPv4 del equipo y comparte esa dirección, no `localhost`.
 
-## Flujo Git
+## Actualizar sin borrar datos
 
-Este proyecto trabaja directamente sobre `main`. Para actualizar:
+En una instalación existente, ejecuta:
 
 ```bat
 git pull origin main
+ACTUALIZAR.bat
 ```
 
-Publica los cambios directamente en `main`; no crees ramas de trabajo para este repositorio.
+El actualizador sincroniza la marca, instala dependencias, limpia cachés y compila Vite. No ejecuta `migrate:fresh`, no carga seeders y no modifica las tablas ni los registros.
+
+Usa `INSTALAR.bat` solo para una instalación nueva o para reconstruir voluntariamente el demo; este último proceso elimina y recrea la base de datos después de pedir confirmación.
+
+## Flujo Git
+
+Este proyecto trabaja directamente sobre `main`. Publica los cambios en `main`; no crees ramas de trabajo para este repositorio.
 
 Consulta `README.md` para las funcionalidades, bancos de preguntas, modo examen y configuración detallada.
